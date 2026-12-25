@@ -9,7 +9,7 @@ public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
 {
     public void Configure(EntityTypeBuilder<Transfer> builder)
     {
-        builder.ToTable("asp_Transfers");
+        builder.ToTable("Transfers");
 
         builder.HasKey(x => x.ID);
 

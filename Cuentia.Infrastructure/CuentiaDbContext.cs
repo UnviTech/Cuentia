@@ -64,6 +64,15 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     {
         base.OnModelCreating(builder);
 
+        // tablas de Identity con el mismo criterio de nombres que el resto
+        builder.Entity<User>().ToTable("Users");
+        builder.Entity<IdentityRole<int>>().ToTable("Roles");
+        builder.Entity<IdentityUserRole<int>>().ToTable("UserRoles");
+        builder.Entity<IdentityUserClaim<int>>().ToTable("UserClaims");
+        builder.Entity<IdentityUserLogin<int>>().ToTable("UserLogins");
+        builder.Entity<IdentityUserToken<int>>().ToTable("UserTokens");
+        builder.Entity<IdentityRoleClaim<int>>().ToTable("RoleClaims");
+
         builder.ApplyConfiguration(new UserConfiguration());
         builder.ApplyConfiguration(new ExpenseConfiguration());
         builder.ApplyConfiguration(new CurrencyConfiguration());

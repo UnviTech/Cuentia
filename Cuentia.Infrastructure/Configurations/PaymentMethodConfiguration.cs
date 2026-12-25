@@ -9,7 +9,7 @@ public class PaymentMethodConfiguration : IEntityTypeConfiguration<PaymentMethod
 {
     public void Configure(EntityTypeBuilder<PaymentMethod> builder)
     {
-        builder.ToTable("asp_PaymentMethods");
+        builder.ToTable("PaymentMethods");
 
         builder.HasKey(x => x.ID);
 

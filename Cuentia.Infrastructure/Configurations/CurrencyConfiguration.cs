@@ -14,7 +14,7 @@ public class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
 {
     public void Configure(EntityTypeBuilder<Currency> builder)
     {
-        builder.ToTable("asp_Currencies");
+        builder.ToTable("Currencies");
 
         builder.HasKey(x => x.ID);
 

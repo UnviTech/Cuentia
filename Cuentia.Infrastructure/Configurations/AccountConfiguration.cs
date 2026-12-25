@@ -13,7 +13,7 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
 {
     public void Configure(EntityTypeBuilder<Account> builder)
     {
-        builder.ToTable("asp_accounts");
+        builder.ToTable("Accounts");
 
         builder.HasKey(x => x.ID);
 

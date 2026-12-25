@@ -9,7 +9,7 @@ public class LanguageConfiguration : IEntityTypeConfiguration<Language>
 {
     public void Configure(EntityTypeBuilder<Language> builder)
     {
-        builder.ToTable("asp_Languages");
+        builder.ToTable("Languages");
 
         builder.HasKey(x => x.ID);
 

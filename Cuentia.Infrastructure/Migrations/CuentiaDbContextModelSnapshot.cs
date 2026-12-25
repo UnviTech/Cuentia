@@ -65,7 +65,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("asp_accounts", (string)null);
+                    b.ToTable("Accounts", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.Category", b =>
@@ -92,7 +92,7 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("asp_Categories", (string)null);
+                    b.ToTable("Categories", (string)null);
 
                     b.HasData(
                         new
@@ -179,7 +179,7 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasIndex("CodeISO")
                         .IsUnique();
 
-                    b.ToTable("asp_Currencies", (string)null);
+                    b.ToTable("Currencies", (string)null);
 
                     b.HasData(
                         new
@@ -274,7 +274,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("asp_Expenses", (string)null);
+                    b.ToTable("Expenses", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.ExpensesGroup", b =>
@@ -318,7 +318,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("OwnerID");
 
-                    b.ToTable("asp_ExpensesGroups", (string)null);
+                    b.ToTable("ExpensesGroups", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.Language", b =>
@@ -350,7 +350,7 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("asp_Languages", (string)null);
+                    b.ToTable("Languages", (string)null);
 
                     b.HasData(
                         new
@@ -398,7 +398,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("LanguageID");
 
-                    b.ToTable("asp_LanguageResources", (string)null);
+                    b.ToTable("LanguageResources", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.PaymentMethod", b =>
@@ -430,7 +430,7 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasIndex("MethodType", "ProviderName")
                         .IsUnique();
 
-                    b.ToTable("asp_PaymentMethods", (string)null);
+                    b.ToTable("PaymentMethods", (string)null);
 
                     b.HasData(
                         new
@@ -531,7 +531,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("asp_Transfers", (string)null);
+                    b.ToTable("Transfers", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.User", b =>
@@ -612,7 +612,7 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
@@ -642,7 +642,7 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasDatabaseName("RoleNameIndex")
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
-                    b.ToTable("AspNetRoles", (string)null);
+                    b.ToTable("Roles", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
@@ -666,7 +666,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetRoleClaims", (string)null);
+                    b.ToTable("RoleClaims", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
@@ -690,7 +690,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserClaims", (string)null);
+                    b.ToTable("UserClaims", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
@@ -711,7 +711,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserLogins", (string)null);
+                    b.ToTable("UserLogins", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
@@ -726,7 +726,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUserRoles", (string)null);
+                    b.ToTable("UserRoles", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
@@ -745,7 +745,7 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("AspNetUserTokens", (string)null);
+                    b.ToTable("UserTokens", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.Account", b =>

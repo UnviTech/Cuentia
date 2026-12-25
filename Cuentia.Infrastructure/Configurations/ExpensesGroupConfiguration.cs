@@ -9,7 +9,7 @@ public class ExpensesGroupConfiguration : IEntityTypeConfiguration<ExpensesGroup
 {
     public void Configure(EntityTypeBuilder<ExpensesGroup> builder)
     {
-        builder.ToTable("asp_ExpensesGroups");
+        builder.ToTable("ExpensesGroups");
 
         builder.HasKey(x => x.ID);
 
