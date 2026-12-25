@@ -15,21 +15,23 @@ public class AccountService : IAccountService
     #region Fields & Dependencies
     private readonly CuentiaDbContext _context;
     private readonly IMapper _mapper;
+    private readonly ICurrentUserService _currentUser;
     private readonly ILogger<AccountService> _logger;
     #endregion
 
     #region Constructors
-    public AccountService(CuentiaDbContext context, IMapper mapper, ILogger<AccountService> logger)
+    public AccountService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, ILogger<AccountService> logger)
     {
         _context = context;
         _mapper = mapper;
+        _currentUser = currentUser;
         _logger = logger;
     }
     #endregion
 
     #region Public Methods
     public async Task<IEnumerable<AccountReadDto>> GetAll()
-        => _mapper.Map<IEnumerable<AccountReadDto>>(await _context.Accounts.AsNoTracking().ToListAsync());
+        => _mapper.Map<IEnumerable<AccountReadDto>>(await _context.Accounts.Where(x => x.UserID == _currentUser.ID).AsNoTracking().ToListAsync());
 
     public async Task<AccountReadWithRelationsDto> GetOneWithRelations(int ID)
     {
@@ -40,6 +42,8 @@ public class AccountService : IAccountService
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Account with ID {ID} not found.");
 
+        EnsureOwner(account);
+
         return _mapper.Map<AccountReadWithRelationsDto>(account);
     }
 
@@ -49,6 +53,8 @@ public class AccountService : IAccountService
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Account with ID {ID} not found.");
+
+        EnsureOwner(account);
 
         return _mapper.Map<AccountReadDto>(account);
     }
@@ -62,11 +68,8 @@ public class AccountService : IAccountService
         if (duplicate)
             throw new BadRequestException("Account with the same IBAN already exists.");
 
-        var userExists = await _context.Users.AnyAsync(u => u.Id == dto.UserID);
-        if (!userExists)
-            throw new NotFoundException($"User with ID {dto.UserID} not found.");
-
         var account = _mapper.Map<Account>(dto);
+        account.UserID = _currentUser.ID;
 
         _context.Accounts.Add(account);
         await _context.SaveChangesAsync();
@@ -82,6 +85,8 @@ public class AccountService : IAccountService
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Account with ID {ID} not found.");
 
+        EnsureOwner(account);
+
         _context.Accounts.Remove(account);
         await _context.SaveChangesAsync();
 
@@ -90,6 +95,10 @@ public class AccountService : IAccountService
     #endregion
 
     #region Private Methods & Helpers
-
+    private void EnsureOwner(Account account)
+    {
+        if (account.UserID != _currentUser.ID)
+            throw new ForbiddenException("The account belongs to another user.");
+    }
     #endregion
 }

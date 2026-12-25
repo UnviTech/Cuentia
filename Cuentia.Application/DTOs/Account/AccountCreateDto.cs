@@ -18,5 +18,4 @@ public class AccountCreateDto
     [StringLength(255)]
     public string Provider { get; set; } = null!;
 
-    public int UserID { get; set; }
 }
