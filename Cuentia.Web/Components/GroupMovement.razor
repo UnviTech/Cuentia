@@ -1,0 +1,19 @@
+@* Lo que dice cada globo en la conversación de un grupo. *@
+@inject Store Store
+
+<span class="oculto">@(Movement is TransferReadDto ? "" : PaidBy)</span>
+<span class="concepto">@Text</span>
+<strong>@Store.Money(Movement.Amount, Movement.CurrencyID)</strong>
+
+@code {
+    [Parameter, EditorRequired] public MovementReadDto Movement { get; set; } = null!;
+
+    /// <summary>
+    /// Quién lo pagó, para los lectores de pantalla: el color y el lado no se oyen.
+    /// </summary>
+    [Parameter, EditorRequired] public string PaidBy { get; set; } = "";
+
+    private string Text => Movement is TransferReadDto x
+        ? $"{x.Sender} envió a {x.Addressee}, {x.Description}"
+        : Movement.Description;
+}

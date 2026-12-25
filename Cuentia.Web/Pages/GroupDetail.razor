@@ -62,11 +62,11 @@ else
                     <li @key="@((x.GetType(), x.ID))" class="@(x is TransferReadDto ? "pago" : mine ? "tuyo" : "suyo")">
                         @if (mine)
                         {
-                            <button type="button" class="globo" @onclick="() => Composer.Open(x)">@Bubble(x)</button>
+                            <button type="button" class="globo" @onclick="() => Composer.Open(x)"><GroupMovement Movement="x" PaidBy="Tú pagaste" /></button>
                         }
                         else
                         {
-                            <div class="globo">@Bubble(x)</div>
+                            <div class="globo"><GroupMovement Movement="x" PaidBy="@($"{partner} pagó")" /></div>
                         }
                     </li>
                 }
@@ -97,12 +97,6 @@ else
 
     private IEnumerable<MovementReadDto> Timeline => group!.Expenses.Concat<MovementReadDto>(group.Transfers)
         .OrderByDescending(x => x.MovementDate.Date).ThenByDescending(x => x.CreatedAt);
-
-    private RenderFragment Bubble(MovementReadDto x) => @<text>
-        <span class="oculto">@(x is TransferReadDto ? "" : x.UserID == Me ? "Tú pagaste" : $"{partner} pagó")</span>
-        <span class="concepto">@(x is TransferReadDto t ? $"{t.Sender} envió a {t.Addressee}, {t.Description}" : x.Description)</span>
-        <strong>@Store.Money(x.Amount, x.CurrencyID)</strong>
-    </text>;
 
     protected override void OnInitialized() => Composer.Saved += Refresh;
 
