@@ -1,0 +1,200 @@
+using System.Text;
+
+using Cuentia.API.Middlewares;
+using Cuentia.Application.Interfaces;
+using Cuentia.Application.MappingProfiles;
+using Cuentia.Application.Services;
+using Cuentia.Domain.Constants;
+using Cuentia.Domain.Models;
+using Cuentia.Infrastructure;
+
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          SERVICES
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+var builder = WebApplication.CreateBuilder(args);
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          OPENAPI
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+builder.Services.AddSwaggerGen(options =>
+{
+    //permite indicar el token JWT desde el boton "Authorize" de Swagger
+    options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("bearer", document)] = []
+    });
+});
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          CONTROLLERS
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+builder.Services.AddControllers();
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          DB
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+var cn = builder.Configuration.GetConnectionString("SQL_SERVER_DB");
+//sin cadena de conexión la aplicación no puede funcionar, se detiene el arranque con un mensaje claro
+if (string.IsNullOrWhiteSpace(cn))
+    throw new InvalidOperationException("Connection string 'SQL_SERVER_DB' is not configured.");
+
+builder.Services.AddDbContext<CuentiaDbContext>(options =>
+{
+    options.UseSqlServer(cn);
+});
+
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          AUTO MAPPER
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+builder.Services.AddAutoMapper(cfg =>
+{
+    cfg.AddProfile<CategoryProfile>();
+    cfg.AddProfile<CurrencyProfile>();
+    cfg.AddProfile<PaymentMethodProfile>();
+    cfg.AddProfile<AccountProfile>();
+    cfg.AddProfile<ExpenseProfile>();
+    cfg.AddProfile<TransferProfile>();
+    cfg.AddProfile<ExpensesGroupProfile>();
+    cfg.AddProfile<UserProfile>();
+    cfg.AddProfile<LanguageProfile>();
+    cfg.AddProfile<LanguageResourceProfile>();
+});
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          DI
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+//auth services
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<UserManager<User>>();
+builder.Services.AddScoped<SignInManager<User>>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+//app services
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ICurrencyService, CurrencyService>();
+builder.Services.AddScoped<IBalanceService, BalanceService>();
+builder.Services.AddScoped<IMovementValidator, MovementValidator>();
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
+builder.Services.AddScoped<IExpensesGroupService, ExpensesGroupService>();
+builder.Services.AddScoped<ILanguageService, LanguageService>();
+builder.Services.AddScoped<ILanguageResourceService, LanguageResourceService>();
+builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
+builder.Services.AddScoped<ITransferService, TransferService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          AUTH CONFIG
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+var jwtSecret = builder.Configuration["JWT_SECRET"];
+//HMAC-SHA256 necesita una clave de al menos 256 bits
+if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+    throw new InvalidOperationException("'JWT_SECRET' is not configured or is shorter than 32 bytes.");
+
+builder.Services.AddIdentityCore<User>(options => options.User.RequireUniqueEmail = true)
+    .AddRoles<IdentityRole<int>>()
+    .AddEntityFrameworkStores<CuentiaDbContext>()
+    .AddDefaultTokenProviders()
+    .AddSignInManager();
+
+builder.Services.AddAuthentication().AddJwtBearer(options =>
+{
+    options.MapInboundClaims = false;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+        ClockSkew = TimeSpan.Zero,
+        RoleClaimType = "role"
+    };
+});
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          CORS
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(cfg => cfg.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+});
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ */
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          APP
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+var app = builder.Build();
+
+//si se configura ADMIN_EMAIL y ese usuario ya está registrado, se le asigna el rol de administrador
+var adminEmail = app.Configuration["ADMIN_EMAIL"];
+if (!string.IsNullOrWhiteSpace(adminEmail))
+{
+    using var scope = app.Services.CreateScope();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+    var admin = await userManager.FindByEmailAsync(adminEmail);
+
+    if (admin is null)
+        app.Logger.LogWarning("ADMIN_EMAIL is configured but that user is not registered yet.");
+    else if (!await userManager.IsInRoleAsync(admin, AppRoles.Admin))
+        await userManager.AddToRoleAsync(admin, AppRoles.Admin);
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          MIDDLEWARES
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+app.UseMiddleware<CatchExceptionMiddleware>();
+app.UseHttpsRedirection();
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.Run();

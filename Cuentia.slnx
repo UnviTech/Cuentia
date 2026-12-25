@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Cuentia.API/Cuentia.API.csproj" />
+  <Project Path="Cuentia.Application/Cuentia.Application.csproj" />
+  <Project Path="Cuentia.Domain/Cuentia.Domain.csproj" />
+  <Project Path="Cuentia.Infrastructure/Cuentia.Infrastructure.csproj" />
+</Solution>
