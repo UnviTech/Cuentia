@@ -39,4 +39,6 @@ Swagger: `http://localhost:5272/swagger`. El token de `POST /api/auth/login` se 
 
 Un gasto descuenta su importe del saldo de la cuenta. Una transferencia lo suma si entra (`"direction": 1`) o lo resta si sale (`"direction": 2`). Al editar o eliminar cualquiera de los dos, el saldo se corrige.
 
+Cada cuenta tiene una moneda y solo admite movimientos en ella. Una compra en otra moneda se registra con el importe que cobró el banco. La moneda de una cuenta solo se puede cambiar mientras no tenga movimientos.
+
 El rol `Admin` no da acceso a las cuentas ni a los movimientos de otras personas.

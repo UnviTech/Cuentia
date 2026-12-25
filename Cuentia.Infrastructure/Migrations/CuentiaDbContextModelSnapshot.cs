@@ -42,6 +42,9 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("CurrencyID")
+                        .HasColumnType("int");
+
                     b.Property<string>("IBAN")
                         .IsRequired()
                         .HasMaxLength(34)
@@ -59,6 +62,8 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("CurrencyID");
 
                     b.HasIndex("IBAN")
                         .IsUnique();
@@ -767,11 +772,19 @@ namespace Cuentia.Infrastructure.Migrations
 
             modelBuilder.Entity("Cuentia.Domain.Models.Account", b =>
                 {
+                    b.HasOne("Cuentia.Domain.Models.Currency", "Currency")
+                        .WithMany("Accounts")
+                        .HasForeignKey("CurrencyID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Cuentia.Domain.Models.User", "User")
                         .WithMany("Accounts")
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Currency");
 
                     b.Navigation("User");
                 });
@@ -994,6 +1007,8 @@ namespace Cuentia.Infrastructure.Migrations
 
             modelBuilder.Entity("Cuentia.Domain.Models.Currency", b =>
                 {
+                    b.Navigation("Accounts");
+
                     b.Navigation("Expenses");
 
                     b.Navigation("Transfers");

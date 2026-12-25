@@ -11,6 +11,8 @@ public class AccountReadDto : ReadDtoBase
 
     public decimal Amount { get; set; }
 
+    public int CurrencyID { get; set; }
+
     public string Provider { get; set; } = null!;
 
     public int UserID { get; set; }

@@ -15,6 +15,11 @@ public class AccountCreateDto
     [Range(typeof(decimal), "0", "9999999999999999")]
     public decimal Amount { get; set; }
 
+    /// <summary>
+    /// Moneda del saldo.
+    /// </summary>
+    public int CurrencyID { get; set; }
+
     [Required]
     [StringLength(255)]
     public string Provider { get; set; } = null!;

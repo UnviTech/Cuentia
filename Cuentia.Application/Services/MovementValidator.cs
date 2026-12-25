@@ -42,10 +42,14 @@ public class MovementValidator : IMovementValidator
         var paymentMethodExists = await _context.PaymentMethods.AnyAsync(x => x.ID == movement.PaymentMethodID);
         if (!paymentMethodExists) throw new NotFoundException($"PaymentMethod with ID {movement.PaymentMethodID} not found.");
 
-        var account = await _context.Accounts.AsNoTracking().FirstOrDefaultAsync(x => x.ID == movement.AccountID)
+        var account = await _context.Accounts.Include(x => x.Currency).AsNoTracking().FirstOrDefaultAsync(x => x.ID == movement.AccountID)
             ?? throw new NotFoundException($"Account with ID {movement.AccountID} not found.");
         if (account.UserID != movement.UserID)
             throw new ForbiddenException("The account belongs to another user.");
+
+        // el saldo está en la moneda de la cuenta: sumar o restar otra moneda lo falsearía
+        if (account.CurrencyID != movement.CurrencyID)
+            throw new BadRequestException($"The account uses {account.Currency!.CodeISO}. Enter the amount in that currency.");
 
         if (expensesGroupID is null)
             return;

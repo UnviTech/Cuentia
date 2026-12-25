@@ -36,6 +36,11 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
             .HasMaxLength(255)
             .IsRequired();
 
+        builder.HasOne(x => x.Currency)
+            .WithMany(x => x.Accounts)
+            .HasForeignKey(x => x.CurrencyID)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(x => x.User)
             .WithMany(x => x.Accounts)
             .HasForeignKey(x => x.UserID)

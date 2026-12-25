@@ -37,6 +37,7 @@ public class AccountService : IAccountService
     {
         var account = await _context.Accounts
             .Include(x => x.User)
+            .Include(x => x.Currency)
             .Include(x => x.Expenses)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
@@ -68,6 +69,8 @@ public class AccountService : IAccountService
         if (duplicate)
             throw new BadRequestException("Account with the same IBAN already exists.");
 
+        await EnsureCurrencyExists(dto.CurrencyID);
+
         var account = _mapper.Map<Account>(dto);
         account.UserID = _currentUser.ID;
 
@@ -86,6 +89,18 @@ public class AccountService : IAccountService
             ?? throw new NotFoundException($"Account with ID {ID} not found.");
 
         EnsureOwner(account);
+
+        if (dto.CurrencyID is not null && dto.CurrencyID != account.CurrencyID)
+        {
+            await EnsureCurrencyExists(dto.CurrencyID.Value);
+
+            var hasMovements = await _context.Expenses.AnyAsync(x => x.AccountID == ID)
+                || await _context.Transfers.AnyAsync(x => x.AccountID == ID);
+            if (hasMovements)
+                throw new BadRequestException("The currency cannot be changed because the account has movements.");
+
+            account.CurrencyID = dto.CurrencyID.Value;
+        }
 
         // los campos que no se envían conservan su valor
         account.AccountName = dto.AccountName ?? account.AccountName;
@@ -120,6 +135,12 @@ public class AccountService : IAccountService
     #endregion
 
     #region Private Methods & Helpers
+    private async Task EnsureCurrencyExists(int currencyID)
+    {
+        var exists = await _context.Currencies.AnyAsync(x => x.ID == currencyID);
+        if (!exists) throw new NotFoundException($"Currency with ID {currencyID} not found.");
+    }
+
     private void EnsureOwner(Account account)
     {
         if (account.UserID != _currentUser.ID)

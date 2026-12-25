@@ -9,7 +9,7 @@ namespace Cuentia.Application.Interfaces;
 public interface IMovementValidator
 {
     /// <summary>
-    /// Comprueba importe, fecha, catálogos, que la cuenta sea del usuario del movimiento
+    /// Comprueba importe, fecha, catálogos, que la cuenta sea del usuario y use la misma moneda
     /// y que este sea miembro del grupo, si lo hay.
     /// </summary>
     Task Validate(Movement movement, int? expensesGroupID);
