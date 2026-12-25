@@ -17,7 +17,7 @@ namespace Cuentia.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.20")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -756,7 +756,7 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasOne("Cuentia.Domain.Models.Currency", "Currency")
                         .WithMany("Expenses")
                         .HasForeignKey("CurrencyID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Cuentia.Domain.Models.ExpensesGroup", "ExpensesGroup")
@@ -845,7 +845,7 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasOne("Cuentia.Domain.Models.Currency", "Currency")
                         .WithMany("Transfers")
                         .HasForeignKey("CurrencyID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Cuentia.Domain.Models.ExpensesGroup", null)
@@ -880,7 +880,7 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasOne("Cuentia.Domain.Models.Language", "Language")
                         .WithMany("Users")
                         .HasForeignKey("LanguageID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Language");

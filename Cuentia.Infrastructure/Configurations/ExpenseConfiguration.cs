@@ -41,6 +41,12 @@ public class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
             .HasForeignKey(x => x.UserID)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // sin esta relación explícita EF aplicaba borrado en cascada: eliminar una moneda borraba sus movimientos
+        builder.HasOne(x => x.Currency)
+            .WithMany(x => x.Expenses)
+            .HasForeignKey(x => x.CurrencyID)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(x => x.PaymentMethod)
             .WithMany(x => x.Expenses)
             .HasForeignKey(x => x.PaymentMethodID)

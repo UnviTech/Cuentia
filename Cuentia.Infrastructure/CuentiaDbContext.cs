@@ -64,6 +64,7 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     {
         base.OnModelCreating(builder);
 
+        builder.ApplyConfiguration(new UserConfiguration());
         builder.ApplyConfiguration(new ExpenseConfiguration());
         builder.ApplyConfiguration(new CurrencyConfiguration());
         builder.ApplyConfiguration(new CategoryConfiguration());
