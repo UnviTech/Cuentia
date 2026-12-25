@@ -18,7 +18,7 @@
         <div class="persona">
             <ThemePicker />
             <span>@Session.User?.UserName</span>
-            <button type="button" class="enlace" @onclick="() => Session.End()">Salir</button>
+            <button type="button" @onclick="() => Session.End()">Salir</button>
         </div>
     </header>
 
