@@ -9,12 +9,8 @@ using Cuentia.Application.Responses;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 
-using AutoMapper;
-
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Cuentia.Application.Services;
@@ -29,11 +25,12 @@ namespace Cuentia.Application.Services;
 public class AuthService : IAuthService
 {
     #region Fields & Dependencies
+    private const string InvalidCredentials = "Invalid email or password.";
+
     private readonly UserManager<User> _userManager;
     private readonly SignInManager<User> _signInManager;
     private readonly IConfiguration _configuration;
-    private readonly IMapper _mapper;
-    private readonly ILogger<AuthService> _logger;
+    private readonly IUserService _userService;
     #endregion
 
     #region Constructors
@@ -42,47 +39,25 @@ public class AuthService : IAuthService
     /// </summary>
     public AuthService(UserManager<User> userManager,
         SignInManager<User> signInManager, IConfiguration configuration,
-        IMapper mapper, ILogger<AuthService> logger)
+        IUserService userService)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _configuration = configuration;
-        _mapper = mapper;
-        _logger = logger;
+        _userService = userService;
     }
     #endregion
 
     #region Public Methods
     /// <summary>
-    /// Registra un nuevo usuario en Identity usando UserManager.
+    /// Registra un nuevo usuario. Delega en UserService para que registro y alta compartan las mismas reglas.
     /// - El DTO debe contener Email y Password.
     /// - Devuelve un UserReadDto mapeado desde la entidad creada.
     /// </summary>
     /// <param name="dto">DTO con los datos para crear el usuario.</param>
     /// <returns>UserReadDto con los datos del usuario creado.</returns>
     /// <exception cref="BadRequestException">Si la creación falla (errores de Identity).</exception>
-    public async Task<UserReadDto> Register(UserCreateDto dto)
-    {
-        var exists = await _userManager.Users.AnyAsync(x => x.Email == dto.Email);
-        if (exists)
-            throw new BadRequestException($"Duplicate email in the system");
-
-        // Crear la entidad de usuario y delegar en UserManager para hashing de contraseña y persistencia
-        var newUser = new User
-        {
-            UserName = dto.UserName,
-            Email = dto.Email
-        };
-
-        var result = await _userManager.CreateAsync(newUser, dto.Password);
-
-        if (!result.Succeeded)
-        {
-            throw new BadRequestException($"Failed to create user");
-        }
-
-        return _mapper.Map<UserReadDto>(newUser);
-    }
+    public Task<UserReadDto> Register(UserCreateDto dto) => _userService.Create(dto);
 
     /// <summary>
     /// Valida credenciales y devuelve un JWT cuando el login es correcto.
@@ -90,17 +65,20 @@ public class AuthService : IAuthService
     /// </summary>
     /// <param name="dto">DTO con Email y Password.</param>
     /// <returns>JWTBearerResponse con token y expiración.</returns>
-    /// <exception cref="NotFoundException">Si el usuario no existe.</exception>
-    /// <exception cref="BadRequestException">Si la contraseña es incorrecta.</exception>
+    /// <exception cref="BadRequestException">
+    /// Si el usuario no existe, la contraseña es incorrecta o la cuenta está bloqueada.
+    /// El mensaje es siempre el mismo para no revelar qué emails están registrados.
+    /// </exception>
     public async Task<JWTBearerResponse> Login(LoginUserDto dto)
     {
         var user = await _userManager.FindByEmailAsync(dto.Email)
-            ?? throw new NotFoundException("User Not Found");
+            ?? throw new BadRequestException(InvalidCredentials);
 
-        var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, false);
+        // lockoutOnFailure: tras varios intentos fallidos la cuenta se bloquea unos minutos
+        var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, lockoutOnFailure: true);
 
         if (!result.Succeeded)
-            throw new BadRequestException($"Failed to login {dto.Email}");
+            throw new BadRequestException(InvalidCredentials);
 
         return await GenerateJWTBearer(dto.Email);
     }

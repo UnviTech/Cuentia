@@ -82,20 +82,30 @@ public class UserService : IUserService
 
         var user = new User
         {
-            // generate username from email before @
-            UserName = dto.Email.Split('@')[0],
+            UserName = dto.UserName,
             Email = dto.Email
         };
+
+        // sin idioma indicado se mantiene el idioma por defecto del modelo
+        if (dto.LanguageID != 0)
+        {
+            var languageExists = await _context.Languages.AnyAsync(x => x.ID == dto.LanguageID);
+            if (!languageExists) throw new NotFoundException($"Language with ID {dto.LanguageID} not found.");
+
+            user.LanguageID = dto.LanguageID;
+        }
 
         var result = await _userManager.CreateAsync(user, dto.Password);
 
         if (!result.Succeeded)
         {
-            _logger.LogError("Failed to create user {Email}: {Errors}", dto.Email, result.Errors);
-            throw new BadRequestException("Failed to create user");
+            // Identity explica qué falla (contraseña débil, nombre de usuario repetido...)
+            var errors = string.Join(" ", result.Errors.Select(x => x.Description));
+            _logger.LogWarning("Failed to create user: {Errors}", errors);
+            throw new BadRequestException($"Failed to create user. {errors}");
         }
 
-        _logger.LogInformation("Created user {Email}", dto.Email);
+        _logger.LogInformation("Created user with ID {Id}", user.Id);
 
         return _mapper.Map<UserReadDto>(user);
     }
@@ -122,7 +132,7 @@ public class UserService : IUserService
             ?? throw new NotFoundException($"User with ID {ID} not found");
 
         var languageExists = await _context.Languages.AnyAsync(x => x.ID == languageID);
-        if (!languageExists) throw new NotFoundException($"Language with ID {ID} not found");
+        if (!languageExists) throw new NotFoundException($"Language with ID {languageID} not found.");
 
         user.LanguageID = languageID;
 

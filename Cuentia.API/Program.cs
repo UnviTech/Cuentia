@@ -113,7 +113,7 @@ var jwtSecret = builder.Configuration["JWT_SECRET"];
 if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
     throw new InvalidOperationException("'JWT_SECRET' is not configured or is shorter than 32 bytes.");
 
-builder.Services.AddIdentityCore<User>()
+builder.Services.AddIdentityCore<User>(options => options.User.RequireUniqueEmail = true)
     .AddEntityFrameworkStores<CuentiaDbContext>()
     .AddDefaultTokenProviders()
     .AddSignInManager();
