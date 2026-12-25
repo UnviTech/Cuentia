@@ -39,9 +39,14 @@ public class UserService : IUserService
 
     public async Task<UserReadWithRelationsDto> GetOneWithRelations(int ID)
     {
+        // incluye cuentas y gastos: ni siquiera un administrador puede ver los de otra persona
+        EnsureCurrentUser(ID);
+
         var user = await _userManager.Users
+            .Include(x => x.Language)
             .Include(x => x.Accounts)
             .Include(x => x.Expenses)
+            .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == ID)
             ?? throw new NotFoundException($"User with ID {ID} not found.");
@@ -51,10 +56,20 @@ public class UserService : IUserService
 
     public async Task<UserReadDto> GetOne(int ID)
     {
+        EnsureCurrentUserOrAdmin(ID);
+
         var user = await _userManager.Users
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == ID)
             ?? throw new NotFoundException($"User with ID {ID} not found.");
+
+        return _mapper.Map<UserReadDto>(user);
+    }
+
+    public async Task<UserReadDto> GetByEmail(string email)
+    {
+        var user = await _userManager.FindByEmailAsync(email)
+            ?? throw new NotFoundException("User not found.");
 
         return _mapper.Map<UserReadDto>(user);
     }
@@ -101,6 +116,8 @@ public class UserService : IUserService
 
     public async Task Delete(int ID)
     {
+        EnsureCurrentUserOrAdmin(ID);
+
         var user = await _userManager.FindByIdAsync(ID.ToString())
             ?? throw new NotFoundException($"User with ID {ID} not found.");
 
@@ -117,6 +134,8 @@ public class UserService : IUserService
 
     public async Task UpdateLanguage(int ID, int languageID)
     {
+        EnsureCurrentUser(ID);
+
         var user = await _userManager.FindByIdAsync(ID.ToString())
             ?? throw new NotFoundException($"User with ID {ID} not found");
 
@@ -137,6 +156,16 @@ public class UserService : IUserService
     #endregion
 
     #region Private Methods & Helpers
+    private void EnsureCurrentUser(int ID)
+    {
+        if (ID != _currentUser.ID)
+            throw new ForbiddenException("You can only access your own user.");
+    }
 
+    private void EnsureCurrentUserOrAdmin(int ID)
+    {
+        if (!_currentUser.IsAdmin)
+            EnsureCurrentUser(ID);
+    }
     #endregion
 }

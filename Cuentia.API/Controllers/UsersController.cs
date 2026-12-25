@@ -42,6 +42,12 @@ public class UsersController : ControllerBase
     public async Task<ActionResult<UserReadWithRelationsDto>> GetOneWithRelations(int id) => Ok(await _service.GetOneWithRelations(id));
 
     /// <summary>
+    /// Busca un usuario por su email exacto, para obtener el ID con el que invitarlo a un grupo.
+    /// </summary>
+    [HttpGet("search")]
+    public async Task<ActionResult<UserReadDto>> GetByEmail([FromQuery] string email) => Ok(await _service.GetByEmail(email));
+
+    /// <summary>
     /// Obtiene el usuario actual
     /// </summary>
     [HttpGet("current")]
