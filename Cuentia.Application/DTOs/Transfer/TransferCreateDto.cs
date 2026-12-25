@@ -11,7 +11,6 @@ public class TransferCreateDto
     [StringLength(2000)]
     public string Description { get; set; } = null!;
 
-    public int UserID { get; set; }
 
     public int CurrencyID { get; set; }
 
