@@ -18,6 +18,9 @@ public class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
 
         builder.HasKey(x => x.ID);
 
+        builder.HasIndex(x => x.CodeISO)
+            .IsUnique();
+
         builder.Property(x => x.CodeISO)
             .HasMaxLength(3)
             .IsRequired();

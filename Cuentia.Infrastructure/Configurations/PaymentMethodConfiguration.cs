@@ -13,6 +13,9 @@ public class PaymentMethodConfiguration : IEntityTypeConfiguration<PaymentMethod
 
         builder.HasKey(x => x.ID);
 
+        builder.HasIndex(x => new { x.MethodType, x.ProviderName })
+            .IsUnique();
+
         builder.Property(x => x.MethodType)
             .HasMaxLength(55);
 

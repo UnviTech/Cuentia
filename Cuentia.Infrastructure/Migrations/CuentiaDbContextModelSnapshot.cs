@@ -60,6 +60,9 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("IBAN")
+                        .IsUnique();
+
                     b.HasIndex("UserID");
 
                     b.ToTable("asp_accounts", (string)null);
@@ -85,6 +88,9 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("asp_Categories", (string)null);
 
@@ -169,6 +175,9 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("CodeISO")
+                        .IsUnique();
 
                     b.ToTable("asp_Currencies", (string)null);
 
@@ -338,6 +347,9 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.ToTable("asp_Languages", (string)null);
 
                     b.HasData(
@@ -414,6 +426,9 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("MethodType", "ProviderName")
+                        .IsUnique();
 
                     b.ToTable("asp_PaymentMethods", (string)null);
 
@@ -588,7 +603,9 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasIndex("LanguageID");
 
                     b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
+                        .IsUnique()
+                        .HasDatabaseName("EmailIndex")
+                        .HasFilter("[NormalizedEmail] IS NOT NULL");
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()

@@ -17,6 +17,9 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
 
         builder.HasKey(x => x.ID);
 
+        builder.HasIndex(x => x.IBAN)
+            .IsUnique();
+
         builder.Property(x => x.AccountName)
             .HasMaxLength(255)
             .IsRequired();
