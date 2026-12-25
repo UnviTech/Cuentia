@@ -37,4 +37,6 @@ Swagger: `http://localhost:5272/swagger`. El token de `POST /api/auth/login` se 
 | Monedas, idiomas y recursos de idioma | Todos | `Admin` | `Admin` (solo eliminar) |
 | Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
 
+Un gasto descuenta su importe del saldo de la cuenta; al editarlo o eliminarlo, el saldo se corrige. Las transferencias no lo modifican.
+
 El rol `Admin` no da acceso a las cuentas ni a los movimientos de otras personas.

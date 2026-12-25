@@ -76,11 +76,18 @@ public class ExpenseService : IExpenseService
     {
         var expense = _mapper.Map<Expense>(dto);
         expense.UserID = _currentUser.ID;
+        expense.Amount = RoundToCents(expense.Amount);
 
         await _validator.Validate(expense, expense.ExpensesGroupID);
 
+        // gasto y saldo se guardan juntos: si algo falla, no se aplica ninguno
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         _context.Expenses.Add(expense);
         await _context.SaveChangesAsync();
+        await AddToBalance(expense.AccountID, -expense.Amount);
+
+        await transaction.CommitAsync();
 
         _logger.LogInformation("Created Expense with ID {Id} for user {UserId}", expense.ID, expense.UserID);
 
@@ -95,8 +102,11 @@ public class ExpenseService : IExpenseService
 
         _validator.EnsureOwner(expense);
 
+        var previousAmount = expense.Amount;
+        var previousAccountID = expense.AccountID;
+
         // los campos que no se envían conservan su valor
-        expense.Amount = dto.Amount ?? expense.Amount;
+        expense.Amount = RoundToCents(dto.Amount ?? expense.Amount);
         expense.Description = dto.Description ?? expense.Description;
         expense.MovementDate = dto.MovementDate ?? expense.MovementDate;
         expense.CurrencyID = dto.CurrencyID ?? expense.CurrencyID;
@@ -107,7 +117,21 @@ public class ExpenseService : IExpenseService
 
         await _validator.Validate(expense, expense.ExpensesGroupID);
 
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         await _context.SaveChangesAsync();
+
+        if (expense.AccountID != previousAccountID)
+        {
+            await AddToBalance(previousAccountID, previousAmount);
+            await AddToBalance(expense.AccountID, -expense.Amount);
+        }
+        else if (expense.Amount != previousAmount)
+        {
+            await AddToBalance(expense.AccountID, previousAmount - expense.Amount);
+        }
+
+        await transaction.CommitAsync();
 
         _logger.LogInformation("Updated Expense with ID {Id}", ID);
 
@@ -122,14 +146,34 @@ public class ExpenseService : IExpenseService
 
         _validator.EnsureOwner(expense);
 
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         _context.Expenses.Remove(expense);
         await _context.SaveChangesAsync();
+        await AddToBalance(expense.AccountID, expense.Amount);
+
+        await transaction.CommitAsync();
 
         _logger.LogInformation("Deleted Expense with ID {Id}", ID);
     }
     #endregion
 
     #region Private Methods & Helpers
+    /// <summary>
+    /// Suma un importe (negativo para descontar) al saldo de la cuenta.
+    /// Lo calcula SQL Server, no la aplicación: dos gastos simultáneos no se pisan.
+    /// El saldo puede quedar en negativo, como en una cuenta en descubierto.
+    /// </summary>
+    private Task AddToBalance(int accountID, decimal amount)
+        => _context.Accounts
+            .Where(x => x.ID == accountID)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(x => x.Amount, x => x.Amount + amount)
+                .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 
+    /// <summary>
+    /// Redondea a los dos decimales que guarda la base de datos, para descontar lo mismo que se registra.
+    /// </summary>
+    private static decimal RoundToCents(decimal amount) => decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
     #endregion
 }

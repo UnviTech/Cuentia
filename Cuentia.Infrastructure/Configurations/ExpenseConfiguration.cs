@@ -15,7 +15,12 @@ public class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
 
         builder.Property(x => x.Amount)
             .HasPrecision(18, 2)
-            .IsRequired();
+            .IsRequired()
+            // si dos peticiones cambian el mismo gasto a la vez, la segunda falla en vez de descuadrar el saldo
+            .IsConcurrencyToken();
+
+        builder.Property(x => x.AccountID)
+            .IsConcurrencyToken();
 
         builder.Property(x => x.Description)
             .HasMaxLength(2000)

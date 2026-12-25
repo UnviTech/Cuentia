@@ -45,6 +45,8 @@ public class CatchExceptionMiddleware
             BadRequestException => (400, ex.Message),
             ForbiddenException => (403, ex.Message),
             NotFoundException => (404, ex.Message),
+            DbUpdateConcurrencyException
+                => (409, "The resource was modified by another request. Reload it and try again."),
             // 547: restricción de clave foránea
             DbUpdateException { InnerException: SqlException { Number: 547 } }
                 => (400, "The operation is not allowed because the resource is related to other data."),
