@@ -1,31 +1,33 @@
 @page "/grupos/{ID:int}"
+@implements IDisposable
 @inject ApiClient Api
 @inject Store Store
 @inject Session Session
+@inject Composer Composer
 @inject NavigationManager Nav
 
 <PageTitle>@(group?.Name ?? "Grupo"), Cuentia</PageTitle>
 
-<div class="pagina">
-    @if (group is null)
-    {
+@if (group is null)
+{
+    <div class="pagina">
         <h1>@(error is null ? "Abriendo el grupo…" : "No se puede abrir este grupo")</h1>
         <p>@error</p>
         <p><a href="grupos">Ver tus grupos</a></p>
-    }
-    else
-    {
+    </div>
+}
+else
+{
+    <section class="bloque noche grupo-cabecera">
         @if (renaming)
         {
-            <form class="formulario" @onsubmit="Rename">
-                <label class="largo">
-                    Nombre del grupo
-                    <input @bind="name" required maxlength="55" autocomplete="off" />
+            <form class="renombrar" @onsubmit="Rename">
+                <label class="campo">
+                    <span>Nombre del grupo</span>
+                    <input @bind="name" required maxlength="55" autocomplete="off" aria-label="Nombre del grupo" />
                 </label>
-                <div class="acciones">
-                    <button class="boton">Guardar cambios</button>
-                    <button type="button" class="enlace" @onclick="() => renaming = false">Cancelar</button>
-                </div>
+                <button class="boton">Guardar cambios</button>
+                <button type="button" class="enlace" @onclick="() => renaming = false">Cancelar</button>
             </form>
         }
         else
@@ -33,55 +35,42 @@
             <h1>@group.Name</h1>
         }
 
-        @if (group.Expenses.Count == 0)
+        @foreach (var x in balances.DefaultIfEmpty(new GroupBalance(0, 0, 0)))
         {
-            <p class="vacio">Todavía no hay gastos. Al <a href="">apuntar uno</a>, elige «para @group.Name» al final de la frase y aparecerá aquí para los dos.</p>
+            <div class="balance">
+                <p class="parte tuyo">Tú <strong>@(balances.Count == 0 ? "Nada" : Store.Money(x.Mine, x.CurrencyID))</strong></p>
+                <GroupRing Mine="x.Mine" Theirs="x.Theirs" />
+                <p class="parte suyo">@partner <strong>@(balances.Count == 0 ? "Nada" : Store.Money(x.Theirs, x.CurrencyID))</strong></p>
+                <p class="balance-frase">@(balances.Count == 0 ? "Todavía no hay gastos en este grupo" : x.Describe(Store, partner))</p>
+            </div>
         }
+        <button type="button" class="boton" @onclick="() => Composer.Open(groupID: ID)">Apuntar en @group.Name</button>
+    </section>
 
-        @foreach (var currency in group.Expenses.GroupBy(x => x.CurrencyID))
-        {
-            var mine = currency.Where(x => x.UserID == Me).Sum(x => x.Amount);
-            var theirs = currency.Sum(x => x.Amount) - mine;
-            var max = currency.Max(x => x.Amount);
-
-            <section class="eje" aria-label="Gastos en @Store.CurrencyOf(currency.Key)?.CodeISO">
-                <p class="balance">@Balance(mine - theirs, currency.Key)</p>
-                <div class="eje-totales">
-                    <p class="tuyo">Tú <span class="cifra">@Store.Money(mine, currency.Key)</span></p>
-                    <p class="suyo">@partner <span class="cifra">@Store.Money(theirs, currency.Key)</span></p>
-                </div>
-                @foreach (var day in currency.OrderByDescending(x => x.MovementDate).ThenByDescending(x => x.CreatedAt).GroupBy(x => x.MovementDate.Date))
-                {
-                    <h2 class="eje-dia">@Labels.Day(day.Key)</h2>
-                    <ul>
-                        @foreach (var x in day)
-                        {
-                            <li class="@(x.UserID == Me ? "tuyo" : "suyo")" style="--parte:@Share(x.Amount, max)">
-                                <span class="oculto">@(x.UserID == Me ? "Tú pagaste" : $"{partner} pagó")</span>
-                                <span class="concepto">@x.Description</span>
-                                <span class="cifra">@Store.Money(x.Amount, currency.Key)</span>
-                            </li>
-                        }
-                    </ul>
-                }
-            </section>
-        }
-
+    <div class="pagina charla">
         @if (group.Transfers.Count > 0)
         {
-            <section class="pagos">
-                <h2>Transferencias del grupo</h2>
-                <p class="nota">No cuentan en el total de arriba, que solo suma gastos.</p>
-                <ul>
-                    @foreach (var x in group.Transfers.OrderByDescending(x => x.MovementDate))
-                    {
-                        <li>
-                            <span>@Labels.Day(x.MovementDate): @x.Sender envió a @x.Addressee, por @x.Description</span>
-                            <span class="cifra">@Store.Money(x.Amount, x.CurrencyID)</span>
-                        </li>
-                    }
-                </ul>
-            </section>
+            <p class="nota">Las transferencias, en amarillo, no cuentan en lo que ha pagado cada persona.</p>
+        }
+        @foreach (var day in Timeline.GroupBy(x => x.MovementDate.Date))
+        {
+            <h2 class="fecha">@Labels.Day(day.Key)</h2>
+            <ul>
+                @foreach (var x in day)
+                {
+                    var mine = x.UserID == Me;
+                    <li @key="@((x.GetType(), x.ID))" class="@(x is TransferReadDto ? "pago" : mine ? "tuyo" : "suyo")">
+                        @if (mine)
+                        {
+                            <button type="button" class="globo" @onclick="() => Composer.Open(x)">@Bubble(x)</button>
+                        }
+                        else
+                        {
+                            <div class="globo">@Bubble(x)</div>
+                        }
+                    </li>
+                }
+            </ul>
         }
 
         @if (group.OwnerID == Me)
@@ -89,28 +78,44 @@
             <div class="pie">
                 <button type="button" class="enlace" @onclick="() => { name = group.Name; renaming = true; }">Cambiar nombre</button>
                 <ConfirmDelete Label="Eliminar grupo" Question="@($"¿Eliminar el grupo «{group.Name}»?")" OnConfirm="Remove" />
-                <p class="error" role="alert">@error</p>
             </div>
         }
-    }
-</div>
+        <p class="error" role="alert">@error</p>
+    </div>
+}
 
 @code {
     [Parameter] public int ID { get; set; }
 
     private ExpensesGroupReadWithRelationsDto? group;
+    private List<GroupBalance> balances = [];
     private string partner = "", name = "";
     private bool renaming;
     private string? error;
 
     private int Me => Session.User!.ID;
 
-    protected override async Task OnParametersSetAsync()
+    private IEnumerable<MovementReadDto> Timeline => group!.Expenses.Concat<MovementReadDto>(group.Transfers)
+        .OrderByDescending(x => x.MovementDate.Date).ThenByDescending(x => x.CreatedAt);
+
+    private RenderFragment Bubble(MovementReadDto x) => @<text>
+        <span class="oculto">@(x is TransferReadDto ? "" : x.UserID == Me ? "Tú pagaste" : $"{partner} pagó")</span>
+        <span class="concepto">@(x is TransferReadDto t ? $"{t.Sender} envió a {t.Addressee}, {t.Description}" : x.Description)</span>
+        <strong>@Store.Money(x.Amount, x.CurrencyID)</strong>
+    </text>;
+
+    protected override void OnInitialized() => Composer.Saved += Refresh;
+
+    protected override Task OnParametersSetAsync() => Load();
+
+    private async Task Load()
     {
         try
         {
             group = await Api.Get<ExpensesGroupReadWithRelationsDto>($"expenses-groups/{ID}/relations");
-            partner = (group.OwnerID == Me ? group.Guest : group.Owner)!.UserName;
+            partner = GroupBalance.PartnerOf(group, Me);
+            balances = GroupBalance.Of(group, Me);
+            error = null;
         }
         catch (ApiException)
         {
@@ -118,15 +123,11 @@
         }
     }
 
-    private string Balance(decimal difference, int currencyID) => difference switch
+    private async Task Refresh()
     {
-        0 => $"{partner} y tú habéis pagado lo mismo.",
-        > 0 => $"Has pagado {Store.Money(difference, currencyID)} más que {partner}.",
-        _ => $"{partner} ha pagado {Store.Money(-difference, currencyID)} más que tú."
-    };
-
-    private static string Share(decimal amount, decimal max)
-        => (amount / max).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+        await Load();
+        StateHasChanged();
+    }
 
     private async Task Rename()
     {
@@ -160,4 +161,6 @@
             error = ex.Message;
         }
     }
+
+    public void Dispose() => Composer.Saved -= Refresh;
 }

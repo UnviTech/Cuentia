@@ -1,95 +1,128 @@
 @page "/"
+@implements IDisposable
 @inject ApiClient Api
 @inject Store Store
+@inject Composer Composer
 
 <PageTitle>Movimientos, Cuentia</PageTitle>
 
-<section class="banda">
-    <div class="ancho">
-        <h1 class="oculto">Apuntar un movimiento</h1>
-        @if (Store.Accounts.Count == 0)
-        {
-            <div class="frase">
-                <p>Para apuntar tu primer gasto, dile a Cuentia desde qué cuenta pagas.</p>
-                <div class="acciones"><a class="boton" href="cuentas">Añadir una cuenta</a></div>
-            </div>
-        }
-        else
-        {
-            <MovementSentence OnSaved="Added" />
-        }
-    </div>
-</section>
-
-<div class="ancho dos-columnas">
-    <section aria-labelledby="t-movimientos">
-        <h2 id="t-movimientos" class="oculto">Tus movimientos</h2>
-        @if (error is not null)
-        {
-            <p class="error" role="alert">@error</p>
-        }
-        @if (movements is null)
-        {
-            <p role="status">Cargando movimientos…</p>
-        }
-        else if (movements.Count == 0)
-        {
-            <p class="vacio">Aquí irán tus gastos y transferencias, ordenados por días. Completa la frase de arriba para apuntar el primero.</p>
-        }
-        else
-        {
-            foreach (var month in movements.Take(limit).GroupBy(x => new DateTime(x.MovementDate.Year, x.MovementDate.Month, 1)))
+@if (Store.Accounts.Count == 0)
+{
+    <section class="bloque menta bienvenida">
+        <h1>Empieza por tu cuenta del banco</h1>
+        <p>Dile a Cuentia desde dónde pagas y cuánto tienes. Luego, cada gasto que apuntes se restará solo.</p>
+        <a class="boton" href="cuentas">Añadir una cuenta</a>
+    </section>
+}
+else
+{
+    <section class="bloque menta mes" aria-labelledby="t-mes">
+        <div class="mes-cabecera">
+            <button type="button" class="redondo" aria-label="Mes anterior" disabled="@(month <= FirstMonth)" @onclick="() => GoTo(-1)"><Icon Name="anterior" /></button>
+            <h1 id="t-mes">@Labels.Month(month)</h1>
+            <button type="button" class="redondo" aria-label="Mes siguiente" disabled="@(month >= LastMonth)" @onclick="() => GoTo(1)"><Icon Name="siguiente" /></button>
+            @if (UsedCurrencies.Count > 1)
             {
-                <div class="mes" @key="month.Key">
-                    <h3>@Labels.Month(month.Key)</h3>
-                    <p>@Spent(month.Key)</p>
+                <div class="monedas" role="group" aria-label="Moneda">
+                    @foreach (var id in UsedCurrencies)
+                    {
+                        <button type="button" aria-pressed="@(id == currencyID ? "true" : "false")" aria-label="@Labels.Currency(Store.CurrencyOf(id)!)" @onclick="() => ChooseCurrency(id)">@Store.CurrencyOf(id)!.Symbol</button>
+                    }
                 </div>
-                foreach (var day in month.GroupBy(x => x.MovementDate.Date))
+            }
+        </div>
+
+        <p class="total" style="--letras:@Store.Money(Spent, currencyID).Length">@Store.Money(Spent, currencyID)</p>
+        <p class="total-nota">@Summary</p>
+
+        <div class="dias" role="group" aria-label="Gasto de cada día">
+            @for (var i = 1; i <= DateTime.DaysInMonth(month.Year, month.Month); i++)
+            {
+                var number = i;
+                var total = DayTotal(number, shared: false) + DayTotal(number, shared: true);
+                @if (total == 0)
                 {
-                    <div class="dia" @key="day.Key">
-                        <h4>@Labels.Day(day.Key)</h4>
-                        <ul>
-                            @foreach (var x in day)
-                            {
-                                <li @key="KeyOf(x)" class="@(KeyOf(x) == lastSaved ? "nuevo" : null)">
-                                    @if (KeyOf(x) == open)
-                                    {
-                                        <div class="correccion">
-                                            <MovementSentence Editing="x" OnSaved="Changed" OnCancel="() => open = null" />
-                                            <ConfirmDelete Question="@($"¿Eliminar «{x.Description}»?")" OnConfirm="() => Remove(x)" />
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <button type="button" class="movimiento" @onclick="() => open = KeyOf(x)">
-                                            <span class="concepto">
-                                                @x.Description
-                                                @if (GroupOf(x) is { } group)
-                                                {
-                                                    <span class="moneda">@group</span>
-                                                }
-                                            </span>
-                                            <span class="cifra @(Effect(x) > 0 ? "entra" : null)">@Store.Money(Effect(x), x.CurrencyID, sign: true)</span>
-                                            <span class="detalle">@Detail(x)</span>
-                                        </button>
-                                    }
-                                </li>
-                            }
-                        </ul>
-                    </div>
+                    <span class="dia-vacio" @key="number"></span>
+                }
+                else
+                {
+                    <button type="button" class="dia-barra" @key="number" aria-pressed="@(day == number ? "true" : "false")"
+                            aria-label="@($"{Labels.Day(month.AddDays(number - 1))}: {Store.Money(total, currencyID)}")" title="@Store.Money(total, currencyID)"
+                            style="--alto:@Share(total, MaxDay);--comun:@Share(DayTotal(number, shared: true), total)"
+                            @onclick="() => day = day == number ? null : number"></button>
                 }
             }
-            @if (movements.Count > limit)
+        </div>
+        <div class="dias-numeros" aria-hidden="true">
+            @for (var i = 1; i <= DateTime.DaysInMonth(month.Year, month.Month); i++)
             {
-                <button type="button" class="boton secundario" @onclick="() => limit += PageSize">Ver movimientos anteriores</button>
+                <span>@(i % 7 == 1 ? i : null)</span>
             }
-        }
+        </div>
+        <p class="leyenda"><span class="clave propio">Solo tuyo</span><span class="clave comun">En grupos</span></p>
     </section>
 
-    @if (Store.Accounts.Count > 0)
-    {
-        <aside aria-labelledby="t-cuentas">
-            <h2 id="t-cuentas">En tus cuentas</h2>
+    <div class="columnas">
+        <section aria-label="Movimientos del mes">
+            @if (error is not null)
+            {
+                <p class="error" role="alert">@error</p>
+            }
+
+            @if (ByCategory.Count > 1)
+            {
+                <div class="filtros" role="group" aria-label="Filtrar por categoría">
+                    @foreach (var (id, total) in ByCategory)
+                    {
+                        <button type="button" aria-pressed="@(category == id ? "true" : "false")" @onclick="() => category = category == id ? null : id">
+                            <Icon Name="@Store.Categories.Find(x => x.ID == id)?.Name" />@Store.CategoryName(id) <strong>@Store.Money(total, currencyID)</strong>
+                        </button>
+                    }
+                </div>
+            }
+
+            @if (movements is null)
+            {
+                <p role="status">Cargando movimientos…</p>
+            }
+            else if (!InMonth.Any())
+            {
+                <div class="vacio">
+                    <h2>Nada apuntado en @Labels.Month(month).ToLower()</h2>
+                    <button type="button" class="boton" @onclick="() => Composer.Open()">Apuntar un movimiento</button>
+                </div>
+            }
+            else
+            {
+                @if (day is not null || category is not null)
+                {
+                    <p class="filtrado">
+                        Ves solo @(category is { } c ? Store.CategoryName(c).ToLower() : "un día")@(day is { } d ? $", {Labels.Day(month.AddDays(d - 1)).ToLower()}" : "").
+                        <button type="button" class="enlace" @onclick="ClearFilters">Ver todo el mes</button>
+                    </p>
+                }
+                @foreach (var group in Visible.GroupBy(x => x.MovementDate.Date))
+                {
+                    <h2 class="fecha">@Labels.Day(group.Key)</h2>
+                    <ul class="lista">
+                        @foreach (var x in group)
+                        {
+                            <li @key="@((x.GetType(), x.ID))">
+                                <button type="button" class="movimiento" @onclick="() => Composer.Open(x)">
+                                    <span class="ficha @(x.ExpensesGroupID is null ? null : "comun")"><Icon Name="@IconOf(x)" /></span>
+                                    <span class="concepto">@x.Description</span>
+                                    <span class="cifra @(Effect(x) > 0 ? "entra" : null)">@Store.Money(Effect(x), x.CurrencyID, sign: true)</span>
+                                    <span class="detalle">@Detail(x)</span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        </section>
+
+        <aside aria-labelledby="t-saldos">
+            <h2 id="t-saldos">En tus cuentas</h2>
             <dl class="saldos">
                 @foreach (var x in Store.Accounts)
                 {
@@ -100,100 +133,119 @@
                 }
             </dl>
         </aside>
-    }
-</div>
+    </div>
+}
 
 @code {
-    private const int PageSize = 50;
-
     private List<MovementReadDto>? movements;
-    private int limit = PageSize;
-    private string? open, lastSaved, error;
+    private DateTime month = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private int currencyID;
+    private int? day, category;
+    private string? error;
+
+    private DateTime FirstMonth => MonthOf(movements?.Count > 0 ? movements.Min(x => x.MovementDate) : DateTime.Today);
+    private DateTime LastMonth => MonthOf(movements?.Count > 0 && movements[0].MovementDate > DateTime.Today ? movements[0].MovementDate : DateTime.Today);
+
+    private IEnumerable<MovementReadDto> InMonth => (movements ?? []).Where(x => MonthOf(x.MovementDate) == month);
+    private IEnumerable<ExpenseReadDto> Expenses => InMonth.OfType<ExpenseReadDto>().Where(x => x.CurrencyID == currencyID);
+    private IEnumerable<MovementReadDto> Visible => InMonth.Where(x => (day is null || x.MovementDate.Day == day) && (category is null || (x is ExpenseReadDto && x.CategoryID == category)));
+
+    private List<int> UsedCurrencies => Store.Accounts.Select(x => x.CurrencyID).Distinct().ToList();
+    private decimal Spent => Expenses.Sum(x => x.Amount);
+    private decimal MaxDay => Expenses.GroupBy(x => x.MovementDate.Day).Select(x => x.Sum(e => e.Amount)).DefaultIfEmpty(1).Max();
+
+    private List<(int ID, decimal Total)> ByCategory => Expenses.GroupBy(x => x.CategoryID)
+        .Select(x => (x.Key, x.Sum(e => e.Amount))).OrderByDescending(x => x.Item2).ToList();
+
+    private string Summary
+    {
+        get
+        {
+            var shared = Expenses.Where(x => x.ExpensesGroupID is not null).Sum(x => x.Amount);
+            var incoming = InMonth.OfType<TransferReadDto>().Where(x => x.CurrencyID == currencyID && x.Direction == TransferDirection.Incoming).Sum(x => x.Amount);
+            var text = shared == 0 ? "Es lo que has gastado."
+                : shared == Spent ? "Es lo que has gastado, todo en grupos."
+                : $"Es lo que has gastado, {Store.Money(shared, currencyID)} en grupos.";
+            return incoming > 0 ? $"{text} Te han entrado {Store.Money(incoming, currencyID)}." : text;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
-        try
-        {
-            await Load();
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-            movements = [];
-        }
+        currencyID = Store.Accounts.FirstOrDefault()?.CurrencyID ?? 0;
+        Composer.Saved += Refresh;
+        await Load();
     }
 
     private async Task Load()
     {
-        var expenses = Api.Get<List<ExpenseReadDto>>("expenses");
-        var transfers = Api.Get<List<TransferReadDto>>("transfers");
-        await Task.WhenAll(expenses, transfers);
-
-        movements = (await expenses).Concat<MovementReadDto>(await transfers)
-            .OrderByDescending(x => x.MovementDate.Date).ThenByDescending(x => x.CreatedAt).ToList();
-    }
-
-    private async Task Added(MovementReadDto saved)
-    {
-        lastSaved = KeyOf(saved);
-        await Refresh();
-    }
-
-    private async Task Changed(MovementReadDto saved)
-    {
-        open = null;
-        await Added(saved);
-    }
-
-    private async Task Remove(MovementReadDto x)
-    {
+        error = null;
         try
         {
-            await Api.Delete(KeyOf(x));
-            open = null;
-            await Refresh();
+            var expenses = Api.Get<List<ExpenseReadDto>>("expenses");
+            var transfers = Api.Get<List<TransferReadDto>>("transfers");
+            await Task.WhenAll(expenses, transfers);
+
+            movements = (await expenses).Concat<MovementReadDto>(await transfers)
+                .OrderByDescending(x => x.MovementDate.Date).ThenByDescending(x => x.CreatedAt).ToList();
         }
         catch (ApiException ex)
         {
             error = ex.Message;
+            movements ??= [];
         }
     }
 
-    /// <summary>
-    /// Los saldos los calcula la API: se vuelven a pedir tras cada cambio.
-    /// </summary>
     private async Task Refresh()
     {
-        error = null;
-        await Task.WhenAll(Load(), Store.LoadAccounts());
+        ClearFilters();
+        await Load();
+        StateHasChanged();
     }
 
-    // los ID de gastos y transferencias se repiten entre sí; la clave es además su ruta en la API
-    private static string KeyOf(MovementReadDto x) => $"{(x is TransferReadDto ? "transfers" : "expenses")}/{x.ID}";
+    private void GoTo(int months)
+    {
+        month = month.AddMonths(months);
+        ClearFilters();
+    }
+
+    private void ChooseCurrency(int id)
+    {
+        currencyID = id;
+        ClearFilters();
+    }
+
+    private void ClearFilters() => day = category = null;
+
+    private decimal DayTotal(int number, bool shared)
+        => Expenses.Where(x => x.MovementDate.Day == number && x.ExpensesGroupID is not null == shared).Sum(x => x.Amount);
+
+    private static DateTime MonthOf(DateTime date) => new(date.Year, date.Month, 1);
+
+    private static string Share(decimal part, decimal total)
+        => (part / total).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 
     private static decimal Effect(MovementReadDto x)
         => x is TransferReadDto { Direction: TransferDirection.Incoming } ? x.Amount : -x.Amount;
 
-    private string? GroupOf(MovementReadDto x) => Store.Groups.Find(g => g.ID == x.ExpensesGroupID)?.Name;
+    private string? IconOf(MovementReadDto x) => x switch
+    {
+        TransferReadDto { Direction: TransferDirection.Incoming } => "entra",
+        TransferReadDto => "sale",
+        _ => Store.Categories.Find(c => c.ID == x.CategoryID)?.Name
+    };
 
     private string Detail(MovementReadDto x)
     {
-        var account = Store.Accounts.Find(a => a.ID == x.AccountID)?.AccountName;
-        return x switch
+        var what = x switch
         {
-            TransferReadDto { Direction: TransferDirection.Incoming } t => $"De {t.Sender}, en {account}",
-            TransferReadDto t => $"A {t.Addressee}, desde {account}",
-            _ => $"{Store.CategoryName(x.CategoryID)}, desde {account}"
+            TransferReadDto { Direction: TransferDirection.Incoming } t => $"De {t.Sender}",
+            TransferReadDto t => $"A {t.Addressee}",
+            _ => Store.CategoryName(x.CategoryID)
         };
+        var group = Store.Groups.Find(g => g.ID == x.ExpensesGroupID)?.Name;
+        return group is null ? what : $"{what}, para {group}";
     }
 
-    private string Spent(DateTime month)
-    {
-        var totals = movements!.OfType<ExpenseReadDto>()
-            .Where(x => x.MovementDate.Year == month.Year && x.MovementDate.Month == month.Month)
-            .GroupBy(x => x.CurrencyID)
-            .Select(x => Store.Money(x.Sum(e => e.Amount), x.Key))
-            .ToList();
-        return totals.Count == 0 ? "" : $"Gastado: {string.Join(" y ", totals)}";
-    }
+    public void Dispose() => Composer.Saved -= Refresh;
 }

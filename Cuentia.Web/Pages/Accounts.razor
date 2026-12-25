@@ -16,25 +16,28 @@
 
     @if (adding || Store.Accounts.Count == 0)
     {
-        <AccountForm OnSaved="Close" OnCancel="Close" />
+        <div class="panel"><AccountForm OnSaved="Close" OnCancel="Close" /></div>
     }
 
-    <ul class="cuentas">
+    <ul class="tarjetas">
         @foreach (var x in Store.Accounts)
         {
-            <li @key="x.ID">
+            <li @key="x.ID" class="@(open == x.ID ? "abierta" : null)">
                 @if (open == x.ID)
                 {
-                    <AccountForm Editing="x" OnSaved="Close" OnCancel="Close" />
-                    <ConfirmDelete Question="@($"¿Eliminar «{x.AccountName}»?")" OnConfirm="() => Remove(x)" />
-                    <p class="error" role="alert">@error</p>
+                    <div class="panel">
+                        <AccountForm Editing="x" OnSaved="Close" OnCancel="Close" />
+                        <ConfirmDelete Question="@($"¿Eliminar «{x.AccountName}»?")" OnConfirm="() => Remove(x)" />
+                        <p class="error" role="alert">@error</p>
+                    </div>
                 }
                 else
                 {
-                    <div class="cuenta">
+                    <div class="tarjeta">
                         <h2>@x.AccountName</h2>
-                        <p class="cifra @(x.Amount < 0 ? "negativo" : null)">@Store.Money(x.Amount, x.CurrencyID)</p>
-                        <p class="detalle">@x.Provider <span class="iban">@Labels.Iban(x.IBAN)</span></p>
+                        <p class="tarjeta-banco">@x.Provider</p>
+                        <p class="tarjeta-saldo" style="--letras:@Store.Money(x.Amount, x.CurrencyID).Length">@Store.Money(x.Amount, x.CurrencyID)</p>
+                        <p class="tarjeta-iban">@Labels.Iban(x.IBAN)</p>
                         <button type="button" class="enlace" @onclick="() => { open = x.ID; adding = false; error = null; }">Editar<span class="oculto"> @x.AccountName</span></button>
                     </div>
                 }

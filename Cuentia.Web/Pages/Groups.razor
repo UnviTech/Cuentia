@@ -1,50 +1,91 @@
 @page "/grupos"
+@implements IDisposable
 @inject ApiClient Api
 @inject Store Store
+@inject Session Session
+@inject Composer Composer
 @inject NavigationManager Nav
 
 <PageTitle>Grupos, Cuentia</PageTitle>
 
 <div class="pagina">
     <h1>Tus grupos</h1>
+    <p class="error" role="alert">@listError</p>
 
     <ul class="grupos">
-        @foreach (var x in Store.Groups)
+        @foreach (var x in groups)
         {
-            <li><a href="grupos/@x.ID"><strong>@x.Name</strong><span class="detalle">@(x.Description == x.Name ? Store.CategoryName(x.CategoryID) : x.Description)</span></a></li>
+            var balance = GroupBalance.Of(x, Session.User!.ID).FirstOrDefault();
+            var partner = GroupBalance.PartnerOf(x, Session.User!.ID);
+            <li @key="x.ID">
+                <a href="grupos/@x.ID">
+                    <GroupRing Mine="@(balance?.Mine ?? 0)" Theirs="@(balance?.Theirs ?? 0)" />
+                    <strong>@x.Name</strong>
+                    <span>@(balance?.Describe(Store, partner) ?? $"Con {partner}, sin gastos todavía")</span>
+                </a>
+            </li>
         }
     </ul>
 
-    <form class="frase clara" @onsubmit="Create">
+    <form class="panel" @onsubmit="Create">
         <h2>Crear un grupo</h2>
-        <p>
-            Quiero compartir
-            <input @bind="name" required maxlength="55" autocomplete="off" aria-label="Nombre del grupo" placeholder="el piso" />
-            con
-            <span class="junto"><input type="email" @bind="email" required maxlength="256" autocomplete="off" aria-label="Correo de la otra persona" placeholder="su correo" />,</span>
-            sobre todo gastos de
-            <span class="junto"><select @bind="categoryID" aria-label="Categoría">
-                @foreach (var x in Store.Categories)
-                {
-                    <option value="@x.ID">@Labels.Category(x.Name).ToLower()</option>
-                }
-            </select>.</span>
-        </p>
-        <div class="acciones">
-            <button class="boton" disabled="@busy">@(busy ? "Creando…" : "Crear grupo")</button>
-            <p class="error" role="alert">@error</p>
-        </div>
         <p class="nota">Un grupo es siempre de dos personas. La otra necesita tener ya su cuenta en Cuentia.</p>
+        <div class="campos">
+            <label class="campo">
+                <span>Nombre</span>
+                <input @bind="name" required maxlength="55" autocomplete="off" aria-label="Nombre del grupo" placeholder="El piso" />
+            </label>
+            <label class="campo">
+                <span>Correo de la otra persona</span>
+                <input type="email" @bind="email" required maxlength="256" autocomplete="off" aria-label="Correo de la otra persona" />
+            </label>
+            <label class="campo">
+                <span>Gastos sobre todo de</span>
+                <select @bind="categoryID" aria-label="Categoría">
+                    @foreach (var x in Store.Categories)
+                    {
+                        <option value="@x.ID">@Labels.Category(x.Name)</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <p class="error" role="alert">@error</p>
+        <button class="boton" disabled="@busy">@(busy ? "Creando…" : "Crear grupo")</button>
     </form>
 </div>
 
 @code {
+    private ExpensesGroupReadWithRelationsDto[] groups = [];
     private string name = "", email = "";
     private int categoryID;
     private bool busy;
-    private string? error;
+    private string? error, listError;
 
-    protected override void OnInitialized() => categoryID = Store.Categories[0].ID;
+    protected override async Task OnInitializedAsync()
+    {
+        categoryID = Store.Categories[0].ID;
+        Composer.Saved += Refresh;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        listError = null;
+        try
+        {
+            groups = await Task.WhenAll(Store.Groups.Select(x => Api.Get<ExpensesGroupReadWithRelationsDto>($"expenses-groups/{x.ID}/relations")));
+        }
+        catch (ApiException ex)
+        {
+            listError = ex.Message;
+        }
+    }
+
+    private async Task Refresh()
+    {
+        await Load();
+        StateHasChanged();
+    }
 
     private async Task Create()
     {
@@ -64,4 +105,6 @@
         }
         busy = false;
     }
+
+    public void Dispose() => Composer.Saved -= Refresh;
 }

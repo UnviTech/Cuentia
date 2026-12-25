@@ -1,0 +1,72 @@
+@* La hoja de apuntar. Hay una sola, en MainLayout, y se abre con Composer desde cualquier pantalla. *@
+@implements IDisposable
+@inject Composer Composer
+@inject Store Store
+@inject IJSRuntime Js
+
+<dialog @ref="dialog" class="hoja" aria-labelledby="titulo-hoja" @onclose="() => open = false">
+    @if (open && Store.Accounts.Count == 0)
+    {
+        <div class="apunte propio">
+            <h2 id="titulo-hoja">Primero, una cuenta</h2>
+            <p>Cada movimiento sale de una cuenta o entra en ella. Añade la tuya y vuelve a apuntar.</p>
+            <a class="boton ancho-total" href="cuentas" @onclick="Close">Ir a tus cuentas</a>
+            <button type="button" class="enlace" @onclick="Close">Ahora no</button>
+        </div>
+    }
+    else if (open)
+    {
+        <MovementForm @key="opening" Editing="editing" GroupID="groupID" OnDone="Done" OnCancel="Close" />
+    }
+</dialog>
+<p class="aviso-hecho" role="status">
+    @if (done is not null)
+    {
+        <span @key="done">@done</span>
+    }
+</p>
+
+@code {
+    private ElementReference dialog;
+    private MovementReadDto? editing;
+    private int? groupID;
+    private int opening;
+    private bool open, showPending;
+    private string? done;
+
+    protected override void OnInitialized() => Composer.Opened += Open;
+
+    private void Open(MovementReadDto? movement, int? group)
+    {
+        (editing, groupID) = (movement, group);
+        opening++;
+        open = showPending = true;
+        done = null;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // se abre cuando el formulario ya está pintado: así el foco va al importe
+        if (!showPending)
+            return;
+        showPending = false;
+        await Js.InvokeVoidAsync("hoja.abrir", dialog);
+    }
+
+    private async Task Close() => await Js.InvokeVoidAsync("hoja.cerrar", dialog);
+
+    private async Task Done(string message)
+    {
+        await Close();
+        await Composer.NotifySaved();
+
+        done = message;
+        StateHasChanged();
+        await Task.Delay(4000);
+        if (done == message)
+            done = null;
+    }
+
+    public void Dispose() => Composer.Opened -= Open;
+}

@@ -6,21 +6,23 @@
 
 <PageTitle>Entrar en Cuentia</PageTitle>
 
-<form class="frase" @onsubmit="Submit">
-    <h1 class="oculto">Entrar en Cuentia</h1>
+<form class="acceso" @onsubmit="Submit">
+    <h1>Cuentas claras entre dos</h1>
     @if (Session.Expired)
     {
-        <p class="aviso">Tu sesión ha caducado. Vuelve a entrar para seguir.</p>
+        <p>Tu sesión ha caducado. Vuelve a entrar para seguir.</p>
     }
-    <p>
-        Soy
-        <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="Correo electrónico" placeholder="tu correo" />
-        y mi contraseña es
-        <input type="password" @bind="dto.Password" required autocomplete="current-password" aria-label="Contraseña" placeholder="contraseña" />
-    </p>
+    <label class="campo">
+        <span>Correo</span>
+        <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="Correo electrónico" />
+    </label>
+    <label class="campo">
+        <span>Contraseña</span>
+        <input type="password" @bind="dto.Password" required autocomplete="current-password" aria-label="Contraseña" />
+    </label>
     <p class="error" role="alert">@error</p>
-    <CoinButton Busy="busy">@(busy ? "Entrando…" : "Entrar")</CoinButton>
-    <a href="registro">Crear una cuenta</a>
+    <button class="boton ancho-total" disabled="@busy">@(busy ? "Entrando…" : "Entrar")</button>
+    <p>¿Es tu primera vez? <a href="registro">Crear una cuenta</a></p>
 </form>
 
 @code {

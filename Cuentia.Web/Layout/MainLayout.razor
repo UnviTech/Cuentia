@@ -2,19 +2,21 @@
 @implements IDisposable
 @inject Session Session
 @inject Store Store
+@inject Composer Composer
 @inject NavigationManager Nav
 
 @if (Session.IsActive)
 {
     <header class="barra">
-        <a class="marca" href=""><img src="cuentia.svg" alt="" width="32" height="32" /> Cuentia</a>
-        <nav aria-label="Secciones">
-            <NavLink href="" Match="NavLinkMatch.All">Movimientos</NavLink>
-            <NavLink href="grupos">Grupos</NavLink>
-            <NavLink href="cuentas">Cuentas</NavLink>
+        <a class="marca" href=""><img src="cuentia.svg" alt="" width="36" height="36" /> Cuentia</a>
+        <nav class="menu" aria-label="Secciones">
+            <NavLink href="" Match="NavLinkMatch.All"><Icon Name="movimientos" />Movimientos</NavLink>
+            <NavLink href="grupos"><Icon Name="grupos" />Grupos</NavLink>
+            <NavLink href="cuentas"><Icon Name="cuentas" />Cuentas</NavLink>
+            <button type="button" class="menu-apuntar" disabled="@(!loaded)" @onclick="() => Composer.Open()"><Icon Name="mas" /><span>Apuntar</span></button>
         </nav>
-        <p class="barra-persona">
-            @Session.User?.UserName
+        <p class="persona">
+            <span>@Session.User?.UserName</span>
             <button type="button" class="enlace" @onclick="() => Session.End()">Salir</button>
         </p>
     </header>
@@ -30,6 +32,7 @@
     else if (loaded)
     {
         <main>@Body</main>
+        <MovementSheet />
     }
     else
     {

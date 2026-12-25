@@ -2,31 +2,33 @@
 @inject Store Store
 
 <form class="formulario" @onsubmit="Submit">
-    <label>
-        Nombre
-        <input @bind="dto.AccountName" required maxlength="255" autocomplete="off" placeholder="Nómina" />
-    </label>
-    <label>
-        Banco
-        <input @bind="dto.Provider" required maxlength="255" autocomplete="off" />
-    </label>
-    <label class="largo">
-        IBAN
-        <input @bind="dto.IBAN" required maxlength="42" autocomplete="off" spellcheck="false" placeholder="ES00 0000 0000 0000 0000 0000" />
-    </label>
-    <label>
-        Saldo actual
-        <input @bind="amount" required inputmode="decimal" autocomplete="off" placeholder="0,00" />
-    </label>
-    <label>
-        Moneda
-        <select @bind="dto.CurrencyID">
-            @foreach (var x in Store.Currencies)
-            {
-                <option value="@x.ID">@Labels.Currency(x)</option>
-            }
-        </select>
-    </label>
+    <div class="campos">
+        <label class="campo">
+            <span>Nombre</span>
+            <input @bind="dto.AccountName" required maxlength="255" autocomplete="off" placeholder="Nómina" />
+        </label>
+        <label class="campo">
+            <span>Banco</span>
+            <input @bind="dto.Provider" required maxlength="255" autocomplete="off" />
+        </label>
+        <label class="campo entero">
+            <span>IBAN</span>
+            <input @bind="dto.IBAN" required maxlength="42" autocomplete="off" spellcheck="false" placeholder="ES00 0000 0000 0000 0000 0000" />
+        </label>
+        <label class="campo">
+            <span>Saldo actual</span>
+            <input @bind="amount" required inputmode="decimal" autocomplete="off" placeholder="0,00" />
+        </label>
+        <label class="campo">
+            <span>Moneda</span>
+            <select @bind="dto.CurrencyID">
+                @foreach (var x in Store.Currencies)
+                {
+                    <option value="@x.ID">@Labels.Currency(x)</option>
+                }
+            </select>
+        </label>
+    </div>
     <div class="acciones">
         <button class="boton" disabled="@busy">@(Editing is null ? "Añadir cuenta" : "Guardar cambios")</button>
         <button type="button" class="enlace" @onclick="OnCancel">Cancelar</button>
@@ -51,7 +53,7 @@
             return;
 
         (dto.AccountName, dto.IBAN, dto.Provider, dto.CurrencyID) = (Editing.AccountName, Labels.Iban(Editing.IBAN), Editing.Provider, Editing.CurrencyID);
-        amount = Editing.Amount.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("es-ES"));
+        amount = Labels.Editable(Editing.Amount);
     }
 
     private async Task Submit()
