@@ -4,6 +4,7 @@ using Cuentia.API.Middlewares;
 using Cuentia.Application.Interfaces;
 using Cuentia.Application.MappingProfiles;
 using Cuentia.Application.Services;
+using Cuentia.Domain.Constants;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
 
@@ -115,6 +116,7 @@ if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret
     throw new InvalidOperationException("'JWT_SECRET' is not configured or is shorter than 32 bytes.");
 
 builder.Services.AddIdentityCore<User>(options => options.User.RequireUniqueEmail = true)
+    .AddRoles<IdentityRole<int>>()
     .AddEntityFrameworkStores<CuentiaDbContext>()
     .AddDefaultTokenProviders()
     .AddSignInManager();
@@ -129,7 +131,8 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
-        ClockSkew = TimeSpan.Zero
+        ClockSkew = TimeSpan.Zero,
+        RoleClaimType = "role"
     };
 });
 
@@ -160,6 +163,21 @@ builder.Services.AddCors(options =>
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
 var app = builder.Build();
+
+//si se configura ADMIN_EMAIL y ese usuario ya está registrado, se le asigna el rol de administrador
+var adminEmail = app.Configuration["ADMIN_EMAIL"];
+if (!string.IsNullOrWhiteSpace(adminEmail))
+{
+    using var scope = app.Services.CreateScope();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+    var admin = await userManager.FindByEmailAsync(adminEmail);
+
+    if (admin is null)
+        app.Logger.LogWarning("ADMIN_EMAIL is configured but that user is not registered yet.");
+    else if (!await userManager.IsInRoleAsync(admin, AppRoles.Admin))
+        await userManager.AddToRoleAsync(admin, AppRoles.Admin);
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

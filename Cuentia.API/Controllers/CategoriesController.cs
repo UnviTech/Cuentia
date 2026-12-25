@@ -1,5 +1,7 @@
 using Cuentia.Application.DTOs.Category;
 using Cuentia.Application.Interfaces;
+using Cuentia.Domain.Constants;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -54,6 +56,7 @@ public class CategoriesController : ControllerBase
     /// Elimina una categoría por ID.
     /// - Devuelve 204 cuando la operación se completa correctamente.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

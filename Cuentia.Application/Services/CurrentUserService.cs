@@ -1,4 +1,5 @@
 using Cuentia.Application.Interfaces;
+using Cuentia.Domain.Constants;
 using Cuentia.Domain.Exceptions;
 
 using Microsoft.AspNetCore.Http;
@@ -19,5 +20,7 @@ public class CurrentUserService : ICurrentUserService
     public int ID => int.TryParse(_http.HttpContext?.User.FindFirst("sub")?.Value, out var id)
         ? id
         : throw new ForbiddenException("The token does not identify a user. Log in again.");
+
+    public bool IsAdmin => _http.HttpContext?.User.IsInRole(AppRoles.Admin) ?? false;
     #endregion
 }

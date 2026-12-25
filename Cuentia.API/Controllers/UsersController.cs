@@ -1,5 +1,7 @@
 using Cuentia.Application.DTOs.User;
 using Cuentia.Application.Interfaces;
+using Cuentia.Domain.Constants;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,6 +25,7 @@ public class UsersController : ControllerBase
     /// <summary>
     /// Obtiene todos los usuarios.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<UserReadDto>>> GetAll() => Ok(await _service.GetAll());
 
@@ -48,6 +51,7 @@ public class UsersController : ControllerBase
     /// Crea un nuevo usuario. El UserName se genera automáticamente a partir del email si no se suministra.
     /// - Devuelve 201 con el recurso creado.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost]
     public async Task<ActionResult<UserReadDto>> Create([FromBody] UserCreateDto dto)
     {

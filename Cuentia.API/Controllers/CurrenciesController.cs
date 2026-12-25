@@ -1,5 +1,7 @@
 using Cuentia.Application.DTOs.Currency;
 using Cuentia.Application.Interfaces;
+using Cuentia.Domain.Constants;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -40,6 +42,7 @@ public class CurrenciesController : ControllerBase
     /// <summary>
     /// Crea una nueva moneda.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost]
     public async Task<ActionResult<CurrencyReadDto>> Create([FromBody] CurrencyCreateDto dto)
     {
@@ -50,6 +53,7 @@ public class CurrenciesController : ControllerBase
     /// <summary>
     /// Elimina una moneda por ID.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

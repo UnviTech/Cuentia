@@ -73,6 +73,7 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
         builder.Entity<IdentityUserToken<int>>().ToTable("UserTokens");
         builder.Entity<IdentityRoleClaim<int>>().ToTable("RoleClaims");
 
+        builder.ApplyConfiguration(new RoleConfiguration());
         builder.ApplyConfiguration(new UserConfiguration());
         builder.ApplyConfiguration(new ExpenseConfiguration());
         builder.ApplyConfiguration(new CurrencyConfiguration());

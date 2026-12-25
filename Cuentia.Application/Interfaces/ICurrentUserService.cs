@@ -12,4 +12,9 @@ public interface ICurrentUserService
     /// </summary>
     /// <exception cref="ForbiddenException">Si la petición no tiene un usuario válido.</exception>
     int ID { get; }
+
+    /// <summary>
+    /// Indica si el usuario tiene el rol de administrador.
+    /// </summary>
+    bool IsAdmin { get; }
 }

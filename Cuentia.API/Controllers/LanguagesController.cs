@@ -1,5 +1,7 @@
 using Cuentia.Application.DTOs.Language;
 using Cuentia.Application.Interfaces;
+using Cuentia.Domain.Constants;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -35,6 +37,7 @@ public class LanguagesController : ControllerBase
     /// <summary>
     /// Obtiene un idioma por ID incluyendo entidades relacionadas (p.ej. recursos asociados).
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpGet("{id}/relations")]
     public async Task<ActionResult<LanguageReadWithRelationsDto>> GetOneWithRelations(int id) => Ok(await _service.GetOneWithRelations(id));
 
@@ -43,6 +46,7 @@ public class LanguagesController : ControllerBase
     /// - Valida el DTO y delega la persistencia al servicio de aplicación.
     /// - Devuelve 201 con el recurso creado.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost]
     public async Task<ActionResult<LanguageReadDto>> Create([FromBody] LanguageCreateDto dto)
     {
@@ -53,6 +57,7 @@ public class LanguagesController : ControllerBase
     /// <summary>
     /// Elimina un idioma por ID.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

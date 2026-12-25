@@ -1,5 +1,7 @@
 using Cuentia.Application.DTOs.PaymentMethod;
 using Cuentia.Application.Interfaces;
+using Cuentia.Domain.Constants;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -50,6 +52,7 @@ public class PaymentMethodsController : ControllerBase
     /// <summary>
     /// Elimina un método de pago por ID.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

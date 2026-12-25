@@ -1,6 +1,8 @@
 using Cuentia.Application.DTOs.LanguageResource;
 using Cuentia.Application.Interfaces;
 
+using Cuentia.Domain.Constants;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -50,6 +52,7 @@ public class LanguageResourcesController : ControllerBase
     /// Crea un nuevo recurso de idioma.
     /// - Valida que el idioma exista y delega la creación al servicio.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost]
     public async Task<ActionResult<LanguageResourceReadDto>> Create([FromBody] LanguageResourceCreateDto dto)
     {
@@ -60,6 +63,7 @@ public class LanguageResourcesController : ControllerBase
     /// <summary>
     /// Elimina un recurso de idioma por ID.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

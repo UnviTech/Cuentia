@@ -101,6 +101,7 @@ public class AuthService : IAuthService
             new Claim("email", user.Email!),
             .. await _userManager.GetClaimsAsync(user)
         ];
+        claims.AddRange((await _userManager.GetRolesAsync(user)).Select(role => new Claim("role", role)));
 
         // Construir token JWT usando la clave secreta de configuración
         SymmetricSecurityKey jwtSecret = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT_SECRET"]!));
