@@ -4,7 +4,7 @@
 @inject Store Store
 @inject IJSRuntime Js
 
-<dialog @ref="dialog" class="hoja" aria-labelledby="titulo-hoja" @onclose="() => open = false">
+<dialog @ref="dialog" class="hoja" aria-labelledby="titulo-hoja" @onclose="Closed">
     @if (open && Store.Accounts.Count == 0)
     {
         <div class="apunte propio">
@@ -52,6 +52,13 @@
             return;
         showPending = false;
         await Js.InvokeVoidAsync("hoja.abrir", dialog);
+    }
+
+    private async Task Closed()
+    {
+        // el aviso llega tarde: si ya se ha vuelto a abrir, es del cierre anterior
+        if (!showPending && !await Js.InvokeAsync<bool>("hoja.abierta", dialog))
+            open = false;
     }
 
     private async Task Close() => await Js.InvokeVoidAsync("hoja.cerrar", dialog);
