@@ -71,9 +71,9 @@ public class LanguageResourceService : ILanguageResourceService
         if (!languageExists)
             throw new BadRequestException($"Language with ID {dto.LanguageID} does not exist.");
 
-        var textExists = await _context.LanguageResources.AnyAsync(x => x.Text == dto.Text);
+        var textExists = await _context.LanguageResources.AnyAsync(x => x.Text == dto.Text && x.LanguageID == dto.LanguageID);
         if (textExists)
-            throw new BadRequestException($"LanguageResource with text '{dto.Text}' already exists.");
+            throw new BadRequestException($"LanguageResource with text '{dto.Text}' already exists for this language.");
 
         var resource = _mapper.Map<LanguageResource>(dto);
         _context.LanguageResources.Add(resource);

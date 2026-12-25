@@ -5,8 +5,8 @@ namespace Cuentia.Domain.Models;
 public class LanguageResource : BaseModel
 {
     #region Properties
-    public string Text = null!;
-    public string Description = null!;
+    public string Text { get; set; } = null!;
+    public string Description { get; set; } = null!;
     #endregion
 
     #region Related Properties

@@ -11,6 +11,6 @@ public class Language : BaseModel
 
     #region Related Properties
     public List<User> Users { get; set; } = new List<User>();
-    public List<LanguageResource> LanguageResources = new List<LanguageResource>();
+    public List<LanguageResource> LanguageResources { get; set; } = new List<LanguageResource>();
     #endregion
 }
