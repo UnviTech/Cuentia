@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.User;
+using Cuentia.Shared.DTOs.User;
 using Cuentia.Domain.Models;
 
 using AutoMapper;

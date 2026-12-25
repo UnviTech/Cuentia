@@ -1,4 +1,4 @@
-﻿using Cuentia.Application.DTOs.ExpensesGroup;
+﻿using Cuentia.Shared.DTOs.ExpensesGroup;
 
 namespace Cuentia.Application.Interfaces;
 

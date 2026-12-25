@@ -1,0 +1,204 @@
+@* La frase con la que se apunta o se corrige un movimiento: «Hoy gasté 24,50 € en la compra». *@
+@* sin esto Blazor quita los espacios entre las palabras y los campos *@
+@preservewhitespace true
+@inject ApiClient Api
+@inject Store Store
+@inject Session Session
+
+<form class="frase" @onsubmit="Submit">
+    <p>
+        <select @bind="when" aria-label="Cuándo">
+            <option value="hoy">Hoy</option>
+            <option value="ayer">Ayer</option>
+            <option value="otro">El día</option>
+        </select>
+        @if (when == "otro")
+        {
+            <input type="date" @bind="otherDate" required aria-label="Fecha" />
+        }
+        @if (Editing is ExpenseReadDto)
+        {
+            <text>gasté</text>
+        }
+        else
+        {
+            <select @bind="verb" @bind:after="SuggestMethod" aria-label="Tipo de movimiento">
+                @if (Editing is null)
+                {
+                    <option value="gaste">gasté</option>
+                }
+                <option value="recibi">recibí</option>
+                <option value="envie">envié</option>
+            </select>
+        }
+        <span class="junto"><input @ref="amountInput" class="importe" @bind="amount" required inputmode="decimal" autocomplete="off" maxlength="16" aria-label="Importe" placeholder="0,00" />&nbsp;@Symbol</span>
+        @if (verb != "gaste")
+        {
+            <text>@(verb == "recibi" ? "de" : "a")</text>
+            <input @bind="person" required maxlength="55" autocomplete="off" aria-label="@(verb == "recibi" ? "Quién lo envía" : "Quién lo recibe")" placeholder="quién" />
+            <text>por</text>
+        }
+        else
+        {
+            <text>en</text>
+        }
+        <input @bind="description" required maxlength="2000" autocomplete="off" aria-label="Concepto" placeholder="@(verb == "gaste" ? "qué" : "qué motivo")" />
+        con
+        <select @bind="methodID" aria-label="Método de pago">
+            @foreach (var x in Store.PaymentMethods)
+            {
+                <option value="@x.ID">@Labels.PaymentMethod(x)</option>
+            }
+        </select>
+        @(verb == "recibi" ? "en" : "desde")
+        <span class="junto"><select @bind="accountID" aria-label="Cuenta">
+            @foreach (var x in Store.Accounts)
+            {
+                <option value="@x.ID">@x.AccountName</option>
+            }
+        </select>.</span>
+        Es de
+        <span class="junto"><select @bind="categoryID" aria-label="Categoría">
+            @foreach (var x in Store.Categories)
+            {
+                <option value="@x.ID">@Labels.Category(x.Name).ToLower()</option>
+            }
+        </select>,</span>
+        <span class="junto"><select @bind="groupID" aria-label="Con quién se comparte">
+            @* la API no permite sacar un movimiento de su grupo, solo cambiarlo a otro *@
+            @if (Editing?.ExpensesGroupID is null)
+            {
+                <option value="0">solo para mí</option>
+            }
+            @foreach (var x in Store.Groups)
+            {
+                <option value="@x.ID">para @x.Name</option>
+            }
+        </select>.</span>
+    </p>
+    <div class="acciones">
+        <button class="boton" disabled="@busy">@(Editing is null ? (busy ? "Apuntando…" : "Apuntar") : (busy ? "Guardando…" : "Guardar cambios"))</button>
+        @if (Editing is not null)
+        {
+            <button type="button" class="enlace" @onclick="OnCancel">Cancelar</button>
+        }
+        <p class="@(failed ? "error" : "hecho")" role="@(failed ? "alert" : "status")">@message</p>
+    </div>
+</form>
+
+@code {
+    /// <summary>
+    /// Movimiento que se corrige. Sin él, la frase apunta uno nuevo.
+    /// </summary>
+    [Parameter] public MovementReadDto? Editing { get; set; }
+    [Parameter] public EventCallback<MovementReadDto> OnSaved { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private ElementReference amountInput;
+    private string when = "hoy", verb = "gaste", amount = "", description = "", person = "";
+    private DateTime otherDate = DateTime.Today;
+    private int methodID, accountID, categoryID, groupID;
+    private bool busy, failed;
+    private string? message;
+
+    private AccountReadDto Account => Store.Accounts.First(x => x.ID == accountID);
+    private string Symbol => Store.CurrencyOf(Account.CurrencyID)?.Symbol ?? "";
+    private DateTime Date => when switch
+    {
+        "hoy" => DateTime.Today,
+        "ayer" => DateTime.Today.AddDays(-1),
+        _ => otherDate
+    };
+
+    protected override void OnInitialized()
+    {
+        accountID = Store.Accounts[0].ID;
+        categoryID = Store.Categories[0].ID;
+        SuggestMethod();
+
+        if (Editing is null)
+            return;
+
+        otherDate = Editing.MovementDate.Date;
+        when = otherDate == DateTime.Today ? "hoy" : otherDate == DateTime.Today.AddDays(-1) ? "ayer" : "otro";
+        amount = Editing.Amount.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("es-ES"));
+        description = Editing.Description;
+        methodID = Editing.PaymentMethodID;
+        accountID = Editing.AccountID;
+        categoryID = Editing.CategoryID;
+        groupID = Editing.ExpensesGroupID ?? 0;
+
+        if (Editing is TransferReadDto transfer)
+        {
+            verb = transfer.Direction == TransferDirection.Incoming ? "recibi" : "envie";
+            person = verb == "recibi" ? transfer.Sender : transfer.Addressee;
+        }
+    }
+
+    /// <summary>
+    /// Propone tarjeta para los gastos y transferencia bancaria para lo que se envía o recibe.
+    /// </summary>
+    private void SuggestMethod()
+    {
+        var type = verb == "gaste" ? "Card" : "BankTransfer";
+        methodID = (Store.PaymentMethods.Find(x => x.MethodType == type) ?? Store.PaymentMethods[0]).ID;
+    }
+
+    private async Task Submit()
+    {
+        message = null;
+        failed = true;
+        if (!Labels.TryParseMoney(amount, out var value) || value <= 0)
+        {
+            message = "Escribe un importe mayor que cero, por ejemplo 24,50.";
+            await amountInput.FocusAsync();
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var saved = await Save(value);
+            failed = false;
+            if (Editing is null)
+            {
+                message = $"Apuntado: {Store.Money(saved.Amount, saved.CurrencyID)} {(verb == "gaste" ? "en" : "por")} {saved.Description}";
+                amount = description = person = "";
+                await amountInput.FocusAsync();
+            }
+            await OnSaved.InvokeAsync(saved);
+        }
+        catch (ApiException ex)
+        {
+            message = ex.Message;
+        }
+        busy = false;
+    }
+
+    private async Task<MovementReadDto> Save(decimal value)
+    {
+        var me = Session.User!.UserName;
+        var direction = verb == "recibi" ? TransferDirection.Incoming : TransferDirection.Outgoing;
+        var (sender, addressee) = verb == "recibi" ? (person, me) : (me, person);
+
+        return Editing switch
+        {
+            null when verb == "gaste" => await Api.Post<ExpenseReadDto>("expenses", Fill(new ExpenseCreateDto(), value)),
+            null => await Api.Post<TransferReadDto>("transfers", Fill(new TransferCreateDto { Direction = direction, Sender = sender, Addressee = addressee }, value)),
+            ExpenseReadDto => await Api.Patch<ExpenseReadDto>($"expenses/{Editing.ID}", Fill(new ExpenseUpdateDto(), value)),
+            _ => await Api.Patch<TransferReadDto>($"transfers/{Editing.ID}", Fill(new TransferUpdateDto { Direction = direction, Sender = sender, Addressee = addressee }, value))
+        };
+    }
+
+    private T Fill<T>(T dto, decimal value)
+    {
+        int? group = groupID == 0 ? null : groupID;
+        if (dto is MovementCreateDto create)
+            (create.Amount, create.Description, create.MovementDate, create.CurrencyID, create.CategoryID, create.PaymentMethodID, create.AccountID, create.ExpensesGroupID)
+                = (value, description, Date, Account.CurrencyID, categoryID, methodID, accountID, group);
+        else if (dto is MovementUpdateDto update)
+            (update.Amount, update.Description, update.MovementDate, update.CurrencyID, update.CategoryID, update.PaymentMethodID, update.AccountID, update.ExpensesGroupID)
+                = (value, description, Date, Account.CurrencyID, categoryID, methodID, accountID, group);
+        return dto;
+    }
+}

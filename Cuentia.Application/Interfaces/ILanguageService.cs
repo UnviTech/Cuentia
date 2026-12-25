@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.Language;
+using Cuentia.Shared.DTOs.Language;
 
 namespace Cuentia.Application.Interfaces;
 

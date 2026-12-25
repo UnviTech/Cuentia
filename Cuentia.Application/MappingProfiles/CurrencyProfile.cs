@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.Currency;
+using Cuentia.Shared.DTOs.Currency;
 using Cuentia.Domain.Models;
 
 using AutoMapper;

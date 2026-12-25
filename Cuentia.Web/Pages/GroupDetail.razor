@@ -1,0 +1,163 @@
+@page "/grupos/{ID:int}"
+@inject ApiClient Api
+@inject Store Store
+@inject Session Session
+@inject NavigationManager Nav
+
+<PageTitle>@(group?.Name ?? "Grupo"), Cuentia</PageTitle>
+
+<div class="pagina">
+    @if (group is null)
+    {
+        <h1>@(error is null ? "Abriendo el grupo…" : "No se puede abrir este grupo")</h1>
+        <p>@error</p>
+        <p><a href="grupos">Ver tus grupos</a></p>
+    }
+    else
+    {
+        @if (renaming)
+        {
+            <form class="formulario" @onsubmit="Rename">
+                <label class="largo">
+                    Nombre del grupo
+                    <input @bind="name" required maxlength="55" autocomplete="off" />
+                </label>
+                <div class="acciones">
+                    <button class="boton">Guardar cambios</button>
+                    <button type="button" class="enlace" @onclick="() => renaming = false">Cancelar</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <h1>@group.Name</h1>
+        }
+
+        @if (group.Expenses.Count == 0)
+        {
+            <p class="vacio">Todavía no hay gastos. Al <a href="">apuntar uno</a>, elige «para @group.Name» al final de la frase y aparecerá aquí para los dos.</p>
+        }
+
+        @foreach (var currency in group.Expenses.GroupBy(x => x.CurrencyID))
+        {
+            var mine = currency.Where(x => x.UserID == Me).Sum(x => x.Amount);
+            var theirs = currency.Sum(x => x.Amount) - mine;
+            var max = currency.Max(x => x.Amount);
+
+            <section class="eje" aria-label="Gastos en @Store.CurrencyOf(currency.Key)?.CodeISO">
+                <p class="balance">@Balance(mine - theirs, currency.Key)</p>
+                <div class="eje-totales">
+                    <p class="tuyo">Tú <span class="cifra">@Store.Money(mine, currency.Key)</span></p>
+                    <p class="suyo">@partner <span class="cifra">@Store.Money(theirs, currency.Key)</span></p>
+                </div>
+                @foreach (var day in currency.OrderByDescending(x => x.MovementDate).ThenByDescending(x => x.CreatedAt).GroupBy(x => x.MovementDate.Date))
+                {
+                    <h2 class="eje-dia">@Labels.Day(day.Key)</h2>
+                    <ul>
+                        @foreach (var x in day)
+                        {
+                            <li class="@(x.UserID == Me ? "tuyo" : "suyo")" style="--parte:@Share(x.Amount, max)">
+                                <span class="oculto">@(x.UserID == Me ? "Tú pagaste" : $"{partner} pagó")</span>
+                                <span class="concepto">@x.Description</span>
+                                <span class="cifra">@Store.Money(x.Amount, currency.Key)</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+
+        @if (group.Transfers.Count > 0)
+        {
+            <section class="pagos">
+                <h2>Transferencias del grupo</h2>
+                <p class="nota">No cuentan en el total de arriba, que solo suma gastos.</p>
+                <ul>
+                    @foreach (var x in group.Transfers.OrderByDescending(x => x.MovementDate))
+                    {
+                        <li>
+                            <span>@Labels.Day(x.MovementDate): @x.Sender envió a @x.Addressee, por @x.Description</span>
+                            <span class="cifra">@Store.Money(x.Amount, x.CurrencyID)</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (group.OwnerID == Me)
+        {
+            <div class="pie">
+                <button type="button" class="enlace" @onclick="() => { name = group.Name; renaming = true; }">Cambiar nombre</button>
+                <ConfirmDelete Label="Eliminar grupo" Question="@($"¿Eliminar el grupo «{group.Name}»?")" OnConfirm="Remove" />
+                <p class="error" role="alert">@error</p>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int ID { get; set; }
+
+    private ExpensesGroupReadWithRelationsDto? group;
+    private string partner = "", name = "";
+    private bool renaming;
+    private string? error;
+
+    private int Me => Session.User!.ID;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            group = await Api.Get<ExpensesGroupReadWithRelationsDto>($"expenses-groups/{ID}/relations");
+            partner = (group.OwnerID == Me ? group.Guest : group.Owner)!.UserName;
+        }
+        catch (ApiException)
+        {
+            error = "Puede que se haya eliminado o que no participes en él.";
+        }
+    }
+
+    private string Balance(decimal difference, int currencyID) => difference switch
+    {
+        0 => $"{partner} y tú habéis pagado lo mismo.",
+        > 0 => $"Has pagado {Store.Money(difference, currencyID)} más que {partner}.",
+        _ => $"{partner} ha pagado {Store.Money(-difference, currencyID)} más que tú."
+    };
+
+    private static string Share(decimal amount, decimal max)
+        => (amount / max).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task Rename()
+    {
+        error = null;
+        try
+        {
+            // la descripción nace igual que el nombre; si es otra, se respeta
+            var description = group!.Description == group.Name ? name : null;
+            await Api.Patch<ExpensesGroupReadDto>($"expenses-groups/{ID}", new ExpensesGroupUpdateDto { Name = name, Description = description });
+            await Store.LoadGroups();
+            group.Name = name;
+            group.Description = description ?? group.Description;
+            renaming = false;
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task Remove()
+    {
+        try
+        {
+            await Api.Delete($"expenses-groups/{ID}");
+            await Store.LoadGroups();
+            Nav.NavigateTo("grupos");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

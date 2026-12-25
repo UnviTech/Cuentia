@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.Language;
+using Cuentia.Shared.DTOs.Language;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Constants;
 

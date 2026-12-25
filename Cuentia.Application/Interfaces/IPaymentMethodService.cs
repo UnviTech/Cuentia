@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.PaymentMethod;
+using Cuentia.Shared.DTOs.PaymentMethod;
 
 namespace Cuentia.Application.Interfaces;
 

@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.Account;
+using Cuentia.Shared.DTOs.Account;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;

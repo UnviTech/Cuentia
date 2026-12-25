@@ -1,0 +1,45 @@
+@page "/registro"
+@layout PublicLayout
+@inject ApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>Crear una cuenta en Cuentia</PageTitle>
+
+<form class="frase" @onsubmit="Submit">
+    <h1 class="oculto">Crear una cuenta en Cuentia</h1>
+    <p>
+        Me llamo
+        <span class="junto"><input @bind="dto.UserName" required maxlength="256" autocomplete="nickname" aria-label="Nombre de usuario" placeholder="tu nombre" />,</span>
+        mi correo es
+        <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="Correo electrónico" placeholder="tu correo" />
+        y entraré con
+        <input type="password" @bind="dto.Password" required minlength="6" autocomplete="new-password" aria-label="Contraseña" aria-describedby="reglas" placeholder="una contraseña" />
+    </p>
+    <p id="reglas" class="nota">La contraseña necesita seis caracteres o más, con una mayúscula, una minúscula, un número y un signo. El nombre va sin espacios ni tildes.</p>
+    <p class="error" role="alert">@error</p>
+    <CoinButton Busy="busy">@(busy ? "Creando…" : "Crear cuenta")</CoinButton>
+    <a href="entrar">Ya tengo cuenta</a>
+</form>
+
+@code {
+    private readonly UserCreateDto dto = new() { UserName = "", Email = "", Password = "" };
+    private bool busy;
+    private string? error;
+
+    private async Task Submit()
+    {
+        busy = true;
+        error = null;
+        try
+        {
+            await Api.Post<UserReadDto>("auth/register", dto);
+            await Api.Login(new LoginUserDto { Email = dto.Email, Password = dto.Password });
+            Nav.NavigateTo("");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        busy = false;
+    }
+}

@@ -5,10 +5,11 @@
 # Cuentia
 
 **Los gastos de cada uno y los de los dos, en un mismo sitio.**<br>
-API para llevar las cuentas personales y compartidas entre dos personas.
+Web y API para llevar las cuentas personales y compartidas entre dos personas.
 
 <p>
   <a href="https://dotnet.microsoft.com"><img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=1e1e2e&logo=dotnet&logoColor=white"></a>
+  <a href="https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor"><img alt="Blazor WebAssembly" src="https://img.shields.io/badge/Web-Blazor-512BD4?style=flat-square&labelColor=1e1e2e&logo=blazor&logoColor=white"></a>
   <a href="https://learn.microsoft.com/ef/core"><img alt="EF Core 10" src="https://img.shields.io/badge/EF_Core-10-512BD4?style=flat-square&labelColor=1e1e2e&logo=dotnet&logoColor=white"></a>
   <a href="https://www.microsoft.com/sql-server"><img alt="SQL Server" src="https://img.shields.io/badge/BD-SQL_Server-CC2927?style=flat-square&labelColor=1e1e2e"></a>
   <a href="https://jwt.io"><img alt="Autenticación con JWT" src="https://img.shields.io/badge/Auth-JWT-F9E2AF?style=flat-square&labelColor=1e1e2e"></a>
@@ -22,8 +23,12 @@ API para llevar las cuentas personales y compartidas entre dos personas.
 
 ---
 
-> [!NOTE]
-> Por ahora Cuentia es solo la API. El frontend web llegará más adelante.
+<div align="center">
+  <img src="docs/movimientos.png" alt="Pantalla de movimientos: una frase para apuntar un gasto y, debajo, la lista por días" width="66%">
+  <img src="docs/grupo.png" alt="Un grupo en el móvil, con los gastos de cada persona a un lado de un eje" width="31%">
+</div>
+
+Un gasto se apunta completando una frase. La misma web se adapta al móvil y al modo oscuro del sistema.
 
 ## Qué hace
 
@@ -34,7 +39,7 @@ API para llevar las cuentas personales y compartidas entre dos personas.
 | 💶 | **Saldo al día** | Gastos y transferencias ajustan el saldo al crearse, editarse y eliminarse. |
 | 🔁 | **Transferencias** | Cada una indica si el dinero entra o sale. |
 | 🌍 | **Varias monedas** | Cada cuenta tiene la suya y solo admite movimientos en ella. |
-| 🗣️ | **Idiomas** | Cada usuario elige el suyo y recibe los textos en ese idioma. |
+| 🗣️ | **Idiomas** | La API guarda el de cada usuario y le da los textos en ese idioma. La web, por ahora, está solo en español. |
 
 ## Arrancar
 
@@ -51,14 +56,25 @@ dotnet user-secrets set "ConnectionStrings:SQL_SERVER_DB" "Server=localhost,1433
 dotnet user-secrets set "JWT_SECRET" "$(openssl rand -base64 48)" --project Cuentia.API
 ```
 
-**2. Crear la base de datos y arrancar:**
+**2. Crear la base de datos:**
 
 ```bash
 dotnet ef database update -p Cuentia.Infrastructure -s Cuentia.API
-dotnet run --project Cuentia.API --launch-profile http
 ```
 
-**3. Probarla** en `http://localhost:5272/swagger`. Regístrate, inicia sesión y pega el token en **Authorize**.
+**3. Arrancar la API y la web**, cada una en su terminal:
+
+```bash
+dotnet run --project Cuentia.API --launch-profile http
+dotnet run --project Cuentia.Web
+```
+
+| | Dirección |
+|---|---|
+| Web | `http://localhost:5273` |
+| Swagger | `http://localhost:5272/swagger`. Inicia sesión y pega el token en **Authorize** |
+
+Si la API está en otra dirección, cámbiala en `Cuentia.Web/wwwroot/appsettings.json`.
 
 <details>
 <summary><b>Todas las claves de configuración</b></summary>
@@ -145,11 +161,17 @@ Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que inclu
 
 ```mermaid
 flowchart TD
-    API["<b>Cuentia.API</b><br>Controladores, errores y arranque"] --> APP["<b>Cuentia.Application</b><br>Servicios, permisos y DTOs"]
+    WEB["<b>Cuentia.Web</b><br>Blazor WebAssembly"] -->|HTTP| API
+    WEB --> SHA["<b>Cuentia.Shared</b><br>DTOs y respuestas"]
+    API["<b>Cuentia.API</b><br>Controladores, errores y arranque"] --> APP["<b>Cuentia.Application</b><br>Servicios y permisos"]
     APP --> INF["<b>Cuentia.Infrastructure</b><br>EF Core y migraciones"]
     INF --> DOM["<b>Cuentia.Domain</b><br>Modelos y excepciones"]
+    APP --> SHA
+    DOM --> SHA
     INF --> DB[("SQL Server")]
 ```
+
+La web y la API usan las mismas clases de `Cuentia.Shared`: un cambio en un DTO se comprueba al compilar las dos.
 
 <details>
 <summary><b>Modelo de datos</b></summary>

@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Cuentia.Domain\Cuentia.Domain.csproj" />
     <ProjectReference Include="..\Cuentia.Infrastructure\Cuentia.Infrastructure.csproj" />
+    <ProjectReference Include="..\Cuentia.Shared\Cuentia.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

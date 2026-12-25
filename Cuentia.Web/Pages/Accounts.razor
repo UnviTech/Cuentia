@@ -1,0 +1,70 @@
+@page "/cuentas"
+@inject ApiClient Api
+@inject Store Store
+
+<PageTitle>Cuentas, Cuentia</PageTitle>
+
+<div class="pagina">
+    <div class="cabecera">
+        <h1>Tus cuentas</h1>
+        @if (!adding && Store.Accounts.Count > 0)
+        {
+            <button type="button" class="boton" @onclick="() => { adding = true; open = 0; }">Añadir cuenta</button>
+        }
+    </div>
+    <p class="nota">Solo las ves tú. Quien comparte un grupo contigo ve los gastos del grupo, pero no desde qué cuenta los pagas.</p>
+
+    @if (adding || Store.Accounts.Count == 0)
+    {
+        <AccountForm OnSaved="Close" OnCancel="Close" />
+    }
+
+    <ul class="cuentas">
+        @foreach (var x in Store.Accounts)
+        {
+            <li @key="x.ID">
+                @if (open == x.ID)
+                {
+                    <AccountForm Editing="x" OnSaved="Close" OnCancel="Close" />
+                    <ConfirmDelete Question="@($"¿Eliminar «{x.AccountName}»?")" OnConfirm="() => Remove(x)" />
+                    <p class="error" role="alert">@error</p>
+                }
+                else
+                {
+                    <div class="cuenta">
+                        <h2>@x.AccountName</h2>
+                        <p class="cifra @(x.Amount < 0 ? "negativo" : null)">@Store.Money(x.Amount, x.CurrencyID)</p>
+                        <p class="detalle">@x.Provider <span class="iban">@Labels.Iban(x.IBAN)</span></p>
+                        <button type="button" class="enlace" @onclick="() => { open = x.ID; adding = false; error = null; }">Editar<span class="oculto"> @x.AccountName</span></button>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    private bool adding;
+    private int open;
+    private string? error;
+
+    private void Close()
+    {
+        adding = false;
+        open = 0;
+    }
+
+    private async Task Remove(AccountReadDto x)
+    {
+        try
+        {
+            await Api.Delete($"accounts/{x.ID}");
+            await Store.LoadAccounts();
+            Close();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}
