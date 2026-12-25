@@ -15,14 +15,16 @@ public class CurrencyService : ICurrencyService
     #region Fields & Dependencies
     private readonly CuentiaDbContext _context;
     private readonly IMapper _mapper;
+    private readonly ICurrentUserService _currentUser;
     private readonly ILogger<CurrencyService> _logger;
     #endregion
 
     #region Constructors
-    public CurrencyService(CuentiaDbContext context, IMapper mapper, ILogger<CurrencyService> logger)
+    public CurrencyService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, ILogger<CurrencyService> logger)
     {
         _context = context;
         _mapper = mapper;
+        _currentUser = currentUser;
         _logger = logger;
     }
     #endregion
@@ -34,7 +36,7 @@ public class CurrencyService : ICurrencyService
     public async Task<CurrencyReadWithRelationsDto> GetOneWithRelations(int ID)
     {
         var currency = await _context.Currencies
-            .Include(x => x.Expenses)
+            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Currency with ID {ID} not found.");

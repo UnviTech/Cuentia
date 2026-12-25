@@ -15,14 +15,16 @@ public class PaymentMethodService : IPaymentMethodService
     #region Fields & Dependencies
     private readonly CuentiaDbContext _context;
     private readonly IMapper _mapper;
+    private readonly ICurrentUserService _currentUser;
     private readonly ILogger<PaymentMethodService> _logger;
     #endregion
 
     #region Constructors
-    public PaymentMethodService(CuentiaDbContext context, IMapper mapper, ILogger<PaymentMethodService> logger)
+    public PaymentMethodService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, ILogger<PaymentMethodService> logger)
     {
         _context = context;
         _mapper = mapper;
+        _currentUser = currentUser;
         _logger = logger;
     }
     #endregion
@@ -34,7 +36,7 @@ public class PaymentMethodService : IPaymentMethodService
     public async Task<PaymentMethodReadWithRelationsDto> GetOneWithRelations(int ID)
     {
         var pm = await _context.PaymentMethods
-            .Include(x => x.Expenses)
+            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"PaymentMethod with ID {ID} not found.");

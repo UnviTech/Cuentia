@@ -20,14 +20,16 @@ public class CategoryService : ICategoryService
     #region Fields & Dependencies
     private readonly CuentiaDbContext _context;
     private readonly IMapper _mapper;
+    private readonly ICurrentUserService _currentUser;
     private readonly ILogger<CategoryService> _logger;
     #endregion
 
     #region Constructors
-    public CategoryService(CuentiaDbContext context, IMapper mapper, ILogger<CategoryService> logger)
+    public CategoryService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, ILogger<CategoryService> logger)
     {
         _context = context;
         _mapper = mapper;
+        _currentUser = currentUser;
         _logger = logger;
     }
     #endregion
@@ -42,7 +44,7 @@ public class CategoryService : ICategoryService
     public async Task<CategoryReadWithRelationsDto> GetOneWithRelations(int ID)
     {
         var category = await _context.Categories
-            .Include(x => x.Expenses)
+            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Category with ID {ID} not found.");
