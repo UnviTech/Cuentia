@@ -10,10 +10,11 @@ API para controlar gastos personales y compartidos entre dos personas. .NET 10, 
 | `JWT_SECRET` | Sí | Firma de los tokens, 32 bytes o más |
 | `ADMIN_EMAIL` | No | Al arrancar, da el rol `Admin` a ese usuario si ya está registrado |
 
-Los user secrets sustituyen en desarrollo a los valores de `appsettings.Development.json`:
+En desarrollo se guardan en los user secrets, nunca en el repositorio:
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:SQL_SERVER_DB" "Server=localhost,1433;Database=Cuentia;User Id=sa;Password=...;TrustServerCertificate=True;" --project Cuentia.API
+dotnet user-secrets set "ConnectionStrings:SQL_SERVER_DB" "Server=localhost,1433;Database=CuentiaDEV;User Id=sa;Password=...;TrustServerCertificate=True" --project Cuentia.API
+dotnet user-secrets set "JWT_SECRET" "$(openssl rand -base64 48)" --project Cuentia.API
 ```
 
 ## Arrancar
