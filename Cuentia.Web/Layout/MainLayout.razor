@@ -1,0 +1,71 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject Session Session
+@inject Store Store
+@inject NavigationManager Nav
+
+@if (Session.IsActive)
+{
+    <header class="barra">
+        <a class="marca" href=""><img src="cuentia.svg" alt="" width="32" height="32" /> Cuentia</a>
+        <nav aria-label="Secciones">
+            <NavLink href="" Match="NavLinkMatch.All">Movimientos</NavLink>
+            <NavLink href="grupos">Grupos</NavLink>
+            <NavLink href="cuentas">Cuentas</NavLink>
+        </nav>
+        <p class="barra-persona">
+            @Session.User?.UserName
+            <button type="button" class="enlace" @onclick="() => Session.End()">Salir</button>
+        </p>
+    </header>
+
+    @if (error is not null)
+    {
+        <main class="pagina">
+            <h1>No se han podido cargar tus datos</h1>
+            <p>@error</p>
+            <button type="button" class="boton" @onclick="Load">Volver a intentarlo</button>
+        </main>
+    }
+    else if (loaded)
+    {
+        <main>@Body</main>
+    }
+    else
+    {
+        <p class="cargando" role="status">Cargando tus cuentas…</p>
+    }
+}
+
+@code {
+    private bool loaded;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Ended += GoToLogin;
+
+        if (Session.IsActive)
+            await Load();
+        else
+            GoToLogin();
+    }
+
+    private async Task Load()
+    {
+        error = null;
+        try
+        {
+            await Store.Load();
+            loaded = true;
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private void GoToLogin() => Nav.NavigateTo("entrar");
+
+    public void Dispose() => Session.Ended -= GoToLogin;
+}

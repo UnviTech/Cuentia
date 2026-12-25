@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Cuentia">
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#1e1e2e"/>
+  <!-- Dos arcos, uno por persona, forman la C -->
+  <g fill="none" stroke-width="13" stroke-linecap="round">
+    <path d="M88 40A34 34 0 0 0 31.300 54.600" stroke="#94e2d5"/>
+    <path d="M88 88A34 34 0 0 1 31.300 73.400" stroke="#cba6f7"/>
+  </g>
+  <!-- La moneda: lo que comparten -->
+  <circle cx="64" cy="64" r="11" fill="#f9e2af"/>
+</svg>

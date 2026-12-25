@@ -4,4 +4,5 @@
   <Project Path="Cuentia.Domain/Cuentia.Domain.csproj" />
   <Project Path="Cuentia.Infrastructure/Cuentia.Infrastructure.csproj" />
   <Project Path="Cuentia.Shared/Cuentia.Shared.csproj" />
+  <Project Path="Cuentia.Web/Cuentia.Web.csproj" />
 </Solution>
