@@ -6,7 +6,6 @@ using Cuentia.Infrastructure;
 
 using AutoMapper;
 
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -18,17 +17,17 @@ public class UserService : IUserService
     #region Fields & Dependencies
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
-    private readonly IHttpContextAccessor _http;
+    private readonly ICurrentUserService _currentUser;
     private readonly CuentiaDbContext _context;
     private readonly ILogger<UserService> _logger;
     #endregion
 
     #region Constructors
-    public UserService(IMapper mapper, UserManager<User> userManager, IHttpContextAccessor http, CuentiaDbContext context, ILogger<UserService> logger)
+    public UserService(IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, CuentiaDbContext context, ILogger<UserService> logger)
     {
         _mapper = mapper;
         _userManager = userManager;
-        _http = http;
+        _currentUser = currentUser;
         _context = context;
         _logger = logger;
     }
@@ -60,17 +59,7 @@ public class UserService : IUserService
         return _mapper.Map<UserReadDto>(user);
     }
 
-    public async Task<UserReadDto> GetCurrentUser()
-    {
-        if (_http.HttpContext is not null)
-        {
-            var claim = _http.HttpContext.User.Claims.FirstOrDefault(x => x.Type == "email")
-                ?? throw new BadRequestException($"Claim with type email not found");
-            return _mapper.Map<UserReadDto>(await _userManager.FindByEmailAsync(claim.Value));
-        }
-
-        throw new BadRequestException($"Error to get current user.");
-    }
+    public Task<UserReadDto> GetCurrentUser() => GetOne(_currentUser.ID);
 
     public async Task<UserReadDto> Create(UserCreateDto dto)
     {

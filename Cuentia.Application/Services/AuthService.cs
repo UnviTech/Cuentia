@@ -80,35 +80,32 @@ public class AuthService : IAuthService
         if (!result.Succeeded)
             throw new BadRequestException(InvalidCredentials);
 
-        return await GenerateJWTBearer(dto.Email);
+        return await GenerateJWTBearer(user);
     }
     #endregion
 
     #region Private Methods & Helpers
     /// <summary>
     /// Genera un JWT con los claims del usuario y la configuración de la aplicación.
-    /// - Incluye el claim de email y cualquier claim adicional asociado al usuario en Identity.
+    /// - "sub" es el ID del usuario: identifica al usuario aunque cambie de email.
+    /// - Incluye los claims adicionales asociados al usuario en Identity.
     /// - La clave secreta se obtiene de la configuración (JWT_SECRET).
     /// </summary>
-    /// <param name="email">Email del usuario para cargar sus claims.</param>
+    /// <param name="user">Usuario autenticado.</param>
     /// <returns>JWTBearerResponse con token y fecha de expiración.</returns>
-    private async Task<JWTBearerResponse> GenerateJWTBearer(string email)
+    private async Task<JWTBearerResponse> GenerateJWTBearer(User user)
     {
-        // Preparar claims básicos
-        List<Claim> claims = new List<Claim>();
-        Claim emailClaim = new Claim("email", email);
-
-        // Obtener el usuario y sus claims desde Identity
-        User currentUser = await _userManager.FindByEmailAsync(email)
-            ?? throw new NotFoundException("User not found");
-
-        claims.Add(emailClaim);
-        claims.AddRange(await _userManager.GetClaimsAsync(currentUser));
+        List<Claim> claims =
+        [
+            new Claim("sub", user.Id.ToString()),
+            new Claim("email", user.Email!),
+            .. await _userManager.GetClaimsAsync(user)
+        ];
 
         // Construir token JWT usando la clave secreta de configuración
         SymmetricSecurityKey jwtSecret = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT_SECRET"]!));
         SigningCredentials credentials = new SigningCredentials(jwtSecret, SecurityAlgorithms.HmacSha256);
-        DateTime expirationTime = DateTime.Now.AddMinutes(120);
+        DateTime expirationTime = DateTime.UtcNow.AddMinutes(120);
 
         JwtSecurityToken jwtSecurityToken = new JwtSecurityToken(issuer: null, audience: null, claims: claims, expires: expirationTime, signingCredentials: credentials);
 
