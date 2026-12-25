@@ -21,6 +21,7 @@ builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri($"{apiUrl
 builder.Services.AddScoped<Session>();
 builder.Services.AddScoped<ApiClient>();
 builder.Services.AddScoped<Store>();
+builder.Services.AddScoped<Composer>();
 
 var app = builder.Build();
 

@@ -48,6 +48,11 @@ public static class Labels
         return $"{prefix}{Math.Abs(amount).ToString("N2", Spanish)}\u00a0{symbol}";
     }
 
+    /// <summary>
+    /// Importe tal como se escribe en un campo: sin separador de miles ni moneda.
+    /// </summary>
+    public static string Editable(decimal amount) => amount.ToString("0.00", Spanish);
+
     public static string Day(DateTime date)
     {
         if (date.Date == DateTime.Today) return "Hoy";
