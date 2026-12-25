@@ -1,0 +1,67 @@
+@page "/grupos"
+@inject ApiClient Api
+@inject Store Store
+@inject NavigationManager Nav
+
+<PageTitle>Grupos, Cuentia</PageTitle>
+
+<div class="pagina">
+    <h1>Tus grupos</h1>
+
+    <ul class="grupos">
+        @foreach (var x in Store.Groups)
+        {
+            <li><a href="grupos/@x.ID"><strong>@x.Name</strong><span class="detalle">@(x.Description == x.Name ? Store.CategoryName(x.CategoryID) : x.Description)</span></a></li>
+        }
+    </ul>
+
+    <form class="frase clara" @onsubmit="Create">
+        <h2>Crear un grupo</h2>
+        <p>
+            Quiero compartir
+            <input @bind="name" required maxlength="55" autocomplete="off" aria-label="Nombre del grupo" placeholder="el piso" />
+            con
+            <span class="junto"><input type="email" @bind="email" required maxlength="256" autocomplete="off" aria-label="Correo de la otra persona" placeholder="su correo" />,</span>
+            sobre todo gastos de
+            <span class="junto"><select @bind="categoryID" aria-label="Categoría">
+                @foreach (var x in Store.Categories)
+                {
+                    <option value="@x.ID">@Labels.Category(x.Name).ToLower()</option>
+                }
+            </select>.</span>
+        </p>
+        <div class="acciones">
+            <button class="boton" disabled="@busy">@(busy ? "Creando…" : "Crear grupo")</button>
+            <p class="error" role="alert">@error</p>
+        </div>
+        <p class="nota">Un grupo es siempre de dos personas. La otra necesita tener ya su cuenta en Cuentia.</p>
+    </form>
+</div>
+
+@code {
+    private string name = "", email = "";
+    private int categoryID;
+    private bool busy;
+    private string? error;
+
+    protected override void OnInitialized() => categoryID = Store.Categories[0].ID;
+
+    private async Task Create()
+    {
+        busy = true;
+        error = null;
+        try
+        {
+            var guest = await Api.Get<UserReadDto>($"users/search?email={Uri.EscapeDataString(email.Trim())}");
+            var group = await Api.Post<ExpensesGroupReadDto>("expenses-groups",
+                new ExpensesGroupCreateDto { Name = name, Description = name, GuestID = guest.ID, CategoryID = categoryID });
+            await Store.LoadGroups();
+            Nav.NavigateTo($"grupos/{group.ID}");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        busy = false;
+    }
+}
