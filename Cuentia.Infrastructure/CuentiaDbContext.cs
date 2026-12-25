@@ -1,4 +1,5 @@
 ﻿using Cuentia.Domain.Models;
+using Cuentia.Domain.Models.Common;
 using Cuentia.Infrastructure.Configurations;
 
 using Microsoft.AspNetCore.Identity;
@@ -25,7 +26,36 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     public DbSet<LanguageResource> LanguageResources => Set<LanguageResource>();
     #endregion
 
+    #region Public Methods
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        SetUpdatedAt();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        SetUpdatedAt();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+    #endregion
+
     #region Private Methods & Helpers
+    /// <summary>
+    /// Actualiza la fecha de modificación (UTC) de las entidades que van a cambiar.
+    /// </summary>
+    private void SetUpdatedAt()
+    {
+        foreach (var entry in ChangeTracker.Entries().Where(x => x.State == EntityState.Modified))
+        {
+            // User hereda de IdentityUser y no de BaseModel
+            if (entry.Entity is BaseModel model)
+                model.UpdatedAt = DateTime.UtcNow;
+            else if (entry.Entity is User user)
+                user.UpdatedAt = DateTime.UtcNow;
+        }
+    }
+
     /// <summary>
     /// Override the OnModelCreating method to apply entity configurations for the database context.
     /// </summary>
