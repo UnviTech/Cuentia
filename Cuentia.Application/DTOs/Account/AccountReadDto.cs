@@ -9,7 +9,7 @@ public class AccountReadDto : ReadDtoBase
 
     public string IBAN { get; set; } = null!;
 
-    public double Amount { get; set; }
+    public decimal Amount { get; set; }
 
     public string Provider { get; set; } = null!;
 

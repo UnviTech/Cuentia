@@ -14,6 +14,7 @@ public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
         builder.HasKey(x => x.ID);
 
         builder.Property(x => x.Amount)
+            .HasPrecision(18, 2)
             .IsRequired();
 
         builder.Property(x => x.Description)

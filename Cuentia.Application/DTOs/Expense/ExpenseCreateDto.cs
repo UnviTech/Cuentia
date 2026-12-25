@@ -4,7 +4,7 @@ namespace Cuentia.Application.DTOs.Expense;
 
 public class ExpenseCreateDto
 {
-    public double Amount { get; set; }
+    public decimal Amount { get; set; }
 
     [Required]
     [StringLength(2000)]

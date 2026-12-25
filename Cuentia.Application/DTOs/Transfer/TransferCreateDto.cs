@@ -5,7 +5,7 @@ namespace Cuentia.Application.DTOs.Transfer;
 
 public class TransferCreateDto
 {
-    public double Amount { get; set; }
+    public decimal Amount { get; set; }
 
     [Required]
     [StringLength(2000)]

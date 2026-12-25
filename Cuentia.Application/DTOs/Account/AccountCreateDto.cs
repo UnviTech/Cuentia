@@ -12,7 +12,7 @@ public class AccountCreateDto
     [StringLength(34)]
     public string IBAN { get; set; } = null!;
 
-    public double Amount { get; set; }
+    public decimal Amount { get; set; }
 
     [Required]
     [StringLength(255)]

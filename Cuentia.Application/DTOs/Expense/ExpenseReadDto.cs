@@ -5,7 +5,7 @@ namespace Cuentia.Application.DTOs.Expense;
 
 public class ExpenseReadDto : ReadDtoBase
 {
-    public double Amount { get; set; }
+    public decimal Amount { get; set; }
 
     public string Description { get; set; } = null!;
 

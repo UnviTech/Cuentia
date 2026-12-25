@@ -11,7 +11,7 @@ public class AccountUpdateDto
     [StringLength(34)]
     public string? IBAN { get; set; }
 
-    public double? Amount { get; set; }
+    public decimal? Amount { get; set; }
 
     [StringLength(255)]
     public string? Provider { get; set; }

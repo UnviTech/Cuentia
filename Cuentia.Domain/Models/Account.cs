@@ -11,7 +11,7 @@ public class Account : BaseModel
     #region Properties
     public string AccountName { get; set; } = null!;
     public string IBAN { get; set; } = null!;
-    public double Amount { get; set; }
+    public decimal Amount { get; set; }
     public string Provider { get; set; } = null!;
     #endregion
 

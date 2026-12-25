@@ -25,6 +25,10 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
             .HasMaxLength(34)
             .IsRequired();
 
+        builder.Property(x => x.Amount)
+            .HasPrecision(18, 2)
+            .IsRequired();
+
         builder.Property(x => x.Provider)
             .HasMaxLength(255)
             .IsRequired();

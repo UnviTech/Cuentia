@@ -5,7 +5,7 @@ namespace Cuentia.Application.DTOs.Expense;
 
 public class ExpenseUpdateDto
 {
-    public double Amount { get; set; }
+    public decimal Amount { get; set; }
     [StringLength(2000)]
     public string? Description { get; set; }
 

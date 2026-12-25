@@ -5,7 +5,7 @@ namespace Cuentia.Application.DTOs.Transfer;
 
 public class TransferReadDto : ReadDtoBase
 {
-    public double Amount { get; set; }
+    public decimal Amount { get; set; }
 
     public string Description { get; set; } = null!;
 
