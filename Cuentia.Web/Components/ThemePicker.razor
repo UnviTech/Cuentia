@@ -1,5 +1,3 @@
-@inject IJSRuntime Js
-
 <button type="button" class="abrir-temas" aria-label="Cambiar tema" title="Cambiar tema" @onclick="Open"><i></i><i></i><i></i></button>
 
 <dialog @ref="dialog" class="hoja temas" aria-labelledby="titulo-temas">
@@ -19,32 +17,3 @@
     </div>
     <p class="nota">Se guarda en este dispositivo.</p>
 </dialog>
-
-@code {
-    private static readonly (string ID, string Name)[] Themes =
-    [
-        ("original", "Original"),
-        ("verbena", "Verbena"),
-        ("sandia", "Sandía"),
-        ("piscina", "Piscina"),
-        ("naranjada", "Naranjada"),
-        ("bosque", "Bosque")
-    ];
-
-    private ElementReference dialog;
-    private string? current;
-
-    private async Task Open()
-    {
-        current = await Js.InvokeAsync<string>("tema.actual");
-        await Js.InvokeVoidAsync("hoja.abrir", dialog);
-    }
-
-    private async Task Choose(string id, MouseEventArgs e)
-    {
-        current = id;
-        await Js.InvokeVoidAsync("tema.poner", id, e.ClientX, e.ClientY);
-    }
-
-    private async Task Close() => await Js.InvokeVoidAsync("hoja.cerrar", dialog);
-}

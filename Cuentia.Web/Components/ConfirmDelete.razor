@@ -1,4 +1,3 @@
-@* Eliminar en dos pasos, sin ventanas emergentes. *@
 @if (asking)
 {
     <span class="confirmar">
@@ -10,12 +9,4 @@
 else
 {
     <button type="button" class="enlace peligro" @onclick="() => asking = true">@Label</button>
-}
-
-@code {
-    [Parameter, EditorRequired] public string Question { get; set; } = "";
-    [Parameter] public string Label { get; set; } = "Eliminar";
-    [Parameter] public EventCallback OnConfirm { get; set; }
-
-    private bool asking;
 }

@@ -2,7 +2,7 @@
    --tuyo, --suyo y --comun   lo de cada persona y lo que comparten
    --tinta                    lo que se escribe encima de esos tres
    --noche                    bloque oscuro, con texto blanco
-   Para añadir uno: su bloque aquí y su nombre en Components/ThemePicker.razor. */
+   Para añadir uno: su bloque aquí y su nombre en Components/ThemePicker.razor.cs. */
 
 :root, [data-tema="original"] {
     color-scheme: light;
