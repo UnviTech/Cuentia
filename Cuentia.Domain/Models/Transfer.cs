@@ -1,0 +1,11 @@
+﻿using Cuentia.Domain.Models.Common;
+
+namespace Cuentia.Domain.Models;
+
+public class Transfer : Movement
+{
+    #region Properties
+    public string Addressee { get; set; } = null!;
+    public string Sender { get; set; } = null!;
+    #endregion
+}
