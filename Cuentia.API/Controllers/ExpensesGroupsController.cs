@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.ExpensesGroup;
+﻿using Cuentia.Application.DTOs.ExpensesGroup;
 using Cuentia.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,10 +21,10 @@ public class ExpensesGroupsController : ControllerBase
     public ExpensesGroupsController(IExpensesGroupService service) => _service = service;
 
     /// <summary>
-    /// Obtiene todos los grupos de gastos de un usuario.
+    /// Obtiene los grupos en los que participa el usuario autenticado, como propietario o como invitado.
     /// </summary>
-    [HttpGet("user/{userID}")]
-    public async Task<ActionResult<IEnumerable<ExpensesGroupReadDto>>> GetAll(int userID) => Ok(await _service.GetAll(userID));
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<ExpensesGroupReadDto>>> GetAll() => Ok(await _service.GetAll());
 
     /// <summary>
     /// Obtiene un grupo de gastos por ID.

@@ -13,9 +13,6 @@ public class ExpensesGroupCreateDto
     public string Description { get; set; } = null!;
 
     [Required]
-    public int OwnerID { get; set; }
-
-    [Required]
     public int GuestID { get; set; }
 
     [Required]

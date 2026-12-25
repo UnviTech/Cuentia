@@ -18,24 +18,24 @@ public class ExpensesGroupService : IExpensesGroupService
     private readonly CuentiaDbContext _context;
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
-    private readonly IUserService _userService;
+    private readonly ICurrentUserService _currentUser;
     private readonly ILogger<ExpensesGroupService> _logger;
     #endregion
 
     #region Constructors
-    public ExpensesGroupService(CuentiaDbContext context, IMapper mapper, UserManager<User> userManager, IUserService userService, ILogger<ExpensesGroupService> logger)
+    public ExpensesGroupService(CuentiaDbContext context, IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, ILogger<ExpensesGroupService> logger)
     {
         _context = context;
         _mapper = mapper;
         _userManager = userManager;
-        _userService = userService;
+        _currentUser = currentUser;
         _logger = logger;
     }
     #endregion
 
     #region Public Methods
-    public async Task<IEnumerable<ExpensesGroupReadDto>> GetAll(int userID)
-        => _mapper.Map<IEnumerable<ExpensesGroupReadDto>>(await _context.ExpensesGroups.Where(x => x.OwnerID == userID || x.GuestID == userID).AsNoTracking().ToListAsync());
+    public async Task<IEnumerable<ExpensesGroupReadDto>> GetAll()
+        => _mapper.Map<IEnumerable<ExpensesGroupReadDto>>(await _context.ExpensesGroups.Where(x => x.OwnerID == _currentUser.ID || x.GuestID == _currentUser.ID).AsNoTracking().ToListAsync());
 
     public async Task<ExpensesGroupReadDto> GetOne(int ID)
     {
@@ -43,6 +43,8 @@ public class ExpensesGroupService : IExpensesGroupService
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Group with ID {ID} not found.");
+
+        EnsureMember(group);
 
         return _mapper.Map<ExpensesGroupReadDto>(group);
     }
@@ -54,26 +56,31 @@ public class ExpensesGroupService : IExpensesGroupService
             .Include(x => x.Guest)
             .Include(x => x.Category)
             .Include(x => x.Expenses)
+            .Include(x => x.Transfers)
+            .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Group with ID {ID} not found.");
+
+        EnsureMember(group);
 
         return _mapper.Map<ExpensesGroupReadWithRelationsDto>(group);
     }
 
     public async Task<ExpensesGroupReadDto> Create(ExpensesGroupCreateDto dto)
     {
+        if (dto.GuestID == _currentUser.ID)
+            throw new BadRequestException("The guest must be a different user than the owner.");
+
         var categoryExists = await _context.Categories.AnyAsync(x => x.ID == dto.CategoryID);
         if (!categoryExists) throw new NotFoundException($"Category with ID {dto.CategoryID} not found.");
 
         var guestExists = await _userManager.Users.AnyAsync(x => x.Id ==  dto.GuestID);
         if (!guestExists) throw new NotFoundException($"Guest with ID {dto.GuestID} not found.");
 
-        var owner = await _userService.GetCurrentUser();
-
         var group = _mapper.Map<ExpensesGroup>(dto);
 
-        group.OwnerID = owner.ID;
+        group.OwnerID = _currentUser.ID;
         _context.ExpensesGroups.Add(group);
         await _context.SaveChangesAsync();
 
@@ -87,8 +94,9 @@ public class ExpensesGroupService : IExpensesGroupService
         var group = await _context.ExpensesGroups.FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Group with ID {ID} not found.");
 
-        _context.ExpensesGroups.Remove(group);
+        EnsureOwner(group);
 
+        _context.ExpensesGroups.Remove(group);
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Deleted ExpensesGroup with ID {Id}", ID);
@@ -96,6 +104,22 @@ public class ExpensesGroupService : IExpensesGroupService
     #endregion
 
     #region Private Methods & Helpers
+    /// <summary>
+    /// Propietario e invitado pueden consultar el grupo.
+    /// </summary>
+    private void EnsureMember(ExpensesGroup group)
+    {
+        if (group.OwnerID != _currentUser.ID && group.GuestID != _currentUser.ID)
+            throw new ForbiddenException("You are not a member of this group.");
+    }
 
+    /// <summary>
+    /// Solo el propietario puede modificar o eliminar el grupo.
+    /// </summary>
+    private void EnsureOwner(ExpensesGroup group)
+    {
+        if (group.OwnerID != _currentUser.ID)
+            throw new ForbiddenException("Only the owner can manage this group.");
+    }
     #endregion
 }
