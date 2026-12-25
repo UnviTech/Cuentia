@@ -17,16 +17,18 @@ public class ExpenseService : IExpenseService
     private readonly IMapper _mapper;
     private readonly ICurrentUserService _currentUser;
     private readonly IMovementValidator _validator;
+    private readonly IBalanceService _balance;
     private readonly ILogger<ExpenseService> _logger;
     #endregion
 
     #region Constructors
-    public ExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, ILogger<ExpenseService> logger)
+    public ExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IBalanceService balance, ILogger<ExpenseService> logger)
     {
         _context = context;
         _mapper = mapper;
         _currentUser = currentUser;
         _validator = validator;
+        _balance = balance;
         _logger = logger;
     }
     #endregion
@@ -76,7 +78,7 @@ public class ExpenseService : IExpenseService
     {
         var expense = _mapper.Map<Expense>(dto);
         expense.UserID = _currentUser.ID;
-        expense.Amount = RoundToCents(expense.Amount);
+        expense.Amount = BalanceService.RoundToCents(expense.Amount);
 
         await _validator.Validate(expense, expense.ExpensesGroupID);
 
@@ -85,7 +87,7 @@ public class ExpenseService : IExpenseService
 
         _context.Expenses.Add(expense);
         await _context.SaveChangesAsync();
-        await AddToBalance(expense.AccountID, -expense.Amount);
+        await _balance.Add(expense.AccountID, expense.BalanceEffect);
 
         await transaction.CommitAsync();
 
@@ -102,11 +104,11 @@ public class ExpenseService : IExpenseService
 
         _validator.EnsureOwner(expense);
 
-        var previousAmount = expense.Amount;
+        var previousEffect = expense.BalanceEffect;
         var previousAccountID = expense.AccountID;
 
         // los campos que no se envían conservan su valor
-        expense.Amount = RoundToCents(dto.Amount ?? expense.Amount);
+        expense.Amount = BalanceService.RoundToCents(dto.Amount ?? expense.Amount);
         expense.Description = dto.Description ?? expense.Description;
         expense.MovementDate = dto.MovementDate ?? expense.MovementDate;
         expense.CurrencyID = dto.CurrencyID ?? expense.CurrencyID;
@@ -120,16 +122,7 @@ public class ExpenseService : IExpenseService
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         await _context.SaveChangesAsync();
-
-        if (expense.AccountID != previousAccountID)
-        {
-            await AddToBalance(previousAccountID, previousAmount);
-            await AddToBalance(expense.AccountID, -expense.Amount);
-        }
-        else if (expense.Amount != previousAmount)
-        {
-            await AddToBalance(expense.AccountID, previousAmount - expense.Amount);
-        }
+        await _balance.Replace(previousAccountID, previousEffect, expense.AccountID, expense.BalanceEffect);
 
         await transaction.CommitAsync();
 
@@ -150,7 +143,7 @@ public class ExpenseService : IExpenseService
 
         _context.Expenses.Remove(expense);
         await _context.SaveChangesAsync();
-        await AddToBalance(expense.AccountID, expense.Amount);
+        await _balance.Add(expense.AccountID, -expense.BalanceEffect);
 
         await transaction.CommitAsync();
 
@@ -159,21 +152,6 @@ public class ExpenseService : IExpenseService
     #endregion
 
     #region Private Methods & Helpers
-    /// <summary>
-    /// Suma un importe (negativo para descontar) al saldo de la cuenta.
-    /// Lo calcula SQL Server, no la aplicación: dos gastos simultáneos no se pisan.
-    /// El saldo puede quedar en negativo, como en una cuenta en descubierto.
-    /// </summary>
-    private Task AddToBalance(int accountID, decimal amount)
-        => _context.Accounts
-            .Where(x => x.ID == accountID)
-            .ExecuteUpdateAsync(set => set
-                .SetProperty(x => x.Amount, x => x.Amount + amount)
-                .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 
-    /// <summary>
-    /// Redondea a los dos decimales que guarda la base de datos, para descontar lo mismo que se registra.
-    /// </summary>
-    private static decimal RoundToCents(decimal amount) => decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
     #endregion
 }

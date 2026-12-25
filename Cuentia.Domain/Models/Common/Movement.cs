@@ -6,6 +6,12 @@ public abstract class Movement : BaseModel
     public decimal Amount { get; set; }
     public string Description { get; set; } = null!;
     public DateTime MovementDate { get; set; }
+
+    /// <summary>
+    /// Cuánto cambia el saldo de la cuenta por este movimiento: positivo si suma, negativo si resta.
+    /// Se calcula, no se guarda en la base de datos.
+    /// </summary>
+    public abstract decimal BalanceEffect { get; }
     #endregion
 
     #region Related Properties

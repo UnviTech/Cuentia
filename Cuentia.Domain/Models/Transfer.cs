@@ -7,6 +7,9 @@ public class Transfer : Movement
     #region Properties
     public string Addressee { get; set; } = null!;
     public string Sender { get; set; } = null!;
+
+    // de momento las transferencias no modifican el saldo
+    public override decimal BalanceEffect => 0;
     #endregion
 
     #region Related Properties

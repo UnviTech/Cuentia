@@ -4,6 +4,10 @@ namespace Cuentia.Domain.Models;
 
 public class Expense : Movement
 {
+    #region Properties
+    public override decimal BalanceEffect => -Amount;
+    #endregion
+
     #region Related Properties
     /// <summary>
     /// Grupo compartido al que pertenece el gasto. Sin grupo, el gasto es personal.
