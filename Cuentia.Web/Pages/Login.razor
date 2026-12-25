@@ -1,8 +1,5 @@
 @page "/entrar"
 @layout PublicLayout
-@inject ApiClient Api
-@inject Session Session
-@inject NavigationManager Nav
 
 <PageTitle>Entrar en Cuentia</PageTitle>
 
@@ -24,31 +21,3 @@
     <button class="boton ancho-total" disabled="@busy">@(busy ? "Entrando…" : "Entrar")</button>
     <p>¿Es tu primera vez? <a href="registro">Crear una cuenta</a></p>
 </form>
-
-@code {
-    private readonly LoginUserDto dto = new() { Email = "", Password = "" };
-    private bool busy;
-    private string? error;
-
-    protected override void OnInitialized()
-    {
-        if (Session.IsActive)
-            Nav.NavigateTo("");
-    }
-
-    private async Task Submit()
-    {
-        busy = true;
-        error = null;
-        try
-        {
-            await Api.Login(dto);
-            Nav.NavigateTo("");
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-        }
-        busy = false;
-    }
-}

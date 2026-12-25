@@ -1,6 +1,4 @@
 @page "/cuentas"
-@inject ApiClient Api
-@inject Store Store
 
 <PageTitle>Cuentas, Cuentia</PageTitle>
 
@@ -45,29 +43,3 @@
         }
     </ul>
 </div>
-
-@code {
-    private bool adding;
-    private int open;
-    private string? error;
-
-    private void Close()
-    {
-        adding = false;
-        open = 0;
-    }
-
-    private async Task Remove(AccountReadDto x)
-    {
-        try
-        {
-            await Api.Delete($"accounts/{x.ID}");
-            await Store.LoadAccounts();
-            Close();
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-        }
-    }
-}

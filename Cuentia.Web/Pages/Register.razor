@@ -1,7 +1,5 @@
 @page "/registro"
 @layout PublicLayout
-@inject ApiClient Api
-@inject NavigationManager Nav
 
 <PageTitle>Crear una cuenta en Cuentia</PageTitle>
 
@@ -25,26 +23,3 @@
     <button class="boton ancho-total" disabled="@busy">@(busy ? "Creando tu cuenta…" : "Crear cuenta")</button>
     <p>¿Ya la tienes? <a href="entrar">Entrar</a></p>
 </form>
-
-@code {
-    private readonly UserCreateDto dto = new() { UserName = "", Email = "", Password = "" };
-    private bool busy;
-    private string? error;
-
-    private async Task Submit()
-    {
-        busy = true;
-        error = null;
-        try
-        {
-            await Api.Post<UserReadDto>("auth/register", dto);
-            await Api.Login(new LoginUserDto { Email = dto.Email, Password = dto.Password });
-            Nav.NavigateTo("");
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-        }
-        busy = false;
-    }
-}

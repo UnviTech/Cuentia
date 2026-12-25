@@ -1,9 +1,4 @@
 @inherits LayoutComponentBase
-@implements IDisposable
-@inject Session Session
-@inject Store Store
-@inject Composer Composer
-@inject NavigationManager Nav
 
 @if (Session.IsActive)
 {
@@ -39,37 +34,4 @@
     {
         <p class="cargando" role="status">Cargando tus cuentas…</p>
     }
-}
-
-@code {
-    private bool loaded;
-    private string? error;
-
-    protected override async Task OnInitializedAsync()
-    {
-        Session.Ended += GoToLogin;
-
-        if (Session.IsActive)
-            await Load();
-        else
-            GoToLogin();
-    }
-
-    private async Task Load()
-    {
-        error = null;
-        try
-        {
-            await Store.Load();
-            loaded = true;
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-        }
-    }
-
-    private void GoToLogin() => Nav.NavigateTo("entrar");
-
-    public void Dispose() => Session.Ended -= GoToLogin;
 }
