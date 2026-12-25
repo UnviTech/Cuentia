@@ -51,6 +51,12 @@ public class TransfersController : ControllerBase
     }
 
     /// <summary>
+    /// Modifica los campos enviados; los omitidos conservan su valor.
+    /// </summary>
+    [HttpPatch("{id}")]
+    public async Task<ActionResult<TransferReadDto>> Update(int id, [FromBody] TransferUpdateDto dto) => Ok(await _service.Update(id, dto));
+
+    /// <summary>
     /// Elimina un transfer por ID.
     /// </summary>
     [HttpDelete("{id}")]

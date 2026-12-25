@@ -12,6 +12,5 @@ public class AccountProfile : Profile
         CreateMap<Account, AccountReadDto>().ReverseMap();
         CreateMap<Account, AccountReadWithRelationsDto>().ReverseMap();
         CreateMap<AccountCreateDto, Account>().ReverseMap();
-        CreateMap<AccountUpdateDto, Account>().ReverseMap();
     }
 }

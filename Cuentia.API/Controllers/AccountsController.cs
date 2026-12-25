@@ -50,6 +50,12 @@ public class AccountsController : ControllerBase
     }
 
     /// <summary>
+    /// Modifica los campos enviados; los omitidos conservan su valor.
+    /// </summary>
+    [HttpPatch("{id}")]
+    public async Task<ActionResult<AccountReadDto>> Update(int id, [FromBody] AccountUpdateDto dto) => Ok(await _service.Update(id, dto));
+
+    /// <summary>
     /// Elimina una cuenta por ID.
     /// </summary>
     [HttpDelete("{id}")]

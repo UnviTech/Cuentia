@@ -12,6 +12,5 @@ public class TransferProfile : Profile
         CreateMap<Transfer, TransferReadDto>().ReverseMap();
         CreateMap<Transfer, TransferReadWithRelationsDto>().ReverseMap();
         CreateMap<TransferCreateDto, Transfer>().ReverseMap();
-        CreateMap<TransferUpdateDto, Transfer>().ReverseMap();
     }
 }

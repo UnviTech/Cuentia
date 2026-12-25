@@ -100,6 +100,35 @@ public class TransferService : ITransferService
         return _mapper.Map<TransferReadDto>(transfer);
     }
 
+    public async Task<TransferReadDto> Update(int ID, TransferUpdateDto dto)
+    {
+        var transfer = await _context.Transfers
+            .FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
+
+        _validator.EnsureOwner(transfer);
+
+        // los campos que no se envían conservan su valor
+        transfer.Amount = dto.Amount ?? transfer.Amount;
+        transfer.Description = dto.Description ?? transfer.Description;
+        transfer.MovementDate = dto.MovementDate ?? transfer.MovementDate;
+        transfer.CurrencyID = dto.CurrencyID ?? transfer.CurrencyID;
+        transfer.CategoryID = dto.CategoryID ?? transfer.CategoryID;
+        transfer.PaymentMethodID = dto.PaymentMethodID ?? transfer.PaymentMethodID;
+        transfer.AccountID = dto.AccountID ?? transfer.AccountID;
+        transfer.ExpensesGroupID = dto.ExpensesGroupID ?? transfer.ExpensesGroupID;
+        transfer.Addressee = dto.Addressee ?? transfer.Addressee;
+        transfer.Sender = dto.Sender ?? transfer.Sender;
+
+        await _validator.Validate(transfer, transfer.ExpensesGroupID);
+
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Updated Transfer with ID {Id}", ID);
+
+        return _mapper.Map<TransferReadDto>(transfer);
+    }
+
     public async Task Delete(int ID)
     {
         var transfer = await _context.Transfers.FirstOrDefaultAsync(t => t.ID == ID)

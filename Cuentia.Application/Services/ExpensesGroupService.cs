@@ -89,6 +89,29 @@ public class ExpensesGroupService : IExpensesGroupService
         return _mapper.Map<ExpensesGroupReadDto>(group);
     }
 
+    public async Task<ExpensesGroupReadDto> Update(int ID, ExpensesGroupUpdateDto dto)
+    {
+        var group = await _context.ExpensesGroups
+            .FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"Group with ID {ID} not found.");
+
+        EnsureOwner(group);
+
+        // los campos que no se envían conservan su valor
+        group.Name = dto.Name ?? group.Name;
+        group.Description = dto.Description ?? group.Description;
+        group.CategoryID = dto.CategoryID ?? group.CategoryID;
+
+        var categoryExists = await _context.Categories.AnyAsync(x => x.ID == group.CategoryID);
+        if (!categoryExists) throw new NotFoundException($"Category with ID {group.CategoryID} not found.");
+
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Updated ExpensesGroup with ID {Id}", ID);
+
+        return _mapper.Map<ExpensesGroupReadDto>(group);
+    }
+
     public async Task Delete(int ID)
     {
         var group = await _context.ExpensesGroups.FirstOrDefaultAsync(x => x.ID == ID)

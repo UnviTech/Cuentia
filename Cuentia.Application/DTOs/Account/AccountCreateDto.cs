@@ -12,6 +12,7 @@ public class AccountCreateDto
     [StringLength(34)]
     public string IBAN { get; set; } = null!;
 
+    [Range(typeof(decimal), "0", "9999999999999999")]
     public decimal Amount { get; set; }
 
     [Required]

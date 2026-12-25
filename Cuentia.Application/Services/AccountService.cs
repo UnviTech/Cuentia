@@ -79,6 +79,31 @@ public class AccountService : IAccountService
         return _mapper.Map<AccountReadDto>(account);
     }
 
+    public async Task<AccountReadDto> Update(int ID, AccountUpdateDto dto)
+    {
+        var account = await _context.Accounts
+            .FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"Account with ID {ID} not found.");
+
+        EnsureOwner(account);
+
+        // los campos que no se envían conservan su valor
+        account.AccountName = dto.AccountName ?? account.AccountName;
+        account.IBAN = dto.IBAN ?? account.IBAN;
+        account.Amount = dto.Amount ?? account.Amount;
+        account.Provider = dto.Provider ?? account.Provider;
+
+        var duplicate = await _context.Accounts.AnyAsync(x => x.IBAN == account.IBAN && x.ID != ID);
+        if (duplicate)
+            throw new BadRequestException("Account with the same IBAN already exists.");
+
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Updated Account with ID {Id}", ID);
+
+        return _mapper.Map<AccountReadDto>(account);
+    }
+
     public async Task Delete(int ID)
     {
         var account = await _context.Accounts

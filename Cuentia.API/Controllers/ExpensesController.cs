@@ -49,6 +49,12 @@ public class ExpensesController : ControllerBase
     }
 
     /// <summary>
+    /// Modifica los campos enviados; los omitidos conservan su valor.
+    /// </summary>
+    [HttpPatch("{id}")]
+    public async Task<ActionResult<ExpenseReadDto>> Update(int id, [FromBody] ExpenseUpdateDto dto) => Ok(await _service.Update(id, dto));
+
+    /// <summary>
     /// Elimina un gasto por ID.
     /// </summary>
     [HttpDelete("{id}")]

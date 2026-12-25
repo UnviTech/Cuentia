@@ -51,6 +51,12 @@ public class ExpensesGroupsController : ControllerBase
     }
 
     /// <summary>
+    /// Modifica los campos enviados; los omitidos conservan su valor.
+    /// </summary>
+    [HttpPatch("{id}")]
+    public async Task<ActionResult<ExpensesGroupReadDto>> Update(int id, [FromBody] ExpensesGroupUpdateDto dto) => Ok(await _service.Update(id, dto));
+
+    /// <summary>
     /// Elimina un grupo de gastos por ID.
     /// - Devuelve 204 cuando la operación se completa correctamente.
     /// </summary>

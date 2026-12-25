@@ -4,6 +4,7 @@ namespace Cuentia.Application.DTOs.Expense;
 
 public class ExpenseCreateDto
 {
+    [Range(typeof(decimal), "0", "9999999999999999")]
     public decimal Amount { get; set; }
 
     [Required]

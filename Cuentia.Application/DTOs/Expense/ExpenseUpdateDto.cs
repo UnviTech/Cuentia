@@ -5,11 +5,10 @@ namespace Cuentia.Application.DTOs.Expense;
 
 public class ExpenseUpdateDto
 {
-    public decimal Amount { get; set; }
-    [StringLength(2000)]
+    [Range(typeof(decimal), "0", "9999999999999999")]
+    public decimal? Amount { get; set; }
+    [StringLength(2000, MinimumLength = 1)]
     public string? Description { get; set; }
-
-    public int? UserID { get; set; }
 
     public int? CurrencyID { get; set; }
 
@@ -22,6 +21,4 @@ public class ExpenseUpdateDto
     public int? ExpensesGroupID { get; set; }
 
     public DateTime? MovementDate { get; set; }
-
-    public DateTime? UpdatedAt { get; set; }
 }

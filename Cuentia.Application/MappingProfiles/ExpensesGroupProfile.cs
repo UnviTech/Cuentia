@@ -12,6 +12,5 @@ public class ExpensesGroupProfile : Profile
         CreateMap<ExpensesGroup, ExpensesGroupReadDto>().ReverseMap();
         CreateMap<ExpensesGroup, ExpensesGroupReadWithRelationsDto>().ReverseMap();
         CreateMap<ExpensesGroupCreateDto, ExpensesGroup>().ReverseMap();
-        CreateMap<ExpensesGroupUpdateDto, ExpensesGroup>().ReverseMap();
     }
 }

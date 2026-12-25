@@ -5,6 +5,7 @@ namespace Cuentia.Application.DTOs.Transfer;
 
 public class TransferCreateDto
 {
+    [Range(typeof(decimal), "0", "9999999999999999")]
     public decimal Amount { get; set; }
 
     [Required]

@@ -87,6 +87,33 @@ public class ExpenseService : IExpenseService
         return _mapper.Map<ExpenseReadDto>(expense);
     }
 
+    public async Task<ExpenseReadDto> Update(int ID, ExpenseUpdateDto dto)
+    {
+        var expense = await _context.Expenses
+            .FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"Expense with ID {ID} not found.");
+
+        _validator.EnsureOwner(expense);
+
+        // los campos que no se envían conservan su valor
+        expense.Amount = dto.Amount ?? expense.Amount;
+        expense.Description = dto.Description ?? expense.Description;
+        expense.MovementDate = dto.MovementDate ?? expense.MovementDate;
+        expense.CurrencyID = dto.CurrencyID ?? expense.CurrencyID;
+        expense.CategoryID = dto.CategoryID ?? expense.CategoryID;
+        expense.PaymentMethodID = dto.PaymentMethodID ?? expense.PaymentMethodID;
+        expense.AccountID = dto.AccountID ?? expense.AccountID;
+        expense.ExpensesGroupID = dto.ExpensesGroupID ?? expense.ExpensesGroupID;
+
+        await _validator.Validate(expense, expense.ExpensesGroupID);
+
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Updated Expense with ID {Id}", ID);
+
+        return _mapper.Map<ExpenseReadDto>(expense);
+    }
+
     public async Task Delete(int ID)
     {
         var expense = await _context.Expenses
