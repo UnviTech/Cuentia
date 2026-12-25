@@ -28,7 +28,13 @@ Web y API para llevar las cuentas personales y compartidas entre dos personas.
   <img src="docs/grupo.png" alt="Un grupo en el móvil: el logo como gráfica de lo que ha pagado cada persona" width="31%">
 </div>
 
-Cada color significa siempre lo mismo: menta es lo tuyo, rosa lo de la otra persona y amarillo lo que compartís. La misma web se adapta al móvil y al modo oscuro del sistema.
+Hay un color para lo tuyo, otro para lo de la otra persona y otro para lo que compartís. La misma web se adapta al móvil.
+
+<div align="center">
+  <img src="docs/temas.png" alt="El selector de temas: Original, Verbena, Sandía, Piscina, Naranjada y Bosque" width="70%">
+</div>
+
+Hay seis temas para elegir, desde los tres círculos de la barra. Cada dispositivo recuerda el suyo.
 
 ## Qué hace
 
