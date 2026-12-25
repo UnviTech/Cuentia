@@ -18,6 +18,7 @@ public class TransferReadDto : ReadDtoBase
     public int PaymentMethodID { get; set; }
 
     public int AccountID { get; set; }
+    public int? ExpensesGroupID { get; set; }
 
     public string Addressee { get; set; } = null!;
 

@@ -236,7 +236,7 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<int>("ExpensesGroupID")
+                    b.Property<int?>("ExpensesGroupID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("MovementDate")
@@ -765,8 +765,7 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasOne("Cuentia.Domain.Models.ExpensesGroup", "ExpensesGroup")
                         .WithMany("Expenses")
                         .HasForeignKey("ExpensesGroupID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Cuentia.Domain.Models.PaymentMethod", "PaymentMethod")
                         .WithMany("Expenses")
@@ -851,9 +850,10 @@ namespace Cuentia.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Cuentia.Domain.Models.ExpensesGroup", null)
+                    b.HasOne("Cuentia.Domain.Models.ExpensesGroup", "ExpensesGroup")
                         .WithMany("Transfers")
-                        .HasForeignKey("ExpensesGroupID");
+                        .HasForeignKey("ExpensesGroupID")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Cuentia.Domain.Models.PaymentMethod", "PaymentMethod")
                         .WithMany("Transfers")
@@ -872,6 +872,8 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Currency");
+
+                    b.Navigation("ExpensesGroup");
 
                     b.Navigation("PaymentMethod");
 

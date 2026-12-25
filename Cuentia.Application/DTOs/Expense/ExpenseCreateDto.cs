@@ -20,7 +20,7 @@ public class ExpenseCreateDto
 
     public int AccountID { get; set; }
 
-    public int ExpensesGroupID { get; set;  }
+    public int? ExpensesGroupID { get; set; }
 
     public DateTime MovementDate { get; set; }
 }

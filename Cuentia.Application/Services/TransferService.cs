@@ -86,6 +86,12 @@ public class TransferService : ITransferService
         var accountExists = await _context.Accounts.AnyAsync(a => a.ID == dto.AccountID);
         if (!accountExists) throw new NotFoundException($"Account with ID {dto.AccountID} not found.");
 
+        if (dto.ExpensesGroupID is not null)
+        {
+            var groupExists = await _context.ExpensesGroups.AnyAsync(e => e.ID == dto.ExpensesGroupID);
+            if (!groupExists) throw new NotFoundException($"Expenses group with ID {dto.ExpensesGroupID} not found.");
+        }
+
         var transfer = _mapper.Map<Transfer>(dto);
 
         _context.Transfers.Add(transfer);

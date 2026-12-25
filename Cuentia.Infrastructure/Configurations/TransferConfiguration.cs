@@ -30,6 +30,11 @@ public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
             .IsRequired();
 
 
+        builder.HasOne(x => x.ExpensesGroup)
+            .WithMany(x => x.Transfers)
+            .HasForeignKey(x => x.ExpensesGroupID)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(x => x.Account)
             .WithMany(x => x.Transfers)
             .HasForeignKey(x => x.AccountID)

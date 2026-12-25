@@ -8,4 +8,12 @@ public class Transfer : Movement
     public string Addressee { get; set; } = null!;
     public string Sender { get; set; } = null!;
     #endregion
+
+    #region Related Properties
+    /// <summary>
+    /// Grupo compartido al que pertenece la transferencia. Sin grupo, la transferencia es personal.
+    /// </summary>
+    public ExpensesGroup? ExpensesGroup { get; set; }
+    public int? ExpensesGroupID { get; set; }
+    #endregion
 }

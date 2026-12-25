@@ -21,5 +21,5 @@ public class ExpenseReadDto : ReadDtoBase
 
     public int AccountID { get; set; }
 
-    public int ExpensesGroupID { get; set; }
+    public int? ExpensesGroupID { get; set; }
 }

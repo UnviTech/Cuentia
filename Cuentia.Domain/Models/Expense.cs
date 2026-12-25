@@ -5,7 +5,10 @@ namespace Cuentia.Domain.Models;
 public class Expense : Movement
 {
     #region Related Properties
+    /// <summary>
+    /// Grupo compartido al que pertenece el gasto. Sin grupo, el gasto es personal.
+    /// </summary>
     public ExpensesGroup? ExpensesGroup { get; set; }
-    public int ExpensesGroupID { get; set; }
+    public int? ExpensesGroupID { get; set; }
     #endregion
 }

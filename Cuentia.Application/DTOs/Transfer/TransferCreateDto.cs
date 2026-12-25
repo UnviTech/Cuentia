@@ -20,6 +20,7 @@ public class TransferCreateDto
     public int PaymentMethodID { get; set; }
 
     public int AccountID { get; set; }
+    public int? ExpensesGroupID { get; set; }
 
     [Required]
     [StringLength(55)]
