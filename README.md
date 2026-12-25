@@ -24,11 +24,11 @@ Web y API para llevar las cuentas personales y compartidas entre dos personas.
 ---
 
 <div align="center">
-  <img src="docs/movimientos.png" alt="Pantalla de movimientos: una frase para apuntar un gasto y, debajo, la lista por días" width="66%">
-  <img src="docs/grupo.png" alt="Un grupo en el móvil, con los gastos de cada persona a un lado de un eje" width="31%">
+  <img src="docs/movimientos.png" alt="Pantalla de movimientos: lo gastado en el mes, una barra por día y la lista" width="66%">
+  <img src="docs/grupo.png" alt="Un grupo en el móvil: el logo como gráfica de lo que ha pagado cada persona" width="31%">
 </div>
 
-Un gasto se apunta completando una frase. La misma web se adapta al móvil y al modo oscuro del sistema.
+Cada color significa siempre lo mismo: menta es lo tuyo, rosa lo de la otra persona y amarillo lo que compartís. La misma web se adapta al móvil y al modo oscuro del sistema.
 
 ## Qué hace
 
