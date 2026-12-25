@@ -50,7 +50,7 @@ else
     <div class="pagina charla">
         @if (group.Transfers.Count > 0)
         {
-            <p class="nota">Las transferencias, en amarillo, no cuentan en lo que ha pagado cada persona.</p>
+            <p class="nota">Las transferencias, en el centro, no cuentan en lo que ha pagado cada persona.</p>
         }
         @foreach (var day in Timeline.GroupBy(x => x.MovementDate.Date))
         {

@@ -8,7 +8,7 @@
 
 @if (Store.Accounts.Count == 0)
 {
-    <section class="bloque menta bienvenida">
+    <section class="bloque propia bienvenida">
         <h1>Empieza por tu cuenta del banco</h1>
         <p>Dile a Cuentia desde dónde pagas y cuánto tienes. Luego, cada gasto que apuntes se restará solo.</p>
         <a class="boton" href="cuentas">Añadir una cuenta</a>
@@ -16,7 +16,7 @@
 }
 else
 {
-    <section class="bloque menta mes" aria-labelledby="t-mes">
+    <section class="bloque propia mes" aria-labelledby="t-mes">
         <div class="mes-cabecera">
             <button type="button" class="redondo" aria-label="Mes anterior" disabled="@(month <= FirstMonth)" @onclick="() => GoTo(-1)"><Icon Name="anterior" /></button>
             <h1 id="t-mes">@Labels.Month(month)</h1>
@@ -48,7 +48,7 @@ else
                 {
                     <button type="button" class="dia-barra" @key="number" aria-pressed="@(day == number ? "true" : "false")"
                             aria-label="@($"{Labels.Day(month.AddDays(number - 1))}: {Store.Money(total, currencyID)}")" title="@Store.Money(total, currencyID)"
-                            style="--alto:@Share(total, MaxDay);--comun:@Share(DayTotal(number, shared: true), total)"
+                            style="--alto:@Share(total, MaxDay);--parte-comun:@Share(DayTotal(number, shared: true), total)"
                             @onclick="() => day = day == number ? null : number"></button>
                 }
             }

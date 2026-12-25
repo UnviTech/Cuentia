@@ -15,10 +15,11 @@
             <NavLink href="cuentas"><Icon Name="cuentas" />Cuentas</NavLink>
             <button type="button" class="menu-apuntar" disabled="@(!loaded)" @onclick="() => Composer.Open()"><Icon Name="mas" /><span>Apuntar</span></button>
         </nav>
-        <p class="persona">
+        <div class="persona">
+            <ThemePicker />
             <span>@Session.User?.UserName</span>
             <button type="button" class="enlace" @onclick="() => Session.End()">Salir</button>
-        </p>
+        </div>
     </header>
 
     @if (error is not null)

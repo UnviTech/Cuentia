@@ -1,0 +1,113 @@
+/* Los temas. Cada uno da color a los mismos papeles, así que el resto de estilos no sabe cuál está puesto:
+   --tuyo, --suyo y --comun   lo de cada persona y lo que comparten
+   --tinta                    lo que se escribe encima de esos tres
+   --noche                    bloque oscuro, con texto blanco
+   Para añadir uno: su bloque aquí y su nombre en Components/ThemePicker.razor. */
+
+:root, [data-tema="original"] {
+    color-scheme: light;
+    --tuyo: #3fe0b0;
+    --suyo: #ff94c8;
+    --comun: #ffd43b;
+    --tinta: #1d1030;
+    --fondo: #fff;
+    --suave: #f3eff7;
+    --texto: #1d1030;
+    --texto-suave: #62567a;
+    --noche: #1d1030;
+    --menu: #1d1030;
+    --entra: #00704d;
+    --peligro: #b3123a;
+    --boton: var(--tinta);
+    --sobre-boton: #fff;
+}
+
+[data-tema="verbena"] {
+    color-scheme: dark;
+    --tuyo: #3fe0b0;
+    --suyo: #ff94c8;
+    --comun: #ffd43b;
+    --tinta: #1d1030;
+    --fondo: #150b24;
+    --suave: #271a3a;
+    --texto: #f6f1fb;
+    --texto-suave: #b8abca;
+    --noche: #271a3a;
+    --menu: #3a2a52;
+    --entra: #3fe0b0;
+    --peligro: #ff9db0;
+    --boton: var(--comun);
+    --sobre-boton: var(--tinta);
+}
+
+[data-tema="sandia"] {
+    color-scheme: light;
+    --tuyo: #ff7468;
+    --suyo: #86dc78;
+    --comun: #ffe08a;
+    --tinta: #3b0715;
+    --fondo: #fff3f1;
+    --suave: #ffe0db;
+    --texto: #3b0715;
+    --texto-suave: #84434d;
+    --noche: #0a3a21;
+    --menu: #3b0715;
+    --entra: #1d6b33;
+    --peligro: #b00d2c;
+    --boton: var(--tinta);
+    --sobre-boton: #fff;
+}
+
+[data-tema="piscina"] {
+    color-scheme: light;
+    --tuyo: #46d8d6;
+    --suyo: #ff9a80;
+    --comun: #ffe74f;
+    --tinta: #04303a;
+    --fondo: #eefbfa;
+    --suave: #d3f1ef;
+    --texto: #04303a;
+    --texto-suave: #3c666d;
+    --noche: #04404b;
+    --menu: #04303a;
+    --entra: #00695c;
+    --peligro: #a8231a;
+    --boton: var(--tinta);
+    --sobre-boton: #fff;
+}
+
+[data-tema="naranjada"] {
+    color-scheme: light;
+    --tuyo: #ff9a36;
+    --suyo: #c9a8ff;
+    --comun: #e4f45c;
+    --tinta: #33112e;
+    --fondo: #fbf5ff;
+    --suave: #efe2f8;
+    --texto: #33112e;
+    --texto-suave: #71506c;
+    --noche: #4a1942;
+    --menu: #33112e;
+    --entra: #3f6500;
+    --peligro: #b01030;
+    --boton: var(--tinta);
+    --sobre-boton: #fff;
+}
+
+[data-tema="bosque"] {
+    color-scheme: dark;
+    --tuyo: #b4e650;
+    --suyo: #ffa58c;
+    --comun: #fff1cf;
+    --tinta: #10261a;
+    --fondo: #0c1f16;
+    --suave: #1a3527;
+    --texto: #f0f6e8;
+    --texto-suave: #a5bfac;
+    --noche: #1a3527;
+    --menu: #2a4c39;
+    --entra: #b4e650;
+    --peligro: #ffa39c;
+    --boton: var(--comun);
+    --sobre-boton: var(--tinta);
+}

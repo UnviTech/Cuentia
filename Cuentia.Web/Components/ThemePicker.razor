@@ -1,0 +1,50 @@
+@inject IJSRuntime Js
+
+<button type="button" class="abrir-temas" aria-label="Cambiar tema" title="Cambiar tema" @onclick="Open"><i></i><i></i><i></i></button>
+
+<dialog @ref="dialog" class="hoja temas" aria-labelledby="titulo-temas">
+    <div class="apunte-cabecera">
+        <h2 id="titulo-temas">Elige tu tema</h2>
+        <button type="button" class="redondo" aria-label="Cerrar" @onclick="Close"><Icon Name="cerrar" /></button>
+    </div>
+    <div class="temas-lista" role="group" aria-labelledby="titulo-temas">
+        @foreach (var (id, name) in Themes)
+        {
+            @* data-tema da a cada muestra sus propios colores: no hay que repetirlos aquí *@
+            <button type="button" class="muestra" data-tema="@id" aria-pressed="@(id == current ? "true" : "false")" @onclick="e => Choose(id, e)">
+                <span class="muestra-nombre">@name</span>
+                <span class="muestra-anillo"><GroupRing Mine="3" Theirs="2" /></span>
+            </button>
+        }
+    </div>
+    <p class="nota">Se guarda en este dispositivo.</p>
+</dialog>
+
+@code {
+    private static readonly (string ID, string Name)[] Themes =
+    [
+        ("original", "Original"),
+        ("verbena", "Verbena"),
+        ("sandia", "Sandía"),
+        ("piscina", "Piscina"),
+        ("naranjada", "Naranjada"),
+        ("bosque", "Bosque")
+    ];
+
+    private ElementReference dialog;
+    private string? current;
+
+    private async Task Open()
+    {
+        current = await Js.InvokeAsync<string>("tema.actual");
+        await Js.InvokeVoidAsync("hoja.abrir", dialog);
+    }
+
+    private async Task Choose(string id, MouseEventArgs e)
+    {
+        current = id;
+        await Js.InvokeVoidAsync("tema.poner", id, e.ClientX, e.ClientY);
+    }
+
+    private async Task Close() => await Js.InvokeVoidAsync("hoja.cerrar", dialog);
+}
