@@ -65,16 +65,16 @@ dotnet ef database update -p Cuentia.Infrastructure -s Cuentia.API
 **3. Arrancar la API y la web**, cada una en su terminal:
 
 ```bash
-dotnet run --project Cuentia.API --launch-profile http
-dotnet run --project Cuentia.Web
+dotnet run --project Cuentia.API --launch-profile https
+dotnet run --project Cuentia.Web --launch-profile https
 ```
 
 | | Dirección |
 |---|---|
-| Web | `http://localhost:5273` |
-| Swagger | `http://localhost:5272/swagger`. Inicia sesión y pega el token en **Authorize** |
+| Web | `https://localhost:7053` |
+| Swagger | `https://localhost:7212/swagger`. Inicia sesión y pega el token en **Authorize** |
 
-Si la API está en otra dirección, cámbiala en `Cuentia.Web/wwwroot/appsettings.json`.
+La primera vez, ejecuta `dotnet dev-certs https --trust` para que el navegador acepte el certificado local. Si la API está en otra dirección, cámbiala en `Cuentia.Web/wwwroot/appsettings.json`.
 
 <details>
 <summary><b>Todas las claves de configuración</b></summary>
