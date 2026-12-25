@@ -15,7 +15,18 @@ public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
 
         builder.Property(x => x.Amount)
             .HasPrecision(18, 2)
-            .IsRequired();
+            .IsRequired()
+            // si dos peticiones cambian la misma transferencia a la vez, la segunda falla en vez de descuadrar el saldo
+            .IsConcurrencyToken();
+
+        builder.Property(x => x.AccountID)
+            .IsConcurrencyToken();
+
+        // se guarda como texto para que se entienda al consultar la tabla
+        builder.Property(x => x.Direction)
+            .HasConversion<string>()
+            .HasMaxLength(10)
+            .IsConcurrencyToken();
 
         builder.Property(x => x.Description)
             .HasMaxLength(2000)

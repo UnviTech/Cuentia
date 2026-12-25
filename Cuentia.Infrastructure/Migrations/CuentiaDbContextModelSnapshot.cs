@@ -225,9 +225,11 @@ namespace Cuentia.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
                     b.Property<int>("AccountID")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.Property<decimal>("Amount")
+                        .IsConcurrencyToken()
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -472,6 +474,7 @@ namespace Cuentia.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
                     b.Property<int>("AccountID")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.Property<string>("Addressee")
@@ -480,6 +483,7 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasColumnType("nvarchar(55)");
 
                     b.Property<decimal>("Amount")
+                        .IsConcurrencyToken()
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -496,6 +500,11 @@ namespace Cuentia.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Direction")
+                        .IsConcurrencyToken()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<int?>("ExpensesGroupID")
                         .HasColumnType("int");

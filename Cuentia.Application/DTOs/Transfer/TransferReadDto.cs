@@ -1,11 +1,18 @@
 using System;
 using Cuentia.Application.DTOs.Common;
 
+using Cuentia.Domain.Enums;
+
 namespace Cuentia.Application.DTOs.Transfer;
 
 public class TransferReadDto : ReadDtoBase
 {
     public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Incoming si el dinero entra en la cuenta, Outgoing si sale.
+    /// </summary>
+    public TransferDirection? Direction { get; set; }
 
     public string Description { get; set; } = null!;
 

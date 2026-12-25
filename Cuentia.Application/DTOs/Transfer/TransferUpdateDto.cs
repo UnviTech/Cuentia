@@ -1,12 +1,19 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
+using Cuentia.Domain.Enums;
+
 namespace Cuentia.Application.DTOs.Transfer;
 
 public class TransferUpdateDto
 {
     [Range(typeof(decimal), "0", "9999999999999999")]
     public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// Incoming si el dinero entra en la cuenta, Outgoing si sale.
+    /// </summary>
+    public TransferDirection? Direction { get; set; }
 
     [StringLength(2000, MinimumLength = 1)]
     public string? Description { get; set; }

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 
 using Cuentia.API.Middlewares;
 using Cuentia.Application.Interfaces;
@@ -44,7 +45,9 @@ builder.Services.AddSwaggerGen(options =>
  |                                          CONTROLLERS
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    //los enumerados viajan como texto ("Incoming") y no se aceptan numeros
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 /**
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
