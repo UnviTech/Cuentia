@@ -10,6 +10,7 @@ using Cuentia.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 
 /**
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -23,7 +24,20 @@ var builder = WebApplication.CreateBuilder(args);
  |                                          OPENAPI
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    //permite indicar el token JWT desde el boton "Authorize" de Swagger
+    options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("bearer", document)] = []
+    });
+});
 /**
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  |                                          CONTROLLERS
@@ -37,14 +51,14 @@ builder.Services.AddControllers();
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
 var cn = builder.Configuration.GetConnectionString("SQL_SERVER_DB");
-//si la cadena de conexión no es nula o vacía, se agrega el contexto de la base de datos al contenedor de servicios
-if (!string.IsNullOrEmpty(cn) || cn is not null)
+//sin cadena de conexión la aplicación no puede funcionar, se detiene el arranque con un mensaje claro
+if (string.IsNullOrWhiteSpace(cn))
+    throw new InvalidOperationException("Connection string 'SQL_SERVER_DB' is not configured.");
+
+builder.Services.AddDbContext<CuentiaDbContext>(options =>
 {
-    builder.Services.AddDbContext<CuentiaDbContext>(options =>
-    {
-        options.UseSqlServer(cn);
-    });
-}
+    options.UseSqlServer(cn);
+});
 
 
 /**
@@ -72,6 +86,7 @@ builder.Services.AddAutoMapper(cfg =>
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
 //auth services
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserManager<User>>();
 builder.Services.AddScoped<SignInManager<User>>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -93,6 +108,11 @@ builder.Services.AddScoped<IUserService, UserService>();
  |                                          AUTH CONFIG
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
+var jwtSecret = builder.Configuration["JWT_SECRET"];
+//HMAC-SHA256 necesita una clave de al menos 256 bits
+if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+    throw new InvalidOperationException("'JWT_SECRET' is not configured or is shorter than 32 bytes.");
+
 builder.Services.AddIdentityCore<User>()
     .AddEntityFrameworkStores<CuentiaDbContext>()
     .AddDefaultTokenProviders()
@@ -107,7 +127,7 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
         ValidateAudience = false,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT_SECRET"]!)),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
         ClockSkew = TimeSpan.Zero
     };
 });
@@ -143,7 +163,6 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    app.MapSwagger().RequireAuthorization();
 }
 
 /**
@@ -151,8 +170,10 @@ if (app.Environment.IsDevelopment())
  |                                          MIDDLEWARES
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
-app.UseHttpsRedirection();
 app.UseMiddleware<CatchExceptionMiddleware>();
+app.UseHttpsRedirection();
+app.UseCors();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
