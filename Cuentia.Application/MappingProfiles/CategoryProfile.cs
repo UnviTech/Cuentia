@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-using Cuentia.Application.DTOs.Category;
+using Cuentia.Shared.DTOs.Category;
 using Cuentia.Domain.Models;
 
 using AutoMapper;

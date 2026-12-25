@@ -1,0 +1,24 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace Cuentia.Shared.DTOs.Expense;
+
+public class ExpenseUpdateDto
+{
+    [Range(typeof(decimal), "0", "9999999999999999")]
+    public decimal? Amount { get; set; }
+    [StringLength(2000, MinimumLength = 1)]
+    public string? Description { get; set; }
+
+    public int? CurrencyID { get; set; }
+
+    public int? CategoryID { get; set; }
+
+    public int? PaymentMethodID { get; set; }
+
+    public int? AccountID { get; set; }
+
+    public int? ExpensesGroupID { get; set; }
+
+    public DateTime? MovementDate { get; set; }
+}

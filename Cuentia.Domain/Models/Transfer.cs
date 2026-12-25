@@ -1,4 +1,4 @@
-﻿using Cuentia.Domain.Enums;
+﻿using Cuentia.Shared.Enums;
 using Cuentia.Domain.Models.Common;
 
 namespace Cuentia.Domain.Models;

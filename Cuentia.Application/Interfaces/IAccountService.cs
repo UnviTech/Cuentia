@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.Account;
+using Cuentia.Shared.DTOs.Account;
 
 namespace Cuentia.Application.Interfaces;
 

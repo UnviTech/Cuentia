@@ -1,4 +1,4 @@
-﻿using Cuentia.Application.Responses;
+﻿using Cuentia.Shared.Responses;
 using Cuentia.Domain.Exceptions;
 
 using Microsoft.Data.SqlClient;

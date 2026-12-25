@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.Currency;
+using Cuentia.Shared.DTOs.Currency;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;

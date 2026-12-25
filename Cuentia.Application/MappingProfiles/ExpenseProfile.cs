@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.Expense;
+using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Domain.Models;
 
 using AutoMapper;

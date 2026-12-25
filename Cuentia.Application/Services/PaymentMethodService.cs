@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.PaymentMethod;
+using Cuentia.Shared.DTOs.PaymentMethod;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;

@@ -1,4 +1,4 @@
-﻿using Cuentia.Application.DTOs.Category;
+﻿using Cuentia.Shared.DTOs.Category;
 
 namespace Cuentia.Application.Interfaces;
 

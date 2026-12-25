@@ -1,4 +1,4 @@
-﻿using Cuentia.Application.DTOs.ExpensesGroup;
+﻿using Cuentia.Shared.DTOs.ExpensesGroup;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;

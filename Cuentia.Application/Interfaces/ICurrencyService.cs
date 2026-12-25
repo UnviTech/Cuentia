@@ -1,4 +1,4 @@
-using Cuentia.Application.DTOs.Currency;
+using Cuentia.Shared.DTOs.Currency;
 
 namespace Cuentia.Application.Interfaces;
 
