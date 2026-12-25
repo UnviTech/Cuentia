@@ -1,8 +1,69 @@
+<div align="center">
+
+<img src="cuentia.svg" alt="Logo de Cuentia" width="128">
+
 # Cuentia
 
-API para controlar gastos personales y compartidos entre dos personas. .NET 10, EF Core y SQL Server.
+**Los gastos de cada uno y los de los dos, en un mismo sitio.**<br>
+API para llevar las cuentas personales y compartidas entre dos personas.
 
-## Configuración
+<p>
+  <a href="https://dotnet.microsoft.com"><img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=1e1e2e&logo=dotnet&logoColor=white"></a>
+  <a href="https://learn.microsoft.com/ef/core"><img alt="EF Core 10" src="https://img.shields.io/badge/EF_Core-10-512BD4?style=flat-square&labelColor=1e1e2e&logo=dotnet&logoColor=white"></a>
+  <a href="https://www.microsoft.com/sql-server"><img alt="SQL Server" src="https://img.shields.io/badge/BD-SQL_Server-CC2927?style=flat-square&labelColor=1e1e2e"></a>
+  <a href="https://jwt.io"><img alt="Autenticación con JWT" src="https://img.shields.io/badge/Auth-JWT-F9E2AF?style=flat-square&labelColor=1e1e2e"></a>
+  <a href="#arrancar"><img alt="Documentación con Swagger" src="https://img.shields.io/badge/Docs-Swagger-85EA2D?style=flat-square&labelColor=1e1e2e&logo=swagger&logoColor=white"></a>
+  <a href="LICENSE.txt"><img alt="Licencia AGPL 3.0" src="https://img.shields.io/badge/Licencia-AGPL_3.0-94E2D5?style=flat-square&labelColor=1e1e2e"></a>
+</p>
+
+[Qué hace](#qué-hace) · [Arrancar](#arrancar) · [Permisos](#quién-puede-hacer-qué) · [Saldos](#cómo-se-calcula-el-saldo) · [Endpoints](#endpoints) · [Arquitectura](#arquitectura)
+
+</div>
+
+---
+
+> [!NOTE]
+> Por ahora Cuentia es solo la API. El frontend web llegará más adelante.
+
+## Qué hace
+
+| | Función | Qué permite |
+|:---:|---|---|
+| 👤 | **Gastos personales** | Sin grupo, un gasto solo lo ve quien lo crea. |
+| 👥 | **Grupos de dos** | Propietario e invitado ven los movimientos del grupo, pero no la cuenta del otro. |
+| 💶 | **Saldo al día** | Gastos y transferencias ajustan el saldo al crearse, editarse y eliminarse. |
+| 🔁 | **Transferencias** | Cada una indica si el dinero entra o sale. |
+| 🌍 | **Varias monedas** | Cada cuenta tiene la suya y solo admite movimientos en ella. |
+| 🗣️ | **Idiomas** | Cada usuario elige el suyo y recibe los textos en ese idioma. |
+
+## Arrancar
+
+| Hace falta | Para qué |
+|---|---|
+| SDK de .NET 10 | Compilar y ejecutar |
+| SQL Server | Base de datos |
+| `dotnet tool install --global dotnet-ef` | Aplicar las migraciones |
+
+**1. Configurar los secretos.** Se guardan en tu equipo, nunca en el repositorio:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:SQL_SERVER_DB" "Server=localhost,1433;Database=CuentiaDEV;User Id=sa;Password=...;TrustServerCertificate=True" --project Cuentia.API
+dotnet user-secrets set "JWT_SECRET" "$(openssl rand -base64 48)" --project Cuentia.API
+```
+
+**2. Crear la base de datos y arrancar:**
+
+```bash
+dotnet ef database update -p Cuentia.Infrastructure -s Cuentia.API
+dotnet run --project Cuentia.API --launch-profile http
+```
+
+**3. Probarla** en `http://localhost:5272/swagger`. Regístrate, inicia sesión y pega el token en **Authorize**.
+
+<details>
+<summary><b>Todas las claves de configuración</b></summary>
+
+<br>
 
 | Clave | Obligatoria | Para qué |
 |---|:---:|---|
@@ -10,36 +71,118 @@ API para controlar gastos personales y compartidos entre dos personas. .NET 10, 
 | `JWT_SECRET` | Sí | Firma de los tokens, 32 bytes o más |
 | `ADMIN_EMAIL` | No | Al arrancar, da el rol `Admin` a ese usuario si ya está registrado |
 
-En desarrollo se guardan en los user secrets, nunca en el repositorio:
-
-```bash
-dotnet user-secrets set "ConnectionStrings:SQL_SERVER_DB" "Server=localhost,1433;Database=CuentiaDEV;User Id=sa;Password=...;TrustServerCertificate=True" --project Cuentia.API
-dotnet user-secrets set "JWT_SECRET" "$(openssl rand -base64 48)" --project Cuentia.API
-```
-
-## Arrancar
-
-```bash
-dotnet ef database update -p Cuentia.Infrastructure -s Cuentia.API
-dotnet run --project Cuentia.API --launch-profile http
-```
-
-Swagger: `http://localhost:5272/swagger`. El token de `POST /api/auth/login` se indica en **Authorize**.
+</details>
 
 ## Quién puede hacer qué
 
 | Recurso | Consultar | Crear | Modificar y eliminar |
 |---|---|---|---|
-| Cuentas | Su dueño | Cualquiera, para sí mismo | Su dueño |
-| Gastos y transferencias personales (sin grupo) | Su autor | Cualquiera, con una cuenta propia | Su autor |
-| Gastos y transferencias de un grupo | Los dos miembros, sin ver la cuenta del otro | Los dos miembros | Su autor |
-| Grupos | Propietario e invitado | Cualquiera | Propietario |
-| Categorías y métodos de pago | Todos | Todos | `Admin` (solo eliminar) |
-| Monedas, idiomas y recursos de idioma | Todos | `Admin` | `Admin` (solo eliminar) |
-| Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
+| 🏦 Cuentas | Su dueño | Cualquiera, para sí mismo | Su dueño |
+| 👤 Movimientos personales | Su autor | Cualquiera, con una cuenta propia | Su autor |
+| 👥 Movimientos de un grupo | Los dos miembros | Los dos miembros | Su autor |
+| 🏠 Grupos | Propietario e invitado | Cualquiera | Propietario |
+| 🏷️ Categorías y métodos de pago | Todos | Todos | `Admin` (solo eliminar) |
+| 🌍 Monedas, idiomas y sus textos | Todos | `Admin` | `Admin` (solo eliminar) |
+| 🙋 Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
 
-Un gasto descuenta su importe del saldo de la cuenta. Una transferencia lo suma si entra (`"direction": 1`) o lo resta si sale (`"direction": 2`). Al editar o eliminar cualquiera de los dos, el saldo se corrige.
+> [!IMPORTANT]
+> El rol `Admin` mantiene los catálogos y los usuarios. **No da acceso a las cuentas ni a los movimientos de otras personas.**
 
-Cada cuenta tiene una moneda y solo admite movimientos en ella. Una compra en otra moneda se registra con el importe que cobró el banco. La moneda de una cuenta solo se puede cambiar mientras no tenga movimientos.
+## Cómo se calcula el saldo
 
-El rol `Admin` no da acceso a las cuentas ni a los movimientos de otras personas.
+```mermaid
+flowchart LR
+    G["Gasto"] -->|resta| S(["Saldo de la cuenta"])
+    E["Transferencia que entra<br>direction: 1"] -->|suma| S
+    O["Transferencia que sale<br>direction: 2"] -->|resta| S
+```
+
+- El movimiento y el saldo se guardan juntos: si algo falla, no se aplica ninguno.
+- Si dos peticiones cambian el mismo movimiento a la vez, una recibe un error `409` y debe repetirse.
+- El saldo puede quedar en negativo, como en una cuenta en descubierto.
+- Una compra en otra moneda se registra con el importe que cobró el banco. Cuentia no convierte divisas.
+- La moneda de una cuenta solo se puede cambiar mientras no tenga movimientos.
+
+## Endpoints
+
+Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta el rol `Admin`.
+
+| Ruta | GET | POST | PATCH | DELETE |
+|---|:---:|:---:|:---:|:---:|
+| `/api/accounts` | ✅ | ✅ | ✅ | ✅ |
+| `/api/expenses` | ✅ | ✅ | ✅ | ✅ |
+| `/api/transfers` | ✅ | ✅ | ✅ | ✅ |
+| `/api/expenses-groups` | ✅ | ✅ | ✅ | ✅ |
+| `/api/categories` | ✅ | ✅ | — | 🔑 |
+| `/api/payment-methods` | ✅ | ✅ | — | 🔑 |
+| `/api/currencies` | ✅ | 🔑 | — | 🔑 |
+| `/api/languages` | ✅ | 🔑 | — | 🔑 |
+| `/api/language-resources` | ✅ | 🔑 | — | 🔑 |
+
+Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que incluye sus datos relacionados. En `/api/languages`, las relaciones son solo para `Admin`.
+
+<details>
+<summary><b>Autenticación, usuarios y textos</b></summary>
+
+<br>
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `POST` | `/api/auth/register` | Crear una cuenta de usuario |
+| `POST` | `/api/auth/login` | Obtener el token, válido durante dos horas |
+| `GET` | `/api/users/current` | Tus datos |
+| `GET` | `/api/users/search?email=` | Buscar a alguien por su email exacto para invitarlo a un grupo |
+| `GET` | `/api/users/{id}` | Datos de un usuario: uno mismo o `Admin` |
+| `GET` | `/api/users/{id}/relations` | Tu usuario con sus cuentas y gastos |
+| `PUT` | `/api/users/{id}` | Cambiar tu idioma |
+| `DELETE` | `/api/users/{id}` | Eliminar un usuario sin datos asociados: uno mismo o `Admin` |
+| `GET` `POST` | `/api/users` 🔑 | Listar y crear usuarios |
+| `GET` | `/api/language-resources/language` | Los textos en tu idioma |
+
+</details>
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    API["<b>Cuentia.API</b><br>Controladores, errores y arranque"] --> APP["<b>Cuentia.Application</b><br>Servicios, permisos y DTOs"]
+    APP --> INF["<b>Cuentia.Infrastructure</b><br>EF Core y migraciones"]
+    INF --> DOM["<b>Cuentia.Domain</b><br>Modelos y excepciones"]
+    INF --> DB[("SQL Server")]
+```
+
+<details>
+<summary><b>Modelo de datos</b></summary>
+
+<br>
+
+```mermaid
+erDiagram
+    Users ||--o{ Accounts : tiene
+    Users ||--o{ ExpensesGroups : "propietario o invitado"
+    Users ||--o{ Expenses : registra
+    Users ||--o{ Transfers : registra
+    Languages ||--o{ Users : usa
+    Languages ||--o{ LanguageResources : contiene
+    Currencies ||--o{ Accounts : "moneda del saldo"
+    Accounts ||--o{ Expenses : paga
+    Accounts ||--o{ Transfers : mueve
+    ExpensesGroups |o--o{ Expenses : agrupa
+    ExpensesGroups |o--o{ Transfers : agrupa
+```
+
+Categorías, métodos de pago y monedas se relacionan también con cada movimiento. Las tablas de Identity no aparecen.
+
+</details>
+
+---
+
+<div align="center">
+
+<img src="cuentia.svg" alt="" width="32">
+
+**Cuentia** · Hecho por Unai con .NET · [AGPL 3.0](LICENSE.txt)
+
+[Volver arriba](#cuentia)
+
+</div>
