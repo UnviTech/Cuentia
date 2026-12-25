@@ -10,7 +10,7 @@ public class TransferReadDto : ReadDtoBase
     public decimal Amount { get; set; }
 
     /// <summary>
-    /// Incoming si el dinero entra en la cuenta, Outgoing si sale.
+    /// 1 si el dinero entra en la cuenta, 2 si sale.
     /// </summary>
     public TransferDirection? Direction { get; set; }
 

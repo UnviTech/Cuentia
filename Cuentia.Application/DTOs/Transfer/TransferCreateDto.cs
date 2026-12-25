@@ -11,9 +11,10 @@ public class TransferCreateDto
     public decimal Amount { get; set; }
 
     /// <summary>
-    /// Incoming si el dinero entra en la cuenta, Outgoing si sale.
+    /// 1 si el dinero entra en la cuenta, 2 si sale.
     /// </summary>
     [Required]
+    [EnumDataType(typeof(TransferDirection))]
     public TransferDirection? Direction { get; set; }
 
     [Required]

@@ -37,6 +37,6 @@ Swagger: `http://localhost:5272/swagger`. El token de `POST /api/auth/login` se 
 | Monedas, idiomas y recursos de idioma | Todos | `Admin` | `Admin` (solo eliminar) |
 | Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
 
-Un gasto descuenta su importe del saldo de la cuenta. Una transferencia lo suma si entra (`"direction": "Incoming"`) o lo resta si sale (`"Outgoing"`). Al editar o eliminar cualquiera de los dos, el saldo se corrige.
+Un gasto descuenta su importe del saldo de la cuenta. Una transferencia lo suma si entra (`"direction": 1`) o lo resta si sale (`"direction": 2`). Al editar o eliminar cualquiera de los dos, el saldo se corrige.
 
 El rol `Admin` no da acceso a las cuentas ni a los movimientos de otras personas.

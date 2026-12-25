@@ -22,10 +22,8 @@ public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
         builder.Property(x => x.AccountID)
             .IsConcurrencyToken();
 
-        // se guarda como texto para que se entienda al consultar la tabla
+        // se guarda el valor del enumerado: 1 entra, 2 sale
         builder.Property(x => x.Direction)
-            .HasConversion<string>()
-            .HasMaxLength(10)
             .IsConcurrencyToken();
 
         builder.Property(x => x.Description)

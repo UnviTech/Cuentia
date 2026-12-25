@@ -501,10 +501,9 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<string>("Direction")
+                    b.Property<int?>("Direction")
                         .IsConcurrencyToken()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasColumnType("int");
 
                     b.Property<int?>("ExpensesGroupID")
                         .HasColumnType("int");
