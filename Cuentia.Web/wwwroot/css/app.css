@@ -257,7 +257,7 @@ button, select, [type="radio"] + span { cursor: pointer; }
 .opciones legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
 .opciones span { display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 99px; background: rgb(255 255 255 / .5); font-weight: 600; }
 .opciones span:has(.icono) { padding-left: .75rem; }
-.opciones label:hover span { background: #fff; }
+.opciones label:hover input:not(:checked) + span { background: #fff; }
 
 .siempre-visible { position: sticky; bottom: 1rem; }
 
