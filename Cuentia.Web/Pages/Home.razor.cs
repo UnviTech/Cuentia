@@ -14,6 +14,7 @@ public partial class Home : IDisposable
 {
     [Inject] private ApiClient Api { get; set; } = null!;
     [Inject] private Store Store { get; set; } = null!;
+    [Inject] private Session Session { get; set; } = null!;
     [Inject] private Composer Composer { get; set; } = null!;
 
     private List<MovementReadDto>? movements;
@@ -35,6 +36,18 @@ public partial class Home : IDisposable
 
     private List<(int ID, decimal Total)> ByCategory => Expenses.GroupBy(x => x.CategoryID)
         .Select(x => (x.Key, x.Sum(e => e.Amount))).OrderByDescending(x => x.Item2).ToList();
+
+    /// <summary>
+    /// Solo las monedas en las que queda algo previsto por pagar este mes.
+    /// </summary>
+    private IEnumerable<Forecast> Forecasts => Forecast.Of(Store, Session.User!.ID).Where(x => x.Pending > 0);
+
+    private string? DueText => Store.Planned.Count(x => x.MovementDate <= DateTime.Today) switch
+    {
+        0 => null,
+        1 => "Tienes un pago por confirmar",
+        var count => $"Tienes {count} pagos por confirmar"
+    };
 
     private string Summary
     {
@@ -72,7 +85,7 @@ public partial class Home : IDisposable
         {
             var expenses = Api.Get<List<ExpenseReadDto>>("expenses");
             var transfers = Api.Get<List<TransferReadDto>>("transfers");
-            await Task.WhenAll(expenses, transfers);
+            await Task.WhenAll(expenses, transfers, Store.LoadPlanned());
 
             movements = (await expenses).Concat<MovementReadDto>(await transfers)
                 .OrderByDescending(x => x.MovementDate.Date).ThenByDescending(x => x.CreatedAt).ToList();
@@ -131,7 +144,7 @@ public partial class Home : IDisposable
             TransferReadDto t => $"A {t.Addressee}",
             _ => Store.CategoryName(x.CategoryID)
         };
-        var group = Store.Groups.Find(g => g.ID == x.ExpensesGroupID)?.Name;
+        var group = Store.GroupName(x.ExpensesGroupID);
         return group is null ? what : $"{what}, para {group}";
     }
 

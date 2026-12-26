@@ -60,6 +60,10 @@ else
 
     <div class="columnas">
         <section aria-label="Movimientos del mes">
+            @if (DueText is not null)
+            {
+                <a class="por-confirmar" href="previstos"><Icon Name="previstos" />@DueText</a>
+            }
             @if (error is not null)
             {
                 <p class="error" role="alert">@error</p>
@@ -127,7 +131,26 @@ else
                         <dd class="@(x.Amount < 0 ? "negativo" : null)">@Store.Money(x.Amount, x.CurrencyID)</dd>
                     </div>
                 }
+                @foreach (var x in Forecasts)
+                {
+                    <div>
+                        <dt>Libre tras los previstos de @Labels.Month(DateTime.Today).ToLower()</dt>
+                        <dd class="@(x.Free < 0 ? "negativo" : null)">@Store.Money(x.Free, x.CurrencyID)</dd>
+                    </div>
+                }
             </dl>
+
+            @if (Store.Planned.Count > 0)
+            {
+                <h2>Lo próximo</h2>
+                <ul class="proximos">
+                    @foreach (var x in Store.Planned.Take(3))
+                    {
+                        <li class="movimiento" @key="x.ID"><PlannedItem Planned="x" /></li>
+                    }
+                </ul>
+                <a href="previstos">Ver los gastos previstos</a>
+            }
         </aside>
     </div>
 }
