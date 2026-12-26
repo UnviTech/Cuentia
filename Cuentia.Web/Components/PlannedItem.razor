@@ -1,0 +1,4 @@
+<span class="ficha dia @(Planned.ExpensesGroupID is null ? null : "comun")"><strong>@Planned.MovementDate.Day</strong> @Labels.ShortMonth(Planned.MovementDate)</span>
+<span class="concepto">@Planned.Description</span>
+<span class="cifra">@Store.Money(Planned.Amount, Planned.CurrencyID)</span>
+<span class="detalle">@Text</span>

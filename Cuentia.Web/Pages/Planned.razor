@@ -1,0 +1,62 @@
+@page "/previstos"
+
+<PageTitle>Previstos, Cuentia</PageTitle>
+
+<section class="bloque noche reserva" aria-labelledby="t-previstos">
+    <div class="cabecera">
+        <h1 id="t-previstos">Gastos previstos</h1>
+        <button type="button" class="boton" @onclick="() => Composer.Plan()">Prever un gasto</button>
+    </div>
+    @foreach (var x in Forecasts)
+    {
+        <div>
+            <p class="total" style="--letras:@Store.Money(x.Free, x.CurrencyID).Length">@Store.Money(x.Free, x.CurrencyID)</p>
+            <div class="deposito" style="--libre:@FreeShare(x)" aria-hidden="true"><span></span></div>
+            <p class="total-nota">@Describe(x)</p>
+        </div>
+    }
+</section>
+
+<div class="pagina previstos">
+    @if (error is not null)
+    {
+        <p class="error" role="alert">@error</p>
+    }
+
+    @if (loading && Store.Planned.Count == 0)
+    {
+        <p role="status">Cargando gastos previstos…</p>
+    }
+    else if (Store.Planned.Count == 0)
+    {
+        <div class="vacio">
+            <h2>Apunta lo que sabes que vas a pagar</h2>
+            <p class="nota">El alquiler, la luz, un seguro… Cuentia te dirá cuánto te queda libre. Cuando lo pagues, lo confirmas y se convierte en un gasto.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var (title, items) in Sections)
+        {
+            <section aria-label="@title">
+                <h2 class="fecha">@title</h2>
+                <ul>
+                    @foreach (var x in items)
+                    {
+                        <li class="previsto" @key="x.ID">
+                            @if (x.UserID == Me)
+                            {
+                                <button type="button" class="movimiento" @onclick="() => Composer.Plan(x)"><PlannedItem Planned="x" /></button>
+                            }
+                            else
+                            {
+                                <div class="movimiento"><PlannedItem Planned="x" Detail="Lo ha previsto la otra persona" /></div>
+                            }
+                            <button type="button" class="pagar" @onclick="() => Composer.Pay(x)">Pagado<span class="oculto">: @x.Description</span></button>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>
