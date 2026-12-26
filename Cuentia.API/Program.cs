@@ -75,6 +75,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<AccountProfile>();
     cfg.AddProfile<ExpenseProfile>();
     cfg.AddProfile<TransferProfile>();
+    cfg.AddProfile<PlannedExpenseProfile>();
     cfg.AddProfile<ExpensesGroupProfile>();
     cfg.AddProfile<UserProfile>();
     cfg.AddProfile<LanguageProfile>();
@@ -101,6 +102,7 @@ builder.Services.AddScoped<IBalanceService, BalanceService>();
 builder.Services.AddScoped<IMovementValidator, MovementValidator>();
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
 builder.Services.AddScoped<IExpensesGroupService, ExpensesGroupService>();
+builder.Services.AddScoped<IPlannedExpenseService, PlannedExpenseService>();
 builder.Services.AddScoped<ILanguageService, LanguageService>();
 builder.Services.AddScoped<ILanguageResourceService, LanguageResourceService>();
 builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();

@@ -95,7 +95,8 @@ public class AccountService : IAccountService
             await EnsureCurrencyExists(dto.CurrencyID.Value);
 
             var hasMovements = await _context.Expenses.AnyAsync(x => x.AccountID == ID)
-                || await _context.Transfers.AnyAsync(x => x.AccountID == ID);
+                || await _context.Transfers.AnyAsync(x => x.AccountID == ID)
+                || await _context.PlannedExpenses.AnyAsync(x => x.AccountID == ID);
             if (hasMovements)
                 throw new BadRequestException("The currency cannot be changed because the account has movements.");
 
