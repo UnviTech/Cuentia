@@ -17,6 +17,7 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     #region Properties
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Transfer> Transfers => Set<Transfer>();
+    public DbSet<PlannedExpense> PlannedExpenses => Set<PlannedExpense>();
     public DbSet<Currency> Currencies => Set<Currency>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
@@ -84,6 +85,7 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
         builder.ApplyConfiguration(new LanguageConfiguration());
         builder.ApplyConfiguration(new LanguageResourceConfiguration());
         builder.ApplyConfiguration(new TransferConfiguration());
+        builder.ApplyConfiguration(new PlannedExpenseConfiguration());
     }
     #endregion
 }
