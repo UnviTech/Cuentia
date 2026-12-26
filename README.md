@@ -28,6 +28,10 @@ Web y API para llevar las cuentas personales y compartidas entre dos personas.
   <img src="docs/grupo.png" alt="Un grupo en el móvil: el logo como gráfica de lo que ha pagado cada persona" width="31%">
 </div>
 
+<div align="center">
+  <img src="docs/previstos.png" alt="Pantalla de gastos previstos: lo que queda libre este mes y los próximos pagos" width="70%">
+</div>
+
 Hay un color para lo tuyo, otro para lo de la otra persona y otro para lo que compartís. La misma web se adapta al móvil.
 
 <div align="center">
@@ -43,6 +47,7 @@ Hay seis temas para elegir, desde los tres círculos de la barra. Cada dispositi
 | 👤 | **Gastos personales** | Sin grupo, un gasto solo lo ve quien lo crea. |
 | 👥 | **Grupos de dos** | Propietario e invitado ven los movimientos del grupo, pero no la cuenta del otro. |
 | 💶 | **Saldo al día** | Gastos y transferencias ajustan el saldo al crearse, editarse y eliminarse. |
+| 📅 | **Gastos previstos** | Apuntas lo que vas a pagar, una vez o cada semana, mes o año, y ves cuánto te queda libre. |
 | 🔁 | **Transferencias** | Cada una indica si el dinero entra o sale. |
 | 🌍 | **Varias monedas** | Cada cuenta tiene la suya y solo admite movimientos en ella. |
 | 🗣️ | **Idiomas** | La API guarda el de cada usuario y le da los textos en ese idioma. La web, por ahora, está solo en español. |
@@ -102,6 +107,8 @@ La primera vez, ejecuta `dotnet dev-certs https --trust` para que el navegador a
 | 🏦 Cuentas | Su dueño | Cualquiera, para sí mismo | Su dueño |
 | 👤 Movimientos personales | Su autor | Cualquiera, con una cuenta propia | Su autor |
 | 👥 Movimientos de un grupo | Los dos miembros | Los dos miembros | Su autor |
+| 📅 Previstos personales | Su autor | Cualquiera, con una cuenta propia | Su autor |
+| 📅 Previstos de un grupo | Los dos miembros | Los dos miembros | Su autor; pagarlos, los dos |
 | 🏠 Grupos | Propietario e invitado | Cualquiera | Propietario |
 | 🏷️ Categorías y métodos de pago | Todos | Todos | `Admin` (solo eliminar) |
 | 🌍 Monedas, idiomas y sus textos | Todos | `Admin` | `Admin` (solo eliminar) |
@@ -122,8 +129,9 @@ flowchart LR
 - El movimiento y el saldo se guardan juntos: si algo falla, no se aplica ninguno.
 - Si dos peticiones cambian el mismo movimiento a la vez, una recibe un error `409` y debe repetirse.
 - El saldo puede quedar en negativo, como en una cuenta en descubierto.
+- Un gasto previsto no toca el saldo. Al confirmar su pago se crea el gasto, a nombre de quien paga, y el previsto pasa a su siguiente fecha.
 - Una compra en otra moneda se registra con el importe que cobró el banco. Cuentia no convierte divisas.
-- La moneda de una cuenta solo se puede cambiar mientras no tenga movimientos.
+- La moneda de una cuenta solo se puede cambiar mientras no tenga movimientos ni gastos previstos.
 
 ## Endpoints
 
@@ -134,6 +142,7 @@ Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta e
 | `/api/accounts` | ✅ | ✅ | ✅ | ✅ |
 | `/api/expenses` | ✅ | ✅ | ✅ | ✅ |
 | `/api/transfers` | ✅ | ✅ | ✅ | ✅ |
+| `/api/planned-expenses` | ✅ | ✅ | ✅ | ✅ |
 | `/api/expenses-groups` | ✅ | ✅ | ✅ | ✅ |
 | `/api/categories` | ✅ | ✅ | — | 🔑 |
 | `/api/payment-methods` | ✅ | ✅ | — | 🔑 |
@@ -141,7 +150,9 @@ Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta e
 | `/api/languages` | ✅ | 🔑 | — | 🔑 |
 | `/api/language-resources` | ✅ | 🔑 | — | 🔑 |
 
-Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que incluye sus datos relacionados. En `/api/languages`, las relaciones son solo para `Admin`.
+Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que incluye sus datos relacionados. En `/api/languages`, las relaciones son solo para `Admin`. Los gastos previstos no tienen `/relations`.
+
+`POST /api/planned-expenses/{id}/pay` confirma un pago. En `dueDate` va la fecha prevista que se paga: si alguien la ha pagado antes, responde con un error en vez de cobrarla dos veces.
 
 <details>
 <summary><b>Autenticación, usuarios y textos</b></summary>
@@ -190,6 +201,7 @@ erDiagram
     Users ||--o{ ExpensesGroups : "propietario o invitado"
     Users ||--o{ Expenses : registra
     Users ||--o{ Transfers : registra
+    Users ||--o{ PlannedExpenses : prevé
     Languages ||--o{ Users : usa
     Languages ||--o{ LanguageResources : contiene
     Currencies ||--o{ Accounts : "moneda del saldo"
@@ -197,6 +209,8 @@ erDiagram
     Accounts ||--o{ Transfers : mueve
     ExpensesGroups |o--o{ Expenses : agrupa
     ExpensesGroups |o--o{ Transfers : agrupa
+    Accounts ||--o{ PlannedExpenses : pagará
+    ExpensesGroups |o--o{ PlannedExpenses : agrupa
 ```
 
 Categorías, métodos de pago y monedas se relacionan también con cada movimiento. Las tablas de Identity no aparecen.
