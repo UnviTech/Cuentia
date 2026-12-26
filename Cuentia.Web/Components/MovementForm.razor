@@ -1,11 +1,11 @@
 <form class="apunte @(groupID == 0 ? "propio" : "compartido")" @onsubmit="Submit">
     <div class="apunte-cabecera">
-        <h2 id="titulo-hoja">@(Editing is null ? "Apuntar" : "Corregir")</h2>
+        <h2 id="titulo-hoja">@Title</h2>
         <button type="button" class="redondo" aria-label="Cerrar" @onclick="OnCancel"><Icon Name="cerrar" /></button>
     </div>
 
     @* un gasto no puede convertirse en transferencia: la API los guarda por separado *@
-    @if (Editing is not ExpenseReadDto)
+    @if (Mode == SheetMode.Movement && Editing is not ExpenseReadDto)
     {
         <fieldset class="tipos">
             <legend class="oculto">Tipo de movimiento</legend>
@@ -22,48 +22,66 @@
         <span>@Symbol</span>
     </label>
 
-    <div class="campos">
-        <label class="campo">
-            <span>@(kind == "gasto" ? "En qué" : "Concepto")</span>
-            <input @bind="description" required maxlength="2000" autocomplete="off" aria-label="Concepto" />
-        </label>
-        @if (kind != "gasto")
-        {
-            <label class="campo">
-                <span>@(kind == "recibo" ? "De quién" : "A quién")</span>
-                <input @bind="person" required maxlength="55" autocomplete="off" aria-label="Persona" />
-            </label>
-        }
-    </div>
-
-    @if (Store.Groups.Count > 0)
+    @if (Mode == SheetMode.Pay)
     {
-        <fieldset class="opciones">
-            <legend>Para quién</legend>
-            @* la API no permite sacar un movimiento de su grupo, solo cambiarlo a otro *@
-            @if (Editing?.ExpensesGroupID is null)
+        <p class="que-se-paga"><strong>@description</strong> @PayDetail</p>
+    }
+    else
+    {
+        <div class="campos">
+            <label class="campo">
+                <span>@(kind == "gasto" ? "En qué" : "Concepto")</span>
+                <input @bind="description" required maxlength="2000" autocomplete="off" aria-label="Concepto" />
+            </label>
+            @if (kind != "gasto")
             {
-                <label><input type="radio" name="grupo" checked="@(groupID == 0)" @onchange="() => groupID = 0" /><span>Solo para mí</span></label>
+                <label class="campo">
+                    <span>@(kind == "recibo" ? "De quién" : "A quién")</span>
+                    <input @bind="person" required maxlength="55" autocomplete="off" aria-label="Persona" />
+                </label>
             }
-            @foreach (var x in Store.Groups)
+        </div>
+
+        @if (Store.Groups.Count > 0)
+        {
+            <fieldset class="opciones">
+                <legend>Para quién</legend>
+                @* la API no permite sacar un movimiento de su grupo, solo cambiarlo a otro *@
+                @if (Editing?.ExpensesGroupID is null)
+                {
+                    <label><input type="radio" name="grupo" checked="@(groupID == 0)" @onchange="() => groupID = 0" /><span>Solo para mí</span></label>
+                }
+                @foreach (var x in Store.Groups)
+                {
+                    <label><input type="radio" name="grupo" checked="@(groupID == x.ID)" @onchange="() => groupID = x.ID" /><span>@x.Name</span></label>
+                }
+            </fieldset>
+        }
+
+        <fieldset class="opciones">
+            <legend>Categoría</legend>
+            @foreach (var x in Store.Categories)
             {
-                <label><input type="radio" name="grupo" checked="@(groupID == x.ID)" @onchange="() => groupID = x.ID" /><span>@x.Name</span></label>
+                <label><input type="radio" name="categoria" checked="@(categoryID == x.ID)" @onchange="() => categoryID = x.ID" /><span><Icon Name="@x.Name" />@Labels.Category(x.Name)</span></label>
             }
         </fieldset>
     }
 
-    <fieldset class="opciones">
-        <legend>Categoría</legend>
-        @foreach (var x in Store.Categories)
-        {
-            <label><input type="radio" name="categoria" checked="@(categoryID == x.ID)" @onchange="() => categoryID = x.ID" /><span><Icon Name="@x.Name" />@Labels.Category(x.Name)</span></label>
-        }
-    </fieldset>
+    @if (Mode == SheetMode.Plan)
+    {
+        <fieldset class="opciones">
+            <legend>Se repite</legend>
+            @foreach (var x in Enum.GetValues<ExpenseFrequency>())
+            {
+                <label><input type="radio" name="frecuencia" checked="@(frequency == x)" @onchange="() => frequency = x" /><span>@Labels.Frequency(x)</span></label>
+            }
+        </fieldset>
+    }
 
     <div class="campos tres">
         <label class="campo">
-            <span>Fecha</span>
-            <input type="date" @bind="date" required aria-label="Fecha" />
+            <span>@DateLabel</span>
+            <input type="date" @bind="date" required aria-label="@DateLabel" />
         </label>
         <label class="campo">
             <span>Cuenta</span>
@@ -86,9 +104,9 @@
     </div>
 
     <p class="error" role="alert">@error</p>
-    <button class="boton ancho-total siempre-visible" disabled="@busy">@(Editing is null ? (busy ? "Apuntando…" : "Apuntar") : (busy ? "Guardando…" : "Guardar cambios"))</button>
-    @if (Editing is not null)
+    <button class="boton ancho-total siempre-visible" disabled="@busy">@(busy ? "Guardando…" : SubmitText)</button>
+    @if (Editing is not null && Mode != SheetMode.Pay)
     {
-        <ConfirmDelete Question="@($"¿Eliminar «{Editing.Description}»?")" OnConfirm="Remove" />
+        <ConfirmDelete Question="@DeleteQuestion" OnConfirm="Remove" />
     }
 </form>

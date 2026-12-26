@@ -2,6 +2,7 @@ using System.Globalization;
 
 using Cuentia.Shared.DTOs.Currency;
 using Cuentia.Shared.DTOs.PaymentMethod;
+using Cuentia.Shared.Enums;
 
 namespace Cuentia.Web.Services;
 
@@ -41,6 +42,14 @@ public static class Labels
         _ => $"{method.MethodType} {method.ProviderName}"
     };
 
+    public static string Frequency(ExpenseFrequency frequency) => frequency switch
+    {
+        ExpenseFrequency.Weekly => "Cada semana",
+        ExpenseFrequency.Monthly => "Cada mes",
+        ExpenseFrequency.Yearly => "Cada año",
+        _ => "Una vez"
+    };
+
     public static string Money(decimal amount, string symbol, bool sign = false)
     {
         // signo menos tipográfico: tiene el mismo ancho que el más
@@ -57,8 +66,14 @@ public static class Labels
     {
         if (date.Date == DateTime.Today) return "Hoy";
         if (date.Date == DateTime.Today.AddDays(-1)) return "Ayer";
+        if (date.Date == DateTime.Today.AddDays(1)) return "Mañana";
         return date.ToString(date.Year == DateTime.Today.Year ? "d MMM" : "d MMM yyyy", Spanish);
     }
+
+    /// <summary>
+    /// Mes de tres letras: "ene".
+    /// </summary>
+    public static string ShortMonth(DateTime date) => date.ToString("MMM", Spanish)[..3];
 
     public static string Month(DateTime date)
     {

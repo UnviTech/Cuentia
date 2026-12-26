@@ -1,6 +1,7 @@
 using Cuentia.Shared.DTOs.Account;
 using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
+using Cuentia.Shared.DTOs.PlannedExpense;
 using Cuentia.Shared.DTOs.Transfer;
 using Cuentia.Shared.Enums;
 using Cuentia.Web.Services;
@@ -15,6 +16,7 @@ public partial class MovementForm
     [Inject] private Store Store { get; set; } = null!;
     [Inject] private Session Session { get; set; } = null!;
 
+    [Parameter] public SheetMode Mode { get; set; }
     [Parameter] public MovementReadDto? Editing { get; set; }
     [Parameter] public int? GroupID { get; set; }
 
@@ -29,13 +31,58 @@ public partial class MovementForm
     private ElementReference amountInput;
     private string kind = "gasto", amount = "", description = "", person = "";
     private DateTime date = DateTime.Today;
+    private ExpenseFrequency frequency = ExpenseFrequency.Monthly;
     private int methodID, accountID, categoryID, groupID;
     private bool busy;
     private string? error;
 
     private AccountReadDto Account => Store.Accounts.First(x => x.ID == accountID);
-    private string Symbol => Store.CurrencyOf(Account.CurrencyID)?.Symbol ?? "";
-    private string Path => Editing is TransferReadDto ? $"transfers/{Editing.ID}" : $"expenses/{Editing!.ID}";
+    // al pagar manda la moneda en la que se previó
+    private string Symbol => Store.CurrencyOf(Mode == SheetMode.Pay ? Editing!.CurrencyID : Account.CurrencyID)?.Symbol ?? "";
+    private string Path => Editing switch
+    {
+        TransferReadDto => $"transfers/{Editing.ID}",
+        PlannedExpenseReadDto => $"planned-expenses/{Editing.ID}",
+        _ => $"expenses/{Editing!.ID}"
+    };
+
+    private string Title => Mode switch
+    {
+        SheetMode.Pay => "Confirmar pago",
+        SheetMode.Plan => Editing is null ? "Prever un gasto" : "Corregir previsto",
+        _ => Editing is null ? "Apuntar" : "Corregir"
+    };
+
+    private string SubmitText => Mode switch
+    {
+        SheetMode.Pay => "Confirmar pago",
+        _ when Editing is not null => "Guardar cambios",
+        SheetMode.Plan => "Prever",
+        _ => "Apuntar"
+    };
+
+    private string DoneText => Mode switch
+    {
+        SheetMode.Pay => "Pagado",
+        _ when Editing is not null => "Guardado",
+        SheetMode.Plan => "Previsto",
+        _ => "Apuntado"
+    };
+
+    private string DateLabel => Mode == SheetMode.Plan ? "Próximo pago" : "Fecha";
+
+    private string DeleteQuestion => Mode == SheetMode.Plan
+        ? $"¿Dejar de prever «{Editing!.Description}»? Los pagos ya hechos se quedan."
+        : $"¿Eliminar «{Editing!.Description}»?";
+
+    private string PayDetail
+    {
+        get
+        {
+            var due = $"previsto para {Labels.Day(Editing!.MovementDate).ToLower()}";
+            return Store.GroupName(Editing.ExpensesGroupID) is { } group ? $"{due}, en {group}" : due;
+        }
+    }
 
     protected override void OnInitialized()
     {
@@ -60,6 +107,19 @@ public partial class MovementForm
             person = kind == "recibo" ? transfer.Sender : transfer.Addressee;
         }
         methodID = Editing.PaymentMethodID;
+
+        if (Editing is not PlannedExpenseReadDto planned)
+            return;
+
+        frequency = planned.Frequency;
+        if (Mode != SheetMode.Pay)
+            return;
+
+        // si se confirma tarde, el banco lo cobró el día previsto; si se adelanta, es hoy
+        date = planned.MovementDate < DateTime.Today ? planned.MovementDate : DateTime.Today;
+        // lo pudo prever la otra persona del grupo, y paga cada uno desde lo suyo
+        if (!Store.Accounts.Exists(x => x.ID == accountID))
+            accountID = (Store.Accounts.Find(x => x.CurrencyID == planned.CurrencyID) ?? Store.Accounts[0]).ID;
     }
 
     /// <summary>
@@ -85,7 +145,7 @@ public partial class MovementForm
         await Run(async () =>
         {
             var saved = await Save(value);
-            return $"{(Editing is null ? "Apuntado" : "Guardado")}: {Store.Money(saved.Amount, saved.CurrencyID)}, {saved.Description}";
+            return $"{DoneText}: {Store.Money(saved.Amount, saved.CurrencyID)}, {saved.Description}";
         });
     }
 
@@ -112,14 +172,22 @@ public partial class MovementForm
 
     private async Task<MovementReadDto> Save(decimal value)
     {
+        if (Mode == SheetMode.Pay)
+            return await Api.Post<ExpenseReadDto>($"{Path}/pay", new PlannedExpensePayDto
+            {
+                DueDate = Editing!.MovementDate, Amount = value, MovementDate = date, PaymentMethodID = methodID, AccountID = accountID
+            });
+
         var me = Session.User!.UserName;
         var direction = kind == "recibo" ? TransferDirection.Incoming : TransferDirection.Outgoing;
         var (sender, addressee) = kind == "recibo" ? (person, me) : (me, person);
 
         return Editing switch
         {
+            null when Mode == SheetMode.Plan => await Api.Post<PlannedExpenseReadDto>("planned-expenses", Fill(new PlannedExpenseCreateDto { Frequency = frequency }, value)),
             null when kind == "gasto" => await Api.Post<ExpenseReadDto>("expenses", Fill(new ExpenseCreateDto(), value)),
             null => await Api.Post<TransferReadDto>("transfers", Fill(new TransferCreateDto { Direction = direction, Sender = sender, Addressee = addressee }, value)),
+            PlannedExpenseReadDto => await Api.Patch<PlannedExpenseReadDto>(Path, Fill(new PlannedExpenseUpdateDto { Frequency = frequency }, value)),
             ExpenseReadDto => await Api.Patch<ExpenseReadDto>(Path, Fill(new ExpenseUpdateDto(), value)),
             _ => await Api.Patch<TransferReadDto>(Path, Fill(new TransferUpdateDto { Direction = direction, Sender = sender, Addressee = addressee }, value))
         };
@@ -132,8 +200,9 @@ public partial class MovementForm
             (create.Amount, create.Description, create.MovementDate, create.CurrencyID, create.CategoryID, create.PaymentMethodID, create.AccountID, create.ExpensesGroupID)
                 = (value, description, date, Account.CurrencyID, categoryID, methodID, accountID, group);
         else if (dto is MovementUpdateDto update)
+            // sin cambios no se envía la fecha: un previsto pudo pagarse, y avanzar, con la hoja abierta
             (update.Amount, update.Description, update.MovementDate, update.CurrencyID, update.CategoryID, update.PaymentMethodID, update.AccountID, update.ExpensesGroupID)
-                = (value, description, date, Account.CurrencyID, categoryID, methodID, accountID, group);
+                = (value, description, date == Editing!.MovementDate.Date ? null : date, Account.CurrencyID, categoryID, methodID, accountID, group);
         return dto;
     }
 }

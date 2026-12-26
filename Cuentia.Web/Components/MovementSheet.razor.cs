@@ -16,6 +16,7 @@ public partial class MovementSheet : IDisposable
     [Inject] private IJSRuntime Js { get; set; } = null!;
 
     private ElementReference dialog;
+    private SheetMode mode;
     private MovementReadDto? editing;
     private int? groupID;
     private int opening;
@@ -24,9 +25,9 @@ public partial class MovementSheet : IDisposable
 
     protected override void OnInitialized() => Composer.Opened += Open;
 
-    private void Open(MovementReadDto? movement, int? group)
+    private void Open(SheetMode purpose, MovementReadDto? movement, int? group)
     {
-        (editing, groupID) = (movement, group);
+        (mode, editing, groupID) = (purpose, movement, group);
         opening++;
         open = showPending = true;
         done = null;
