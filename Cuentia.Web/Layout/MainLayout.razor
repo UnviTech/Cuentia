@@ -13,8 +13,20 @@
         </nav>
         <div class="persona">
             <ThemePicker />
-            <span>@Session.User?.UserName</span>
-            <button type="button" @onclick="() => Session.End()">Salir</button>
+            @if (Session.User is { } user)
+            {
+                <button type="button" class="abrir-cuenta" popovertarget="menu-cuenta"><span>@user.UserName</span><Icon Name="desplegar" /></button>
+                @* popover ya se cierra con Escape o al pulsar fuera *@
+                <div id="menu-cuenta" class="menu-cuenta" popover>
+                    <p><Icon Name="usuario" /><span>@user.UserName</span></p>
+                    <button type="button" @onclick="() => Session.End()"><Icon Name="salir" />Cerrar sesión</button>
+                </div>
+            }
+            else if (error is not null)
+            {
+                @* sin datos cargados no hay nombre que pulsar, pero hay que poder salir *@
+                <button type="button" class="abrir-cuenta" @onclick="() => Session.End()"><Icon Name="salir" />Cerrar sesión</button>
+            }
         </div>
     </header>
 
