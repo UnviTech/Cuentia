@@ -96,7 +96,10 @@ La primera vez, ejecuta `dotnet dev-certs https --trust` para que el navegador a
 |---|:---:|---|
 | `ConnectionStrings:SQL_SERVER_DB` | Sí | Base de datos |
 | `JWT_SECRET` | Sí | Firma de los tokens, 32 bytes o más |
-| `ADMIN_EMAIL` | No | Al arrancar, da el rol `Admin` a ese usuario si ya está registrado |
+| `ADMIN_EMAIL` | No | Al arrancar, da el rol `Admin` a ese usuario |
+| `ADMIN_PASSWORD` | No | Si `ADMIN_EMAIL` no está registrado, lo crea con esta contraseña y el nombre `admin`. No cambia la de un usuario que ya existe |
+
+La contraseña necesita seis caracteres o más, con mayúscula, minúscula, número y signo.
 
 </details>
 

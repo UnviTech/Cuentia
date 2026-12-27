@@ -5,8 +5,10 @@ using Cuentia.Application.Interfaces;
 using Cuentia.Application.MappingProfiles;
 using Cuentia.Application.Services;
 using Cuentia.Domain.Constants;
+using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
+using Cuentia.Shared.DTOs.User;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -168,7 +170,7 @@ builder.Services.AddCors(options =>
  */
 var app = builder.Build();
 
-//si se configura ADMIN_EMAIL y ese usuario ya está registrado, se le asigna el rol de administrador
+//ADMIN_EMAIL recibe el rol de administrador. Si no está registrado y hay ADMIN_PASSWORD, se crea antes
 var adminEmail = app.Configuration["ADMIN_EMAIL"];
 if (!string.IsNullOrWhiteSpace(adminEmail))
 {
@@ -176,8 +178,25 @@ if (!string.IsNullOrWhiteSpace(adminEmail))
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
     var admin = await userManager.FindByEmailAsync(adminEmail);
 
+    //si ya existe, su contraseña no se toca: pudo cambiarla
+    var adminPassword = app.Configuration["ADMIN_PASSWORD"];
+    if (admin is null && !string.IsNullOrWhiteSpace(adminPassword))
+    {
+        try
+        {
+            await scope.ServiceProvider.GetRequiredService<IUserService>()
+                .Create(new UserCreateDto { UserName = "admin", Email = adminEmail, Password = adminPassword });
+            admin = await userManager.FindByEmailAsync(adminEmail);
+        }
+        catch (BadRequestException ex)
+        {
+            //contraseña débil o nombre ocupado: se avisa, pero la aplicación arranca igual
+            app.Logger.LogError("The admin user could not be created: {Message}", ex.Message);
+        }
+    }
+
     if (admin is null)
-        app.Logger.LogWarning("ADMIN_EMAIL is configured but that user is not registered yet.");
+        app.Logger.LogWarning("ADMIN_EMAIL is not registered. Set a valid ADMIN_PASSWORD to create it on startup.");
     else if (!await userManager.IsInRoleAsync(admin, AppRoles.Admin))
         await userManager.AddToRoleAsync(admin, AppRoles.Admin);
 }
