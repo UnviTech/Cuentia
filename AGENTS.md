@@ -15,6 +15,8 @@ Pautas para los agentes que trabajan en Cuentia, una web y una API en .NET 10 pa
 - Haz solo lo que se pide. Si ves otro problema, menciónalo en vez de arreglarlo de paso.
 - Prefiere la solución más sencilla. No añadas paquetes, capas ni abstracciones sin una necesidad clara; si hace falta un paquete, pregunta antes.
 - Si una petición es ambigua y afecta a los datos, los permisos o el saldo, pregunta.
+- Si la tarea tiene un plan (`PLAN.md`), cúmplelo entero. Si te apartas de él o dejas algo sin hacer, dilo.
+- No dejes métodos vacíos ni botones que no hacen nada.
 - Al terminar, di qué has comprobado y qué no.
 
 ## Comandos
@@ -63,6 +65,8 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 - Filtra los listados por usuario y comprueba el acceso en cada lectura, edición y borrado. En los movimientos, usa `IMovementValidator`.
 - En un grupo, cada miembro ve los movimientos del otro, pero no su cuenta: ni IBAN ni saldo. Revísalo en cada endpoint `/relations`.
 - `Admin` no da acceso a las cuentas ni a los movimientos de otras personas.
+- El rol y la existencia del usuario se comprueban en la base de datos, no solo en el token, que dura dos horas. En `OnTokenValidated`, lee los claims de `context.Principal`: el token ya no es un `JwtSecurityToken`, y convertirlo da `null` sin avisar.
+- Ningún administrador puede quitarse el rol ni eliminar su cuenta mientras lo tenga. Compruébalo en el servicio: ocultar el botón no basta.
 - Todos los controladores llevan `[Authorize]`, salvo el de autenticación. Para restringir a administradores, usa `AppRoles.Admin`.
 
 ### Secretos
@@ -94,13 +98,24 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 ## Web
 
 - La lógica va en el code-behind (`.razor.cs`) y el marcado en `.razor`.
-- Llama a la API con `ApiClient` y muestra el mensaje de `ApiException`. Los datos comunes a varias pantallas están en `Store`.
+- Llama a la API con `ApiClient` y muestra `ex.Message` de `ApiException` tal cual: ya viene traducido. Los datos comunes a varias pantallas están en `Store`.
 - `ErrorText` traduce los errores de la API buscando partes del mensaje en inglés. Si añades o cambias uno, actualízalo también ahí.
+- `Get`, `Post`, `Patch` y `Put` de `ApiClient` esperan JSON. Si el endpoint responde sin contenido, usa un método que no lea el cuerpo, como hace `Delete`.
+- Lo que elimina datos pide confirmación con `ConfirmDelete`.
+- Una página solo para administradores muestra «no encontrada» a los demás y no pide datos.
 - Formatea importes, fechas y nombres de catálogos con `Labels`.
-- Usa las variables de color de `temas.css`, no colores fijos. `--tuyo`, `--suyo` y `--comun` tienen un significado: no los uses como decoración.
-- Comprueba los cambios visuales en un tema claro y en otro oscuro (Verbena).
-- Mantén la accesibilidad: etiquetas en los campos, foco visible, uso con teclado y `prefers-reduced-motion`.
 - Los textos son breves, tutean y dicen qué hacer cuando algo falla.
+
+### Diseño
+
+- Antes de maquetar, abre `app.css` y una página parecida, como `Accounts.razor`. La pantalla nueva debe parecer parte de la misma web.
+- Reutiliza lo que hay: `.pagina` y `.cabecera` para la estructura, `.panel` para agrupar, `.campo` para los campos, `.boton`, `.pagar` y `.enlace` para las acciones, `.ficha` con `Icon` para las filas y `.oculto` para el texto de lectores de pantalla.
+- Comprueba que cada clase que usas existe en `app.css`. No des por hecho las de otros proyectos, como `visually-hidden`.
+- No redefinas una clase global (`.nota`, `.boton`, `.panel`...) para una sola página: limita el cambio con la clase de esa página.
+- Alinea las filas con `grid` y deja los botones en columna aunque cambie su texto. Usa los mismos márgenes, huecos y radios que las páginas existentes.
+- Usa las variables de color de `temas.css`, no colores fijos. `--tuyo`, `--suyo` y `--comun` tienen un significado: no los uses como decoración.
+- Mira el resultado en el navegador, no solo el código: escritorio y móvil, un tema claro y otro oscuro (Verbena), y con nombres y correos largos. Si no puedes verlo, dilo.
+- Mantén la accesibilidad: etiquetas en los campos, foco visible, uso con teclado y `prefers-reduced-motion`.
 
 ## Git
 
@@ -112,7 +127,8 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 ## Antes de terminar
 
 - [ ] La solución compila sin avisos.
-- [ ] Has probado el cambio o has dicho qué queda por probar.
+- [ ] Has probado cada botón y cada endpoint nuevos, también sin permisos y con errores, o has dicho qué queda por probar.
+- [ ] Si cambia la interfaz, la has visto en escritorio y móvil.
 - [ ] Si cambia el modelo, hay una migración.
 - [ ] Si cambian endpoints, permisos, configuración o funciones, el README está al día.
 - [ ] No hay secretos ni cambios ajenos a la tarea.

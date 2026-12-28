@@ -27,7 +27,7 @@ public class UsersController : ControllerBase
     /// </summary>
     [Authorize(Roles = AppRoles.Admin)]
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<UserReadDto>>> GetAll() => Ok(await _service.GetAll());
+    public async Task<ActionResult<IEnumerable<UserWithRoleReadDto>>> GetAll() => Ok(await _service.GetAll());
 
     /// <summary>
     /// Obtiene un usuario por ID.
@@ -51,7 +51,7 @@ public class UsersController : ControllerBase
     /// Obtiene el usuario actual
     /// </summary>
     [HttpGet("current")]
-    public async Task<ActionResult<UserReadDto>> GetCurrentUser() => Ok(await _service.GetCurrentUser());
+    public async Task<ActionResult<UserWithRoleReadDto>> GetCurrentUser() => Ok(await _service.GetCurrentUser());
 
     /// <summary>
     /// Crea un nuevo usuario. El UserName se genera automáticamente a partir del email si no se suministra.
@@ -84,6 +84,28 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> UpdateLanguage(int ID, [FromBody] int languageID)
     {
         await _service.UpdateLanguage(ID, languageID);
+        return Ok();
+    }
+
+    /// <summary>
+    /// Otorga el rol de administrador a un usuario.
+    /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpPut("{id}/admin")]
+    public async Task<IActionResult> SetAdminRole(int id)
+    {
+        await _service.SetAdminRole(id);
+        return Ok();
+    }
+
+    /// <summary>
+    /// Quita el rol de administrador a un usuario.
+    /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
+    [HttpDelete("{id}/admin")]
+    public async Task<IActionResult> RemoveAdminRole(int id)
+    {
+        await _service.RemoveAdminRole(id);
         return Ok();
     }
 }

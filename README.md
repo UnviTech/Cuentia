@@ -116,6 +116,7 @@ La contraseña necesita seis caracteres o más, con mayúscula, minúscula, núm
 | 🏷️ Categorías y métodos de pago | Todos | Todos | `Admin` (solo eliminar) |
 | 🌍 Monedas, idiomas y sus textos | Todos | `Admin` | `Admin` (solo eliminar) |
 | 🙋 Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
+| 🙋 Panel de administración | `Admin` | — | Dar/quitar `Admin`, eliminar usuarios |
 
 > [!IMPORTANT]
 > El rol `Admin` mantiene los catálogos y los usuarios. **No da acceso a las cuentas ni a los movimientos de otras personas.**
@@ -152,6 +153,8 @@ Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta e
 | `/api/currencies` | ✅ | 🔑 | — | 🔑 |
 | `/api/languages` | ✅ | 🔑 | — | 🔑 |
 | `/api/language-resources` | ✅ | 🔑 | — | 🔑 |
+| `/api/users` 🔑 | ✅ | 🔑 | — | — |
+| `/api/users/{id}/admin` 🔑 | — | ✅ | 🔑 | — |
 
 Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que incluye sus datos relacionados. En `/api/languages`, las relaciones son solo para `Admin`. Los gastos previstos no tienen `/relations`.
 
@@ -173,6 +176,8 @@ Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que inclu
 | `PUT` | `/api/users/{id}` | Cambiar tu idioma |
 | `DELETE` | `/api/users/{id}` | Eliminar un usuario sin datos asociados: uno mismo o `Admin` |
 | `GET` `POST` | `/api/users` 🔑 | Listar y crear usuarios |
+| `PUT` | `/api/users/{id}/admin` 🔑 | Dar el rol `Admin` |
+| `DELETE` | `/api/users/{id}/admin` 🔑 | Quitar el rol `Admin` |
 | `GET` | `/api/language-resources/language` | Los textos en tu idioma |
 
 </details>

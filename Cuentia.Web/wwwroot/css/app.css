@@ -124,9 +124,9 @@ button, select, [type="radio"] + span { cursor: pointer; }
 .menu-cuenta > * { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 2.75rem; padding: .5rem .875rem; }
 .menu-cuenta p { font-weight: 700; }
 .menu-cuenta p span { min-width: 0; overflow-wrap: anywhere; }
-.menu-cuenta button { border: 0; border-radius: 1rem; background: none; font-weight: 600; text-align: left; }
-.menu-cuenta button:hover { background: color-mix(in srgb, var(--texto) 10%, transparent); }
-.menu-cuenta button:focus-visible { outline-offset: -3px; }
+.menu-cuenta :is(a, button) { border: 0; border-radius: 1rem; background: none; font-weight: 600; text-align: left; text-decoration: none; }
+.menu-cuenta :is(a, button):hover { background: color-mix(in srgb, var(--texto) 10%, transparent); }
+.menu-cuenta :is(a, button):focus-visible { outline-offset: -3px; }
 
 /* Temas: el botón lleva los tres colores del que está puesto */
 
@@ -401,6 +401,23 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 ::view-transition-new(root) { animation: abrir-tema .6s cubic-bezier(.4, 0, .1, 1); }
 @keyframes abrir-tema { from { clip-path: circle(0 at var(--desde)); } to { clip-path: circle(150vmax at var(--desde)); } }
 
+/* Administración */
+
+.busqueda { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 2rem; }
+.busqueda .campo { flex: 1 1 16rem; }
+.busqueda .boton { margin-top: 0; }
+
+.usuarios { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.usuario { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.25rem; padding: 1rem 1.5rem 1rem 1rem; border-radius: 1.75rem; background: var(--suave); }
+.usuario .ficha { grid-row: auto; background: color-mix(in srgb, var(--texto) 10%, transparent); color: var(--texto); }
+.usuario .ficha.propia { background: var(--tuyo); color: var(--tinta); }
+.usuario-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem .625rem; font-size: 1.125rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.usuario-correo { color: var(--texto-suave); overflow-wrap: anywhere; }
+.distintivo { padding: .125rem .625rem; border-radius: 99px; background: var(--texto); color: var(--fondo); font-size: .8125rem; }
+.usuario-acciones { display: flex; align-items: center; gap: 1.25rem; }
+/* mismo ancho diga lo que diga: los botones quedan en columna */
+.usuario .cambiar-rol { min-width: 8.5rem; background: var(--fondo); }
+
 /* Carga y fallos */
 
 .cargando { display: grid; place-content: center; justify-items: center; gap: 1rem; min-height: 60dvh; text-align: center; font-weight: 600; }
@@ -430,6 +447,10 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
     .previsto .movimiento { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
     .previsto .ficha { grid-row: span 3; }
     .previsto .cifra { grid-row: auto; }
+
+    /* las acciones bajan y se alinean con el nombre */
+    .usuario { grid-template-columns: auto minmax(0, 1fr); padding-right: 1rem; }
+    .usuario-acciones { grid-column: 2; }
 
     .balance { grid-template-columns: 1fr 1fr; }
     .balance .anillo { grid-area: 1 / 1 / 2 / 3; justify-self: center; width: min(62vw, 15rem); }

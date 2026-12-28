@@ -26,7 +26,7 @@ public class Store(ApiClient api, Session session)
 
     public async Task Load()
     {
-        var user = api.Get<UserReadDto>("users/current");
+        var user = api.Get<UserWithRoleReadDto>("users/current");
         var categories = api.Get<List<CategoryReadDto>>("categories");
         var methods = api.Get<List<PaymentMethodReadDto>>("payment-methods");
         var currencies = api.Get<List<CurrencyReadDto>>("currencies");

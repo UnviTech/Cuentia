@@ -1,5 +1,6 @@
 using Cuentia.Shared.DTOs.User;
 using Cuentia.Application.Interfaces;
+using Cuentia.Domain.Constants;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
@@ -34,8 +35,27 @@ public class UserService : IUserService
     #endregion
 
     #region Public Methods
-    public async Task<IEnumerable<UserReadDto>> GetAll()
-        => _mapper.Map<IEnumerable<UserReadDto>>(await _userManager.Users.AsNoTracking().ToListAsync());
+    public async Task<IEnumerable<UserWithRoleReadDto>> GetAll()
+    {
+        var users = await _userManager.Users.AsNoTracking().ToListAsync();
+        var roles = new Dictionary<string, bool>();
+
+        foreach (var user in users)
+        {
+            roles[user.Id.ToString()] = await _userManager.IsInRoleAsync(user, AppRoles.Admin);
+        }
+
+        return users.Select(u => new UserWithRoleReadDto
+        {
+            ID = u.Id,
+            UserName = u.UserName ?? "",
+            Email = u.Email ?? "",
+            LanguageID = u.LanguageID,
+            CreatedAt = u.CreatedAt,
+            UpdatedAt = u.UpdatedAt,
+            IsAdmin = roles.TryGetValue(u.Id.ToString(), out var isAdmin) && isAdmin
+        });
+    }
 
     public async Task<UserReadWithRelationsDto> GetOneWithRelations(int ID)
     {
@@ -74,7 +94,24 @@ public class UserService : IUserService
         return _mapper.Map<UserReadDto>(user);
     }
 
-    public Task<UserReadDto> GetCurrentUser() => GetOne(_currentUser.ID);
+    public async Task<UserWithRoleReadDto> GetCurrentUser()
+    {
+        var user = await _userManager.FindByIdAsync(_currentUser.ID.ToString())
+            ?? throw new NotFoundException($"User with ID {_currentUser.ID} not found.");
+
+        var isAdmin = await _userManager.IsInRoleAsync(user, AppRoles.Admin);
+
+        return new UserWithRoleReadDto
+        {
+            ID = user.Id,
+            UserName = user.UserName ?? "",
+            Email = user.Email ?? "",
+            LanguageID = user.LanguageID,
+            CreatedAt = user.CreatedAt,
+            UpdatedAt = user.UpdatedAt,
+            IsAdmin = isAdmin
+        };
+    }
 
     public async Task<UserReadDto> Create(UserCreateDto dto)
     {
@@ -153,6 +190,32 @@ public class UserService : IUserService
 
         _logger.LogInformation("Updated language for user {Id} to {LanguageId}", ID, languageID);
     }
+
+    public async Task SetAdminRole(int userID)
+    {
+        var user = await _userManager.FindByIdAsync(userID.ToString())
+            ?? throw new NotFoundException($"User with ID {userID} not found.");
+
+        if (await _userManager.IsInRoleAsync(user, AppRoles.Admin))
+            return;
+
+        await _userManager.AddToRoleAsync(user, AppRoles.Admin);
+        _logger.LogInformation("{AdminID} granted admin role to user {UserID}", _currentUser.ID, userID);
+    }
+
+    public async Task RemoveAdminRole(int userID)
+    {
+        EnsureNotCurrentUser(userID);
+
+        var user = await _userManager.FindByIdAsync(userID.ToString())
+            ?? throw new NotFoundException($"User with ID {userID} not found.");
+
+        if (!await _userManager.IsInRoleAsync(user, AppRoles.Admin))
+            return;
+
+        await _userManager.RemoveFromRoleAsync(user, AppRoles.Admin);
+        _logger.LogInformation("{AdminID} removed admin role from user {UserID}", _currentUser.ID, userID);
+    }
     #endregion
 
     #region Private Methods & Helpers
@@ -166,6 +229,12 @@ public class UserService : IUserService
     {
         if (!_currentUser.IsAdmin)
             EnsureCurrentUser(ID);
+    }
+
+    private void EnsureNotCurrentUser(int ID)
+    {
+        if (ID == _currentUser.ID)
+            throw new BadRequestException("You cannot change your own role.");
     }
     #endregion
 }

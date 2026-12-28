@@ -1,3 +1,5 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 
 using Cuentia.API.Middlewares;
@@ -10,6 +12,7 @@ using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
 using Cuentia.Shared.DTOs.User;
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -139,6 +142,33 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
         ClockSkew = TimeSpan.Zero,
         RoleClaimType = "role"
+    };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var jwt = context.SecurityToken as JwtSecurityToken;
+            var sub = jwt?.Payload["sub"]?.ToString();
+            if (string.IsNullOrWhiteSpace(sub) || !int.TryParse(sub, out var userID))
+                return;
+
+            using var scope = context.HttpContext.RequestServices.CreateScope();
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            var user = await userManager.FindByIdAsync(userID.ToString());
+
+            if (user == null)
+            {
+                context.Fail("The user has been deleted.");
+                return;
+            }
+
+            var roles = await userManager.GetRolesAsync(user);
+            var claims = context.Principal!.Claims.Where(c => c.Type != "role")
+                .Concat(roles.Select(r => new Claim("role", r)));
+            var identity = new ClaimsIdentity(claims, "Bearer");
+            context.Principal = new ClaimsPrincipal(identity);
+        }
     };
 });
 

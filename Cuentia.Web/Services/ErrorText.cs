@@ -21,7 +21,8 @@ public static class ErrorText
         ("Planned expense with ID", "Ese gasto ya no está previsto. Puede que ya se haya pagado: vuelve a cargar la página."),
         ("guest must be a different user", "Ese es tu correo. Escribe el de la otra persona."),
         ("User not found", "No hay nadie en Cuentia con ese correo. Pídele que cree su cuenta primero."),
-        ("Amount must be greater", "Escribe un importe mayor que cero.")
+        ("Amount must be greater", "Escribe un importe mayor que cero."),
+        ("The user has been deleted", "La sesión ya no es válida. Inicia sesión de nuevo.")
     ];
 
     public static string Translate(string? message)

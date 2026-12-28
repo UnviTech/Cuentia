@@ -19,6 +19,10 @@
                 @* popover ya se cierra con Escape o al pulsar fuera *@
                 <div id="menu-cuenta" class="menu-cuenta" popover>
                     <p><Icon Name="usuario" /><span>@user.UserName</span></p>
+                    @if (user is UserWithRoleReadDto { IsAdmin: true })
+                    {
+                        <NavLink href="admin"><Icon Name="admin" />Administración</NavLink>
+                    }
                     <button type="button" @onclick="() => Session.End()"><Icon Name="salir" />Cerrar sesión</button>
                 </div>
             }
