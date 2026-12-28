@@ -375,6 +375,7 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 .globo { max-width: 82%; padding: .875rem 1.25rem; border: 0; border-radius: 1.625rem; color: var(--tinta); text-align: left; }
 .globo .concepto { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .globo strong { font: 700 1.3125rem/1.2 var(--titular); letter-spacing: -.05em; white-space: nowrap; }
+.globo .reparto { display: block; font-size: .9375rem; }
 .tuyo .globo { border-bottom-right-radius: .375rem; background: var(--tuyo); }
 .suyo .globo { border-bottom-left-radius: .375rem; background: var(--suyo); }
 .pago .globo { max-width: 100%; background: var(--comun); text-align: center; }

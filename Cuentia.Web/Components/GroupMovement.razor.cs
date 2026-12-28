@@ -20,6 +20,11 @@ public partial class GroupMovement
     /// </summary>
     [Parameter, EditorRequired] public string PaidBy { get; set; } = "";
 
+    /// <summary>
+    /// Lo que pone quien no ha pagado, si el gasto no va a medias.
+    /// </summary>
+    [Parameter] public string? Split { get; set; }
+
     private string Text => Movement is TransferReadDto x
         ? $"{x.Sender} envió a {x.Addressee}, {x.Description}"
         : Movement.Description;

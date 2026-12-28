@@ -3,6 +3,7 @@ using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Domain.Models.Common;
 using Cuentia.Infrastructure;
+using Cuentia.Shared;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -58,6 +59,18 @@ public class MovementValidator : IMovementValidator
             ?? throw new NotFoundException($"Expenses group with ID {expensesGroupID} not found.");
         if (group.OwnerID != movement.UserID && group.GuestID != movement.UserID)
             throw new ForbiddenException("You are not a member of this group.");
+    }
+
+    public decimal? ResolvePartnerShare(decimal? partnerShare, decimal amount, int? expensesGroupID)
+    {
+        if (expensesGroupID is null)
+            return null;
+
+        var share = partnerShare is { } value ? BalanceService.RoundToCents(value) : ExpenseSplit.Half(amount);
+        if (share > amount)
+            throw new BadRequestException("PartnerShare cannot be greater than the amount.");
+
+        return share;
     }
 
     public void EnsureCanRead(Movement movement, ExpensesGroup? group)

@@ -22,6 +22,7 @@ public static class ErrorText
         ("guest must be a different user", "Ese es tu correo. Escribe el de la otra persona."),
         ("User not found", "No hay nadie en Cuentia con ese correo. Pídele que cree su cuenta primero."),
         ("Amount must be greater", "Escribe un importe mayor que cero."),
+        ("PartnerShare cannot be greater", "La parte de la otra persona no puede ser mayor que el importe."),
         ("The user has been deleted", "La sesión ya no es válida. Inicia sesión de nuevo.")
     ];
 

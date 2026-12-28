@@ -258,6 +258,10 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Property<DateTime>("MovementDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("PartnerShare")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("PaymentMethodID")
                         .HasColumnType("int");
 
@@ -511,6 +515,10 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Property<DateTime>("MovementDate")
                         .IsConcurrencyToken()
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("PartnerShare")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("PaymentMethodID")
                         .HasColumnType("int");

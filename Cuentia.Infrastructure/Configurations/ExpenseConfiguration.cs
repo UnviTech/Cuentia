@@ -22,6 +22,9 @@ public class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
         builder.Property(x => x.AccountID)
             .IsConcurrencyToken();
 
+        builder.Property(x => x.PartnerShare)
+            .HasPrecision(18, 2);
+
         builder.Property(x => x.Description)
             .HasMaxLength(2000)
             .IsRequired();

@@ -29,7 +29,7 @@ else
             <h1>@group.Name</h1>
         }
 
-        @foreach (var x in balances.DefaultIfEmpty(new GroupBalance(0, 0, 0)))
+        @foreach (var x in balances.DefaultIfEmpty(new GroupBalance(0, 0, 0, 0)))
         {
             <div class="balance">
                 <p class="parte tuyo">Tú <strong>@(balances.Count == 0 ? "Nada" : Store.Money(x.Mine, x.CurrencyID))</strong></p>
@@ -44,7 +44,7 @@ else
     <div class="pagina charla">
         @if (group.Transfers.Count > 0)
         {
-            <p class="nota">Las transferencias, en el centro, no cuentan en lo que ha pagado cada persona.</p>
+            <p class="nota">Las transferencias, en el centro, no cuentan en lo que os debéis.</p>
         }
         @foreach (var day in Timeline.GroupBy(x => x.MovementDate.Date))
         {
@@ -56,11 +56,11 @@ else
                     <li @key="@((x.GetType(), x.ID))" class="@(x is TransferReadDto ? "pago" : mine ? "tuyo" : "suyo")">
                         @if (mine)
                         {
-                            <button type="button" class="globo" @onclick="() => Composer.Open(x)"><GroupMovement Movement="x" PaidBy="Tú pagaste" /></button>
+                            <button type="button" class="globo" @onclick="() => Composer.Open(x)"><GroupMovement Movement="x" PaidBy="Tú pagaste" Split="@SplitText(x)" /></button>
                         }
                         else
                         {
-                            <div class="globo"><GroupMovement Movement="x" PaidBy="@($"{partner} pagó")" /></div>
+                            <div class="globo"><GroupMovement Movement="x" PaidBy="@($"{partner} pagó")" Split="@SplitText(x)" /></div>
                         }
                     </li>
                 }

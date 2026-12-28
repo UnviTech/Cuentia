@@ -11,4 +11,9 @@ public class PlannedExpenseReadDto : MovementReadDto
     public ExpenseFrequency Frequency { get; set; }
 
     public int DayOfMonth { get; set; }
+
+    /// <summary>
+    /// Lo que le toca pagar a la persona del grupo que no es el autor. Nulo en un gasto personal.
+    /// </summary>
+    public decimal? PartnerShare { get; set; }
 }

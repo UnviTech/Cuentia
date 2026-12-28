@@ -58,6 +58,28 @@
             </fieldset>
         }
 
+        @if (groupID != 0 && kind == "gasto")
+        {
+            <fieldset class="opciones">
+                <legend>Cómo se reparte</legend>
+                @foreach (var (value, text) in Splits)
+                {
+                    <label><input type="radio" name="reparto" checked="@(split == value)" @onchange="() => split = value" /><span>@text</span></label>
+                }
+            </fieldset>
+            @if (split == SplitMode.Percent)
+            {
+                <label class="campo">
+                    <span>Porcentaje que pone la otra persona</span>
+                    <input type="number" @bind="percent" @bind:event="oninput" required min="1" max="99" step="1" inputmode="numeric" />
+                </label>
+            }
+            @if (ShareText is not null)
+            {
+                <p>@ShareText</p>
+            }
+        }
+
         <fieldset class="opciones">
             <legend>Categoría</legend>
             @foreach (var x in Store.Categories)

@@ -1,30 +1,37 @@
+using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.ExpensesGroup;
 
 namespace Cuentia.Web.Services;
 
 /// <summary>
-/// Lo que ha gastado cada persona de un grupo en una moneda. Las transferencias no cuentan.
+/// Lo que ha pagado cada persona de un grupo en una moneda y lo que se deben. Las transferencias no cuentan.
 /// </summary>
-public record GroupBalance(int CurrencyID, decimal Mine, decimal Theirs)
+/// <param name="Owed">Lo que te debe la otra persona. Negativo si debes tú.</param>
+public record GroupBalance(int CurrencyID, decimal Mine, decimal Theirs, decimal Owed)
 {
-    public decimal Difference => Mine - Theirs;
-
     /// <summary>
     /// Un saldo por moneda, primero la que más se usa.
     /// </summary>
     public static List<GroupBalance> Of(ExpensesGroupReadWithRelationsDto group, int me)
         => group.Expenses.GroupBy(x => x.CurrencyID)
             .OrderByDescending(x => x.Count())
-            .Select(x => new GroupBalance(x.Key, x.Where(e => e.UserID == me).Sum(e => e.Amount), x.Where(e => e.UserID != me).Sum(e => e.Amount)))
+            .Select(x =>
+            {
+                var mine = x.Where(e => e.UserID == me).ToList();
+                var theirs = x.Where(e => e.UserID != me).ToList();
+                return new GroupBalance(x.Key, mine.Sum(e => e.Amount), theirs.Sum(e => e.Amount), Share(mine) - Share(theirs));
+            })
             .ToList();
 
     public static string PartnerOf(ExpensesGroupReadWithRelationsDto group, int me)
         => (group.OwnerID == me ? group.Guest : group.Owner)!.UserName;
 
-    public string Describe(Store store, string partner) => Difference switch
+    public string Describe(Store store, string partner) => Owed switch
     {
-        0 => $"{partner} y tú habéis pagado lo mismo",
-        > 0 => $"Has pagado {store.Money(Difference, CurrencyID)} más que {partner}",
-        _ => $"{partner} ha pagado {store.Money(-Difference, CurrencyID)} más que tú"
+        0 => "Estáis en paz",
+        > 0 => $"{partner} te debe {store.Money(Owed, CurrencyID)}",
+        _ => $"Le debes {store.Money(-Owed, CurrencyID)} a {partner}"
     };
+
+    private static decimal Share(List<ExpenseReadDto> expenses) => expenses.Sum(x => x.PartnerShare ?? 0);
 }

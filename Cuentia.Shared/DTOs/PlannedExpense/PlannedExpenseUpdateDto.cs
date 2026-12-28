@@ -12,4 +12,10 @@ public class PlannedExpenseUpdateDto : MovementUpdateDto
     /// </summary>
     [EnumDataType(typeof(ExpenseFrequency))]
     public ExpenseFrequency? Frequency { get; set; }
+
+    /// <summary>
+    /// Lo que le toca pagar a la otra persona del grupo. Si no se envía, no cambia, aunque cambie el importe.
+    /// </summary>
+    [Range(typeof(decimal), "0", "9999999999999999")]
+    public decimal? PartnerShare { get; set; }
 }

@@ -1,3 +1,4 @@
+using Cuentia.Shared;
 using Cuentia.Shared.DTOs.Account;
 using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
@@ -28,10 +29,19 @@ public partial class MovementForm
 
     private static readonly (string Value, string Text)[] Kinds = [("gasto", "Gasté"), ("recibo", "Recibí"), ("envio", "Envié")];
 
+    /// <summary>
+    /// Cómo se reparte un gasto de grupo. Lo que es solo tuyo no va en el grupo.
+    /// </summary>
+    private enum SplitMode { Half, Percent, Theirs }
+
+    private static readonly (SplitMode Value, string Text)[] Splits = [(SplitMode.Half, "A medias"), (SplitMode.Percent, "Por porcentaje"), (SplitMode.Theirs, "Todo de la otra persona")];
+
     private ElementReference amountInput;
     private string kind = "gasto", amount = "", description = "", person = "";
     private DateTime date = DateTime.Today;
     private ExpenseFrequency frequency = ExpenseFrequency.Monthly;
+    private SplitMode split;
+    private int percent = 50;
     private int methodID, accountID, categoryID, groupID;
     private bool busy;
     private string? error;
@@ -68,6 +78,10 @@ public partial class MovementForm
         SheetMode.Plan => "Previsto",
         _ => "Apuntado"
     };
+
+    private string? ShareText => Labels.TryParseMoney(amount, out var value) && value > 0
+        ? $"Pagas tú y la otra persona te deberá {Store.Money(PartnerShare(value) ?? 0, Account.CurrencyID)}."
+        : null;
 
     private string DateLabel => Mode == SheetMode.Plan ? "Próximo pago" : "Fecha";
 
@@ -107,6 +121,7 @@ public partial class MovementForm
             person = kind == "recibo" ? transfer.Sender : transfer.Addressee;
         }
         methodID = Editing.PaymentMethodID;
+        ChooseSplit();
 
         if (Editing is not PlannedExpenseReadDto planned)
             return;
@@ -130,6 +145,41 @@ public partial class MovementForm
         kind = value;
         var type = kind == "gasto" ? "Card" : "BankTransfer";
         methodID = (Store.PaymentMethods.Find(x => x.MethodType == type) ?? Store.PaymentMethods[0]).ID;
+    }
+
+    private static decimal? ShareOf(MovementReadDto? movement) => movement switch
+    {
+        ExpenseReadDto x => x.PartnerShare,
+        PlannedExpenseReadDto x => x.PartnerShare,
+        _ => null
+    };
+
+    private void ChooseSplit()
+    {
+        if (ShareOf(Editing) is not { } share || share == ExpenseSplit.Half(Editing!.Amount))
+            return;
+
+        split = share == Editing.Amount ? SplitMode.Theirs : SplitMode.Percent;
+        percent = PercentOf(share, Editing.Amount);
+    }
+
+    private static int PercentOf(decimal share, decimal total) => (int)decimal.Round(share * 100 / total, MidpointRounding.AwayFromZero);
+
+    private decimal? PartnerShare(decimal value)
+    {
+        if (groupID == 0)
+            return null;
+
+        // el porcentaje se muestra sin decimales: si no se ha tocado, se respeta el importe exacto que había
+        if (split == SplitMode.Percent && ShareOf(Editing) is { } share && value == Editing!.Amount && percent == PercentOf(share, value))
+            return share;
+
+        return split switch
+        {
+            SplitMode.Half => ExpenseSplit.Half(value),
+            SplitMode.Theirs => value,
+            _ => decimal.Round(value * percent / 100, 2, MidpointRounding.AwayFromZero)
+        };
     }
 
     private async Task Submit()
@@ -184,11 +234,11 @@ public partial class MovementForm
 
         return Editing switch
         {
-            null when Mode == SheetMode.Plan => await Api.Post<PlannedExpenseReadDto>("planned-expenses", Fill(new PlannedExpenseCreateDto { Frequency = frequency }, value)),
-            null when kind == "gasto" => await Api.Post<ExpenseReadDto>("expenses", Fill(new ExpenseCreateDto(), value)),
+            null when Mode == SheetMode.Plan => await Api.Post<PlannedExpenseReadDto>("planned-expenses", Fill(new PlannedExpenseCreateDto { Frequency = frequency, PartnerShare = PartnerShare(value) }, value)),
+            null when kind == "gasto" => await Api.Post<ExpenseReadDto>("expenses", Fill(new ExpenseCreateDto { PartnerShare = PartnerShare(value) }, value)),
             null => await Api.Post<TransferReadDto>("transfers", Fill(new TransferCreateDto { Direction = direction, Sender = sender, Addressee = addressee }, value)),
-            PlannedExpenseReadDto => await Api.Patch<PlannedExpenseReadDto>(Path, Fill(new PlannedExpenseUpdateDto { Frequency = frequency }, value)),
-            ExpenseReadDto => await Api.Patch<ExpenseReadDto>(Path, Fill(new ExpenseUpdateDto(), value)),
+            PlannedExpenseReadDto => await Api.Patch<PlannedExpenseReadDto>(Path, Fill(new PlannedExpenseUpdateDto { Frequency = frequency, PartnerShare = PartnerShare(value) }, value)),
+            ExpenseReadDto => await Api.Patch<ExpenseReadDto>(Path, Fill(new ExpenseUpdateDto { PartnerShare = PartnerShare(value) }, value)),
             _ => await Api.Patch<TransferReadDto>(Path, Fill(new TransferUpdateDto { Direction = direction, Sender = sender, Addressee = addressee }, value))
         };
     }

@@ -17,6 +17,9 @@ public class PlannedExpenseConfiguration : IEntityTypeConfiguration<PlannedExpen
             .HasPrecision(18, 2)
             .IsRequired();
 
+        builder.Property(x => x.PartnerShare)
+            .HasPrecision(18, 2);
+
         builder.Property(x => x.Description)
             .HasMaxLength(2000)
             .IsRequired();

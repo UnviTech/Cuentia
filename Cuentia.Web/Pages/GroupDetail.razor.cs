@@ -1,4 +1,6 @@
+using Cuentia.Shared;
 using Cuentia.Shared.DTOs.Common;
+using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.ExpensesGroup;
 using Cuentia.Web.Services;
 
@@ -44,6 +46,18 @@ public partial class GroupDetail : IDisposable
         {
             error = "Puede que se haya eliminado o que no participes en él.";
         }
+    }
+
+    /// <summary>
+    /// Solo se explica si no va a medias, que es lo habitual.
+    /// </summary>
+    private string? SplitText(MovementReadDto x)
+    {
+        if (x is not ExpenseReadDto { PartnerShare: { } share } || share == ExpenseSplit.Half(x.Amount))
+            return null;
+
+        var part = Store.Money(share, x.CurrencyID);
+        return x.UserID == Me ? $"{partner} pone {part}" : $"Tú pones {part}";
     }
 
     private async Task Refresh()

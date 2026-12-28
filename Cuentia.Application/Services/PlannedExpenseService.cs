@@ -1,3 +1,4 @@
+using Cuentia.Shared;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.PlannedExpense;
 using Cuentia.Shared.Enums;
@@ -65,6 +66,7 @@ public class PlannedExpenseService : IPlannedExpenseService
         SetDate(planned, planned.MovementDate);
 
         await _validator.Validate(planned, planned.ExpensesGroupID);
+        planned.PartnerShare = _validator.ResolvePartnerShare(planned.PartnerShare, planned.Amount, planned.ExpensesGroupID);
 
         _context.PlannedExpenses.Add(planned);
         await _context.SaveChangesAsync();
@@ -95,6 +97,7 @@ public class PlannedExpenseService : IPlannedExpenseService
             SetDate(planned, date);
 
         await _validator.Validate(planned, planned.ExpensesGroupID);
+        planned.PartnerShare = _validator.ResolvePartnerShare(dto.PartnerShare ?? planned.PartnerShare, planned.Amount, planned.ExpensesGroupID);
 
         await _context.SaveChangesAsync();
 
@@ -128,9 +131,11 @@ public class PlannedExpenseService : IPlannedExpenseService
         if (dto.AccountID is null && planned.UserID != _currentUser.ID)
             throw new BadRequestException("AccountID is required to pay another member's planned expense.");
 
+        var amount = BalanceService.RoundToCents(dto.Amount ?? planned.Amount);
         var expense = new ExpenseCreateDto
         {
-            Amount = dto.Amount ?? planned.Amount,
+            Amount = amount,
+            PartnerShare = ShareToPay(planned, amount),
             Description = planned.Description,
             MovementDate = dto.MovementDate ?? planned.MovementDate,
             CurrencyID = planned.CurrencyID,
@@ -160,6 +165,23 @@ public class PlannedExpenseService : IPlannedExpenseService
             .Include(x => x.ExpensesGroup)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Planned expense with ID {ID} not found.");
+
+    /// <summary>
+    /// Lo que deberá la otra persona según quién paga: el reparto se previó desde el punto de vista del autor.
+    /// Si se paga otro importe, se mantiene la proporción.
+    /// </summary>
+    private decimal? ShareToPay(PlannedExpense planned, decimal amount)
+    {
+        if (planned.PartnerShare is not { } share)
+            return null;
+
+        // sin pasar por la proporción: a medias, el céntimo que sobra lo asume quien paga
+        if (share == ExpenseSplit.Half(planned.Amount))
+            return ExpenseSplit.Half(amount);
+
+        var partnerShare = BalanceService.RoundToCents(amount * share / planned.Amount);
+        return planned.UserID == _currentUser.ID ? partnerShare : amount - partnerShare;
+    }
 
     /// <summary>
     /// Un previsto vence un día, sin hora.

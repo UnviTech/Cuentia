@@ -13,4 +13,10 @@ public class PlannedExpenseCreateDto : MovementCreateDto
     [Required]
     [EnumDataType(typeof(ExpenseFrequency))]
     public ExpenseFrequency? Frequency { get; set; }
+
+    /// <summary>
+    /// Lo que le toca pagar a la otra persona del grupo. Si no se envía, la mitad. Sin grupo no se tiene en cuenta.
+    /// </summary>
+    [Range(typeof(decimal), "0", "9999999999999999")]
+    public decimal? PartnerShare { get; set; }
 }

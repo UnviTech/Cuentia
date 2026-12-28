@@ -17,6 +17,11 @@ public class PlannedExpense : Movement
     public int DayOfMonth { get; set; }
 
     /// <summary>
+    /// Lo que le toca pagar a la otra persona del grupo. Nulo en un gasto personal.
+    /// </summary>
+    public decimal? PartnerShare { get; set; }
+
+    /// <summary>
     /// Un previsto no toca el saldo: lo hace el gasto que se crea al pagarlo.
     /// </summary>
     public override decimal BalanceEffect => 0;

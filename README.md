@@ -46,6 +46,7 @@ Hay seis temas para elegir, desde los tres círculos de la barra. Cada dispositi
 |:---:|---|---|
 | 👤 | **Gastos personales** | Sin grupo, un gasto solo lo ve quien lo crea. |
 | 👥 | **Grupos de dos** | Propietario e invitado ven los movimientos del grupo, pero no la cuenta del otro. |
+| ➗ | **Reparto** | Cada gasto de grupo va a medias, por porcentaje o entero a cargo de la otra persona, y el grupo dice quién debe a quién. |
 | 💶 | **Saldo al día** | Gastos y transferencias ajustan el saldo al crearse, editarse y eliminarse. |
 | 📅 | **Gastos previstos** | Apuntas lo que vas a pagar, una vez o cada semana, mes o año, y ves cuánto te queda libre. |
 | 🔁 | **Transferencias** | Cada una indica si el dinero entra o sale. |
@@ -136,6 +137,14 @@ flowchart LR
 - Un gasto previsto no toca el saldo. Al confirmar su pago se crea el gasto, a nombre de quien paga, y el previsto pasa a su siguiente fecha.
 - Una compra en otra moneda se registra con el importe que cobró el banco. Cuentia no convierte divisas.
 - La moneda de una cuenta solo se puede cambiar mientras no tenga movimientos ni gastos previstos.
+
+## Cómo se calcula la deuda
+
+- Cada gasto de grupo guarda en `partnerShare` lo que le toca a la otra persona. Si no se envía, es la mitad.
+- A medias, si sobra un céntimo, lo asume quien paga.
+- La deuda es la diferencia entre lo que le toca a cada uno de lo que pagó el otro, por separado en cada moneda.
+- El reparto no toca el saldo: de la cuenta de quien paga se resta el gasto entero.
+- Un previsto también guarda su reparto. Al pagarlo se aplica según quién paga y, si el importe cambia, en la misma proporción.
 
 ## Endpoints
 

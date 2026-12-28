@@ -81,6 +81,7 @@ public class ExpenseService : IExpenseService
         expense.Amount = BalanceService.RoundToCents(expense.Amount);
 
         await _validator.Validate(expense, expense.ExpensesGroupID);
+        expense.PartnerShare = _validator.ResolvePartnerShare(expense.PartnerShare, expense.Amount, expense.ExpensesGroupID);
 
         // gasto y saldo se guardan juntos: si algo falla, no se aplica ninguno
         await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -118,6 +119,7 @@ public class ExpenseService : IExpenseService
         expense.ExpensesGroupID = dto.ExpensesGroupID ?? expense.ExpensesGroupID;
 
         await _validator.Validate(expense, expense.ExpensesGroupID);
+        expense.PartnerShare = _validator.ResolvePartnerShare(dto.PartnerShare ?? expense.PartnerShare, expense.Amount, expense.ExpensesGroupID);
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
