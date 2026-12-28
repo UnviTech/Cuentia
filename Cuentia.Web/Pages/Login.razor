@@ -13,10 +13,7 @@
         <span>Correo</span>
         <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="Correo electrónico" />
     </label>
-    <label class="campo">
-        <span>Contraseña</span>
-        <input type="password" @bind="dto.Password" required autocomplete="current-password" aria-label="Contraseña" />
-    </label>
+    <PasswordField @bind-Value="dto.Password" Autocomplete="current-password" />
     <p class="error" role="alert">@error</p>
     <button class="boton ancho-total" disabled="@busy">@(busy ? "Entrando…" : "Entrar")</button>
     <p>¿Es tu primera vez? <a href="registro">Crear una cuenta</a></p>

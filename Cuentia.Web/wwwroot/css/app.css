@@ -241,6 +241,12 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 .panel .campo:focus-within { box-shadow: 0 0 0 3px var(--texto); }
 .noche .campo:focus-within { box-shadow: 0 0 0 3px var(--comun); }
 
+.campo-contrasena { position: relative; }
+.campo-contrasena input { padding-right: 3rem; }
+.campo-contrasena .redondo { position: absolute; right: .75rem; top: 50%; translate: 0 -50%; color: var(--tinta); }
+/* Edge añade su propio botón y se verían dos */
+.campo-contrasena ::-ms-reveal { display: none; }
+
 .campo.entero { grid-column: 1 / -1; }
 .formulario { display: grid; gap: 1rem; }
 .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }

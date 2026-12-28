@@ -14,10 +14,7 @@
         <span>Correo</span>
         <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="Correo electrónico" />
     </label>
-    <label class="campo">
-        <span>Contraseña</span>
-        <input type="password" @bind="dto.Password" required minlength="6" autocomplete="new-password" aria-label="Contraseña" aria-describedby="regla-contrasena" />
-    </label>
+    <PasswordField @bind-Value="dto.Password" Autocomplete="new-password" MinLength="6" DescribedBy="regla-contrasena" />
     <p id="regla-contrasena" class="nota">Seis caracteres o más, con mayúscula, minúscula, número y signo.</p>
     <p class="error" role="alert">@error</p>
     <button class="boton ancho-total" disabled="@busy">@(busy ? "Creando tu cuenta…" : "Crear cuenta")</button>
