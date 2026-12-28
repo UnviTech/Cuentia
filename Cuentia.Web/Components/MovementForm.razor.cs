@@ -49,6 +49,11 @@ public partial class MovementForm
     private AccountReadDto Account => Store.Accounts.First(x => x.ID == accountID);
     // al pagar manda la moneda en la que se previó
     private string Symbol => Store.CurrencyOf(Mode == SheetMode.Pay ? Editing!.CurrencyID : Account.CurrencyID)?.Symbol ?? "";
+    /// <summary>
+    /// Una transferencia nueva es siempre personal. Las que ya estaban en un grupo se quedan en él.
+    /// </summary>
+    private int? Group => kind == "gasto" ? (groupID == 0 ? null : groupID) : Editing?.ExpensesGroupID;
+
     private string Path => Editing switch
     {
         TransferReadDto => $"transfers/{Editing.ID}",
@@ -245,14 +250,13 @@ public partial class MovementForm
 
     private T Fill<T>(T dto, decimal value)
     {
-        int? group = groupID == 0 ? null : groupID;
         if (dto is MovementCreateDto create)
             (create.Amount, create.Description, create.MovementDate, create.CurrencyID, create.CategoryID, create.PaymentMethodID, create.AccountID, create.ExpensesGroupID)
-                = (value, description, date, Account.CurrencyID, categoryID, methodID, accountID, group);
+                = (value, description, date, Account.CurrencyID, categoryID, methodID, accountID, Group);
         else if (dto is MovementUpdateDto update)
             // sin cambios no se envía la fecha: un previsto pudo pagarse, y avanzar, con la hoja abierta
             (update.Amount, update.Description, update.MovementDate, update.CurrencyID, update.CategoryID, update.PaymentMethodID, update.AccountID, update.ExpensesGroupID)
-                = (value, description, date == Editing!.MovementDate.Date ? null : date, Account.CurrencyID, categoryID, methodID, accountID, group);
+                = (value, description, date == Editing!.MovementDate.Date ? null : date, Account.CurrencyID, categoryID, methodID, accountID, Group);
         return dto;
     }
 }

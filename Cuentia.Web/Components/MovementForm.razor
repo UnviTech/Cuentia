@@ -1,11 +1,12 @@
-<form class="apunte @(groupID == 0 ? "propio" : "compartido")" @onsubmit="Submit">
+<form class="apunte @(Group is null ? "propio" : "compartido")" @onsubmit="Submit">
     <div class="apunte-cabecera">
         <h2 id="titulo-hoja">@Title</h2>
         <button type="button" class="redondo" aria-label="Cerrar" @onclick="OnCancel"><Icon Name="cerrar" /></button>
     </div>
 
     @* un gasto no puede convertirse en transferencia: la API los guarda por separado *@
-    @if (Mode == SheetMode.Movement && Editing is not ExpenseReadDto)
+    @* desde un grupo solo se apuntan gastos: lo que os debéis se paga con «Saldar» *@
+    @if (Mode == SheetMode.Movement && Editing is not ExpenseReadDto && GroupID is null)
     {
         <fieldset class="tipos">
             <legend class="oculto">Tipo de movimiento</legend>
@@ -42,7 +43,7 @@
             }
         </div>
 
-        @if (Store.Groups.Count > 0)
+        @if (Store.Groups.Count > 0 && kind == "gasto")
         {
             <fieldset class="opciones">
                 <legend>Para quién</legend>
