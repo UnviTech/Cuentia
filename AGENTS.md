@@ -1,0 +1,118 @@
+# AGENTS.md
+
+Pautas para los agentes que trabajan en Cuentia, una web y una API en .NET 10 para llevar gastos personales y compartidos entre dos personas. El [README](README.md) explica qué hace, cómo se arranca, los permisos y los endpoints: consúltalo antes de cambiar el comportamiento.
+
+## Idioma
+
+- Responde siempre en español.
+- En español: comentarios, documentación XML, commits, README y todo el texto que ve el usuario en la web.
+- En inglés: clases, métodos, variables, rutas, tablas, mensajes de excepción y logs.
+- En la web, las clases CSS, las variables CSS y el JavaScript van en español (`formulario`, `--fondo`, `window.hoja`).
+
+## Forma de trabajar
+
+- Lee el código cercano antes de escribir y sigue su estilo. `Expense` es un buen ejemplo de recurso completo.
+- Haz solo lo que se pide. Si ves otro problema, menciónalo en vez de arreglarlo de paso.
+- Prefiere la solución más sencilla. No añadas paquetes, capas ni abstracciones sin una necesidad clara; si hace falta un paquete, pregunta antes.
+- Si una petición es ambigua y afecta a los datos, los permisos o el saldo, pregunta.
+- Al terminar, di qué has comprobado y qué no.
+
+## Comandos
+
+```bash
+dotnet build Cuentia.slnx
+dotnet run --project Cuentia.API --launch-profile https
+dotnet run --project Cuentia.Web --launch-profile https
+dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
+```
+
+- La solución compila sin avisos: déjala igual.
+- No hay proyecto de tests. Comprueba los cambios de la API en Swagger y los de la web en el navegador, también a tamaño de móvil.
+- No ejecutes `dotnet format` sobre toda la solución: hoy cambiaría archivos ajenos a tu tarea.
+
+## Arquitectura
+
+| Proyecto | Contiene | Depende de |
+|---|---|---|
+| `Cuentia.Shared` | DTOs, enums y respuestas | — |
+| `Cuentia.Domain` | Modelos, excepciones y constantes | Shared |
+| `Cuentia.Infrastructure` | `CuentiaDbContext`, configuraciones y migraciones | Domain |
+| `Cuentia.Application` | Servicios, interfaces, permisos y perfiles de AutoMapper | Domain, Infrastructure, Shared |
+| `Cuentia.API` | Controladores, middleware y arranque | Application, Domain, Infrastructure |
+| `Cuentia.Web` | Blazor WebAssembly | Solo Shared |
+
+- Los controladores solo reciben la petición y llaman al servicio. Las reglas y los permisos van en `Application`.
+- Los servicios usan `CuentiaDbContext` directamente: no hay repositorios.
+- La API recibe y devuelve DTOs, nunca modelos.
+
+**Al añadir un recurso:** modelo, configuración de EF, `DbSet`, migración, DTOs, perfil de AutoMapper, interfaz, servicio y controlador. La configuración se registra a mano en `CuentiaDbContext`; el perfil y el servicio, en `Program.cs`.
+
+## Reglas que no se pueden romper
+
+### Saldo
+
+- Los importes son `decimal`, con precisión `(18, 2)` en la base de datos. Nunca `double` ni `float`.
+- Redondea con `BalanceService.RoundToCents` antes de guardar un movimiento.
+- Todo movimiento ajusta el saldo con `IBalanceService`, en la misma transacción en que se guarda. Aparte de eso, el saldo solo cambia si su dueño edita la cuenta.
+- Un movimiento usa la moneda de su cuenta. Cuentia no convierte divisas.
+- `Amount` y `AccountID` son tokens de concurrencia en los movimientos: no los quites.
+
+### Permisos y privacidad
+
+- El usuario sale de `ICurrentUserService`, nunca del cuerpo de la petición.
+- Filtra los listados por usuario y comprueba el acceso en cada lectura, edición y borrado. En los movimientos, usa `IMovementValidator`.
+- En un grupo, cada miembro ve los movimientos del otro, pero no su cuenta: ni IBAN ni saldo. Revísalo en cada endpoint `/relations`.
+- `Admin` no da acceso a las cuentas ni a los movimientos de otras personas.
+- Todos los controladores llevan `[Authorize]`, salvo el de autenticación. Para restringir a administradores, usa `AppRoles.Admin`.
+
+### Secretos
+
+- Van en user secrets, nunca en `appsettings.json`, el código, los logs ni los commits.
+- Todo lo que hay en `Cuentia.Web/wwwroot` es público.
+
+## Código C#
+
+- Respeta los tipos anulables. No calles un aviso con `!` sin saber por qué el valor no puede ser nulo.
+- Usa `async`/`await` hasta el final: nada de `.Result` ni `.Wait()`. Los métodos de servicios y controladores no llevan el sufijo `Async`.
+- Las propiedades de identificador se escriben `ID`, no `Id`: `UserID`, `CurrencyID`.
+- En modelos y servicios, agrupa con las `#region` que ya se usan (`Properties`, `Related Properties`, `Fields & Dependencies`, `Constructors`, `Public Methods`...).
+- Los comentarios explican el porqué, no repiten el código.
+- Lanza `BadRequestException`, `ForbiddenException` o `NotFoundException` y deja que `CatchExceptionMiddleware` responda. No expongas detalles internos al cliente.
+- Las fechas de auditoría van en UTC. `UpdatedAt` lo rellena `CuentiaDbContext`, salvo con `ExecuteUpdateAsync`, donde hay que ponerlo a mano.
+- En consultas de solo lectura, usa `AsNoTracking()`.
+- En un `PATCH`, los campos del DTO son anulables y los que no se envían conservan su valor.
+
+## Base de datos
+
+- Cada tabla se configura en su clase de `Configurations`: longitudes, precisión, índices y relaciones.
+- Declara las relaciones de forma explícita con `DeleteBehavior.Restrict`. Sin ello, EF puede borrar movimientos en cascada.
+- La longitud máxima debe coincidir en la configuración de EF, el DTO y el `maxlength` del formulario.
+- No edites ni borres una migración que ya está en el repositorio: crea otra. Revisa el código generado, sobre todo si puede perder datos.
+- Los datos iniciales (`HasData`) usan fechas fijas, no `DateTime.UtcNow`.
+- No ejecutes `dotnet ef database update` ni `database drop` sin permiso.
+
+## Web
+
+- La lógica va en el code-behind (`.razor.cs`) y el marcado en `.razor`.
+- Llama a la API con `ApiClient` y muestra el mensaje de `ApiException`. Los datos comunes a varias pantallas están en `Store`.
+- `ErrorText` traduce los errores de la API buscando partes del mensaje en inglés. Si añades o cambias uno, actualízalo también ahí.
+- Formatea importes, fechas y nombres de catálogos con `Labels`.
+- Usa las variables de color de `temas.css`, no colores fijos. `--tuyo`, `--suyo` y `--comun` tienen un significado: no los uses como decoración.
+- Comprueba los cambios visuales en un tema claro y en otro oscuro (Verbena).
+- Mantén la accesibilidad: etiquetas en los campos, foco visible, uso con teclado y `prefers-reduced-motion`.
+- Los textos son breves, tutean y dicen qué hacer cuando algo falla.
+
+## Git
+
+- No hagas commit ni push si no te lo piden.
+- Mensajes `tipo: descripción`, en español y en minúscula, con `feat`, `fix`, `refactor`, `docs` o `chore`. Si hace falta, explica el porqué en el cuerpo.
+- Un commit por cambio, y que compile.
+- No reescribas el historial publicado ni fuerces un push.
+
+## Antes de terminar
+
+- [ ] La solución compila sin avisos.
+- [ ] Has probado el cambio o has dicho qué queda por probar.
+- [ ] Si cambia el modelo, hay una migración.
+- [ ] Si cambian endpoints, permisos, configuración o funciones, el README está al día.
+- [ ] No hay secretos ni cambios ajenos a la tarea.
