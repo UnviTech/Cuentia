@@ -23,6 +23,10 @@ public static class ErrorText
         ("User not found", "No hay nadie en Cuentia con ese correo. Pídele que cree su cuenta primero."),
         ("Amount must be greater", "Escribe un importe mayor que cero."),
         ("PartnerShare cannot be greater", "La parte de la otra persona no puede ser mayor que el importe."),
+        ("exceeds the current debt", "La deuda ha cambiado o es menor que ese importe. Vuelve a cargar la página."),
+        ("already confirmed this settlement", "Ya habías confirmado este pago. Vuelve a cargar la página."),
+        ("Settlement with ID", "Ese pago ya no existe: alguien lo ha deshecho. Vuelve a cargar la página."),
+        ("settles a group debt", "Este pago salda una deuda. Deshazlo desde su grupo."),
         ("The user has been deleted", "La sesión ya no es válida. Inicia sesión de nuevo.")
     ];
 

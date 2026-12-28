@@ -1,10 +1,11 @@
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.ExpensesGroup;
+using Cuentia.Shared.DTOs.Settlement;
 
 namespace Cuentia.Web.Services;
 
 /// <summary>
-/// Lo que ha pagado cada persona de un grupo en una moneda y lo que se deben. Las transferencias no cuentan.
+/// Lo que ha pagado cada persona de un grupo en una moneda y lo que se deben. De la deuda se descuenta lo ya saldado.
 /// </summary>
 /// <param name="Owed">Lo que te debe la otra persona. Negativo si debes tú.</param>
 public record GroupBalance(int CurrencyID, decimal Mine, decimal Theirs, decimal Owed)
@@ -13,18 +14,27 @@ public record GroupBalance(int CurrencyID, decimal Mine, decimal Theirs, decimal
     /// Un saldo por moneda, primero la que más se usa.
     /// </summary>
     public static List<GroupBalance> Of(ExpensesGroupReadWithRelationsDto group, int me)
-        => group.Expenses.GroupBy(x => x.CurrencyID)
+        // también las monedas que solo tienen pagos: si se eliminan sus gastos, lo saldado pasa a deberse
+        => group.Expenses.Select(x => x.CurrencyID).Concat(group.Settlements.Select(x => x.CurrencyID))
+            .GroupBy(x => x)
             .OrderByDescending(x => x.Count())
             .Select(x =>
             {
-                var mine = x.Where(e => e.UserID == me).ToList();
-                var theirs = x.Where(e => e.UserID != me).ToList();
-                return new GroupBalance(x.Key, mine.Sum(e => e.Amount), theirs.Sum(e => e.Amount), Share(mine) - Share(theirs));
+                var mine = group.Expenses.FindAll(e => e.CurrencyID == x.Key && e.UserID == me);
+                var theirs = group.Expenses.FindAll(e => e.CurrencyID == x.Key && e.UserID != me);
+                var settled = group.Settlements.FindAll(s => s.CurrencyID == x.Key).Sum(s => s.PayerID == me ? s.Amount : -s.Amount);
+                return new GroupBalance(x.Key, mine.Sum(e => e.Amount), theirs.Sum(e => e.Amount), Share(mine) - Share(theirs) + settled);
             })
             .ToList();
 
     public static string PartnerOf(ExpensesGroupReadWithRelationsDto group, int me)
         => (group.OwnerID == me ? group.Guest : group.Owner)!.UserName;
+
+    /// <summary>
+    /// Pagos que apuntó la otra persona y en los que falta tu cuenta.
+    /// </summary>
+    public static List<SettlementReadDto> PendingOf(ExpensesGroupReadWithRelationsDto group, int me)
+        => group.Settlements.FindAll(x => !(x.PayerID == me ? x.PayerConfirmed : x.PayeeConfirmed));
 
     public string Describe(Store store, string partner) => Owed switch
     {

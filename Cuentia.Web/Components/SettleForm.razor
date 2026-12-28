@@ -1,0 +1,47 @@
+<form class="saldar" @onsubmit="Submit">
+    @if (accounts.Count == 0)
+    {
+        <p>Necesitas una cuenta en @Store.CurrencyOf(CurrencyID)?.CodeISO para apuntar este pago. <a href="cuentas">Añádela en tus cuentas</a>.</p>
+        <button type="button" class="enlace" @onclick="OnCancel">Cancelar</button>
+    }
+    else
+    {
+        <div class="campos">
+            @if (Pending is null)
+            {
+                <label class="campo">
+                    <span>Importe</span>
+                    <input @bind="amount" required inputmode="decimal" autocomplete="off" maxlength="13" />
+                </label>
+                <label class="campo">
+                    <span>Fecha</span>
+                    <input type="date" @bind="date" required />
+                </label>
+            }
+            <label class="campo">
+                <span>@(IPay ? "Desde tu cuenta" : "A tu cuenta")</span>
+                <select @bind="accountID">
+                    @foreach (var x in accounts)
+                    {
+                        <option value="@x.ID">@x.AccountName</option>
+                    }
+                </select>
+            </label>
+            <label class="campo">
+                <span>Método</span>
+                <select @bind="methodID">
+                    @foreach (var x in Store.PaymentMethods)
+                    {
+                        <option value="@x.ID">@Labels.PaymentMethod(x)</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <p>@Explanation</p>
+        <p class="error" role="alert">@error</p>
+        <div class="acciones">
+            <button class="boton" disabled="@busy">@(busy ? "Guardando…" : Pending is null ? "Saldar" : "Confirmar")</button>
+            <button type="button" class="enlace" @onclick="OnCancel">Cancelar</button>
+        </div>
+    }
+</form>

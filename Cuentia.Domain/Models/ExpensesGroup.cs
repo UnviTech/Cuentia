@@ -25,5 +25,6 @@ public class ExpensesGroup : BaseModel
 
     public List<Expense> Expenses { get; set; } = new List<Expense>();
     public List<Transfer> Transfers { get; set; } = new List<Transfer>();
+    public List<Settlement> Settlements { get; set; } = new List<Settlement>();
     #endregion
 }

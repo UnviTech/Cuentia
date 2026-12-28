@@ -207,6 +207,7 @@ button, select, [type="radio"] + span { cursor: pointer; }
 .fecha { margin: 2rem 0 .5rem; font-size: 1.0625rem; }
 .movimiento { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; width: calc(100% + 1.5rem); margin-inline: -.75rem; padding: .625rem .75rem; border: 0; border-radius: 1.25rem; background: none; text-align: left; }
 .movimiento:hover { background: var(--suave); }
+a.movimiento { text-decoration: none; }
 .ficha { grid-row: span 2; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; background: var(--tuyo); color: var(--tinta); }
 .ficha.comun { border-radius: 50%; background: var(--comun); }
 .movimiento .concepto { font-size: 1.125rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
@@ -361,6 +362,9 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 .parte.tuyo { color: var(--tuyo); text-align: right; }
 .parte.suyo { color: var(--suyo); text-align: left; }
 .balance-frase { grid-column: 1 / -1; font-size: clamp(1.125rem, 2.4vw, 1.5rem); font-weight: 500; text-wrap: balance; }
+.saldar { display: grid; gap: 1rem; width: min(100%, 38rem); text-align: left; }
+.saldar .error { color: inherit; }
+.por-saldar { display: grid; justify-items: center; gap: 1rem; width: 100%; }
 .renombrar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem 1.25rem; text-align: left; }
 .renombrar .campo { flex: 1 1 16rem; }
 
@@ -380,6 +384,9 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 .suyo .globo { border-bottom-left-radius: .375rem; background: var(--suyo); }
 .pago .globo { max-width: 100%; background: var(--comun); text-align: center; }
 .pago .globo strong { font-size: 1.0625rem; }
+.pago .globo .enlace { display: block; margin-inline: auto; color: inherit; }
+.pago .globo .confirmar { justify-content: center; }
+.pago .globo .confirmar .enlace { margin: 0; }
 .pie { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin-top: 3rem; }
 
 /* Entrada */

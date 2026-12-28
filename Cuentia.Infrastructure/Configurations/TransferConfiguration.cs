@@ -44,6 +44,15 @@ public class TransferConfiguration : IEntityTypeConfiguration<Transfer>
             .HasForeignKey(x => x.ExpensesGroupID)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(x => x.Settlement)
+            .WithMany(x => x.Transfers)
+            .HasForeignKey(x => x.SettlementID)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // cada persona confirma un pago una sola vez, aunque lo pulse dos veces
+        builder.HasIndex(x => new { x.SettlementID, x.UserID })
+            .IsUnique();
+
         builder.HasOne(x => x.Account)
             .WithMany(x => x.Transfers)
             .HasForeignKey(x => x.AccountID)

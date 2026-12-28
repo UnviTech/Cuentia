@@ -37,8 +37,30 @@ else
                 <p class="parte suyo">@partner <strong>@(balances.Count == 0 ? "Nada" : Store.Money(x.Theirs, x.CurrencyID))</strong></p>
                 <p class="balance-frase">@(balances.Count == 0 ? "Todavía no hay gastos en este grupo" : x.Describe(Store, partner))</p>
             </div>
+            @if (settling == x.CurrencyID && x.Owed != 0)
+            {
+                <SettleForm GroupID="ID" PartnerID="PartnerID" Partner="@partner" Balance="x" OnSaved="CloseSettle" OnCancel="CloseSettle" />
+            }
+            else if (x.Owed != 0)
+            {
+                <button type="button" class="boton" @onclick="() => (settling, confirming) = (x.CurrencyID, 0)">Saldar</button>
+            }
         }
-        <button type="button" class="boton" @onclick="() => Composer.Open(groupID: ID)">Apuntar en @group.Name</button>
+        @foreach (var x in GroupBalance.PendingOf(group, Me))
+        {
+            <div class="por-saldar" @key="x.ID">
+                <p>@(x.PayerID == Me ? $"{partner} ha apuntado que le pagaste {Store.Money(x.Amount, x.CurrencyID)}. ¿Desde qué cuenta?" : $"{partner} te ha pagado {Store.Money(x.Amount, x.CurrencyID)}. ¿En qué cuenta?")</p>
+                @if (confirming == x.ID)
+                {
+                    <SettleForm GroupID="ID" PartnerID="PartnerID" Partner="@partner" Pending="x" OnSaved="CloseSettle" OnCancel="CloseSettle" />
+                }
+                else
+                {
+                    <button type="button" class="boton" @onclick="() => (settling, confirming) = (0, x.ID)">Confirmar pago</button>
+                }
+            </div>
+        }
+        <button type="button" class="@(balances.Exists(x => x.Owed != 0) ? "enlace" : "boton")" @onclick="() => Composer.Open(groupID: ID)">Apuntar en @group.Name</button>
     </section>
 
     <div class="pagina charla">
@@ -46,12 +68,28 @@ else
         {
             <p class="nota">Las transferencias, en el centro, no cuentan en lo que os debéis.</p>
         }
-        @foreach (var day in Timeline.GroupBy(x => x.MovementDate.Date))
+        @foreach (var day in Timeline.GroupBy(x => x.Date.Date))
         {
             <h2 class="fecha">@Labels.Day(day.Key)</h2>
             <ul>
-                @foreach (var x in day)
+                @foreach (var (_, item) in day)
                 {
+                    if (item is SettlementReadDto settlement)
+                    {
+                        <li @key="@((typeof(SettlementReadDto), settlement.ID))" class="pago">
+                            <div class="globo">
+                                <span class="concepto">@(settlement.PayerID == Me ? $"Saldaste con {partner}" : $"{partner} saldó contigo")</span>
+                                <strong>@Store.Money(settlement.Amount, settlement.CurrencyID)</strong>
+                                @if (WaitingText(settlement) is { } waiting)
+                                {
+                                    <span class="reparto">@waiting</span>
+                                }
+                                <ConfirmDelete Label="Deshacer" ConfirmLabel="Sí, deshacer" Question="¿Deshacer este pago? Volverán la deuda y los saldos." OnConfirm="() => Undo(settlement)" />
+                            </div>
+                        </li>
+                        continue;
+                    }
+                    var x = (MovementReadDto)item;
                     var mine = x.UserID == Me;
                     <li @key="@((x.GetType(), x.ID))" class="@(x is TransferReadDto ? "pago" : mine ? "tuyo" : "suyo")">
                         @if (mine)

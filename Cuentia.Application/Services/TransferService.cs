@@ -44,6 +44,7 @@ public class TransferService : ITransferService
     {
         var transfers = await _context.Transfers
             .Where(t => t.UserID == _currentUser.ID)
+            .Include(t => t.Settlement)
             .AsNoTracking()
             .ToListAsync();
 
@@ -59,6 +60,7 @@ public class TransferService : ITransferService
             .Include(t => t.PaymentMethod)
             .Include(t => t.Account)
             .Include(t => t.ExpensesGroup)
+            .Include(t => t.Settlement)
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.ID == ID)
             ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
@@ -78,6 +80,7 @@ public class TransferService : ITransferService
     {
         var transfer = await _context.Transfers
             .Include(t => t.ExpensesGroup)
+            .Include(t => t.Settlement)
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.ID == ID)
             ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
@@ -116,6 +119,7 @@ public class TransferService : ITransferService
             ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
 
         _validator.EnsureOwner(transfer);
+        EnsureNotSettlement(transfer);
 
         var previousEffect = transfer.BalanceEffect;
         var previousAccountID = transfer.AccountID;
@@ -153,6 +157,7 @@ public class TransferService : ITransferService
             ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
 
         _validator.EnsureOwner(transfer);
+        EnsureNotSettlement(transfer);
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -167,6 +172,13 @@ public class TransferService : ITransferService
     #endregion
 
     #region Private Methods & Helpers
-
+    /// <summary>
+    /// Cambiar solo una de las dos transferencias de un pago lo descuadraría: se deshace entero desde el grupo.
+    /// </summary>
+    private static void EnsureNotSettlement(Transfer transfer)
+    {
+        if (transfer.SettlementID is not null)
+            throw new BadRequestException("This transfer settles a group debt. Undo the settlement in the group instead.");
+    }
     #endregion
 }

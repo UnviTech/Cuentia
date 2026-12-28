@@ -57,6 +57,7 @@ public class ExpensesGroupService : IExpensesGroupService
             .Include(x => x.Category)
             .Include(x => x.Expenses)
             .Include(x => x.Transfers)
+            .Include(x => x.Settlements).ThenInclude(x => x.Transfers)
             .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)

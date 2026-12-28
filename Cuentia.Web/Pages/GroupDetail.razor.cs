@@ -2,6 +2,7 @@ using Cuentia.Shared;
 using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.ExpensesGroup;
+using Cuentia.Shared.DTOs.Settlement;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -22,12 +23,16 @@ public partial class GroupDetail : IDisposable
     private List<GroupBalance> balances = [];
     private string partner = "", name = "";
     private bool renaming;
+    private int settling, confirming;
     private string? error;
 
     private int Me => Session.User!.ID;
+    private int PartnerID => group!.OwnerID == Me ? group.GuestID : group.OwnerID;
 
-    private IEnumerable<MovementReadDto> Timeline => group!.Expenses.Concat<MovementReadDto>(group.Transfers)
-        .OrderByDescending(x => x.MovementDate.Date).ThenByDescending(x => x.CreatedAt);
+    private IEnumerable<(DateTime Date, ReadDtoBase Item)> Timeline => group!.Expenses.Concat<MovementReadDto>(group.Transfers)
+        .Select(x => (x.MovementDate, (ReadDtoBase)x))
+        .Concat(group.Settlements.Select(x => (x.MovementDate, (ReadDtoBase)x)))
+        .OrderByDescending(x => x.Item1.Date).ThenByDescending(x => x.Item2.CreatedAt);
 
     protected override void OnInitialized() => Composer.Saved += Refresh;
 
@@ -58,6 +63,33 @@ public partial class GroupDetail : IDisposable
 
         var part = Store.Money(share, x.CurrencyID);
         return x.UserID == Me ? $"{partner} pone {part}" : $"Tú pones {part}";
+    }
+
+    /// <summary>
+    /// La deuda ya ha bajado, pero falta la cuenta de una de las dos personas.
+    /// </summary>
+    private string? WaitingText(SettlementReadDto x)
+    {
+        if (x.PayerConfirmed && x.PayeeConfirmed)
+            return null;
+
+        var mine = x.PayerID == Me ? x.PayerConfirmed : x.PayeeConfirmed;
+        return mine ? $"Falta que {partner} lo confirme" : "Falta que lo confirmes";
+    }
+
+    private void CloseSettle() => settling = confirming = 0;
+
+    private async Task Undo(SettlementReadDto x)
+    {
+        try
+        {
+            await Api.Delete($"expenses-groups/{ID}/settlements/{x.ID}");
+            await Composer.NotifySaved();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
     }
 
     private async Task Refresh()

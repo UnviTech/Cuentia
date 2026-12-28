@@ -15,7 +15,7 @@
                 <a href="grupos/@x.ID">
                     <GroupRing Mine="@(balance?.Mine ?? 0)" Theirs="@(balance?.Theirs ?? 0)" />
                     <strong>@x.Name</strong>
-                    <span>@(balance?.Describe(Store, partner) ?? $"Con {partner}, sin gastos todavía")</span>
+                    <span>@(balance?.Describe(Store, partner) ?? $"Con {partner}, sin gastos todavía")@(GroupBalance.PendingOf(x, Session.User!.ID).Count > 0 ? ". Tienes un pago por confirmar" : null)</span>
                 </a>
             </li>
         }

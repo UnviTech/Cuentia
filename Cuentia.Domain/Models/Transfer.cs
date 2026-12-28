@@ -29,5 +29,11 @@ public class Transfer : Movement
     /// </summary>
     public ExpensesGroup? ExpensesGroup { get; set; }
     public int? ExpensesGroupID { get; set; }
+
+    /// <summary>
+    /// Deuda de grupo que salda. La transferencia es personal: el grupo ya muestra el pago.
+    /// </summary>
+    public Settlement? Settlement { get; set; }
+    public int? SettlementID { get; set; }
     #endregion
 }

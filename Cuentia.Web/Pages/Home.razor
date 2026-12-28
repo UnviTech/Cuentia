@@ -108,12 +108,25 @@ else
                         @foreach (var x in group)
                         {
                             <li @key="@((x.GetType(), x.ID))">
-                                <button type="button" class="movimiento" @onclick="() => Composer.Open(x)">
-                                    <span class="ficha @(x.ExpensesGroupID is null ? null : "comun")"><Icon Name="@IconOf(x)" /></span>
-                                    <span class="concepto">@x.Description</span>
-                                    <span class="cifra @(Effect(x) > 0 ? "entra" : null)">@Store.Money(Effect(x), x.CurrencyID, sign: true)</span>
-                                    <span class="detalle">@Detail(x)</span>
-                                </button>
+                                @if (x is TransferReadDto { SettlementExpensesGroupID: { } settled })
+                                {
+                                    @* un pago de grupo se deshace entero desde el grupo, no se corrige aquí *@
+                                    <a class="movimiento" href="grupos/@settled">
+                                        <span class="ficha comun"><Icon Name="@IconOf(x)" /></span>
+                                        <span class="concepto">Saldar @x.Description</span>
+                                        <span class="cifra @(Effect(x) > 0 ? "entra" : null)">@Store.Money(Effect(x), x.CurrencyID, sign: true)</span>
+                                        <span class="detalle">@Detail(x)</span>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="movimiento" @onclick="() => Composer.Open(x)">
+                                        <span class="ficha @(x.ExpensesGroupID is null ? null : "comun")"><Icon Name="@IconOf(x)" /></span>
+                                        <span class="concepto">@x.Description</span>
+                                        <span class="cifra @(Effect(x) > 0 ? "entra" : null)">@Store.Money(Effect(x), x.CurrencyID, sign: true)</span>
+                                        <span class="detalle">@Detail(x)</span>
+                                    </button>
+                                }
                             </li>
                         }
                     </ul>

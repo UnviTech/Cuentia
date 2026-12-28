@@ -546,6 +546,52 @@ namespace Cuentia.Infrastructure.Migrations
                     b.ToTable("PlannedExpenses", (string)null);
                 });
 
+            modelBuilder.Entity("Cuentia.Domain.Models.Settlement", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CurrencyID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExpensesGroupID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("MovementDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PayeeID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PayerID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CurrencyID");
+
+                    b.HasIndex("ExpensesGroupID");
+
+                    b.HasIndex("PayeeID");
+
+                    b.HasIndex("PayerID");
+
+                    b.ToTable("Settlements", (string)null);
+                });
+
             modelBuilder.Entity("Cuentia.Domain.Models.Transfer", b =>
                 {
                     b.Property<int>("ID")
@@ -600,6 +646,9 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasMaxLength(55)
                         .HasColumnType("nvarchar(55)");
 
+                    b.Property<int?>("SettlementID")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -619,6 +668,10 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasIndex("PaymentMethodID");
 
                     b.HasIndex("UserID");
+
+                    b.HasIndex("SettlementID", "UserID")
+                        .IsUnique()
+                        .HasFilter("[SettlementID] IS NOT NULL");
 
                     b.ToTable("Transfers", (string)null);
                 });
@@ -1003,6 +1056,41 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Cuentia.Domain.Models.Settlement", b =>
+                {
+                    b.HasOne("Cuentia.Domain.Models.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cuentia.Domain.Models.ExpensesGroup", "ExpensesGroup")
+                        .WithMany("Settlements")
+                        .HasForeignKey("ExpensesGroupID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cuentia.Domain.Models.User", "Payee")
+                        .WithMany()
+                        .HasForeignKey("PayeeID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cuentia.Domain.Models.User", "Payer")
+                        .WithMany()
+                        .HasForeignKey("PayerID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Currency");
+
+                    b.Navigation("ExpensesGroup");
+
+                    b.Navigation("Payee");
+
+                    b.Navigation("Payer");
+                });
+
             modelBuilder.Entity("Cuentia.Domain.Models.Transfer", b =>
                 {
                     b.HasOne("Cuentia.Domain.Models.Account", "Account")
@@ -1034,6 +1122,11 @@ namespace Cuentia.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Cuentia.Domain.Models.Settlement", "Settlement")
+                        .WithMany("Transfers")
+                        .HasForeignKey("SettlementID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Cuentia.Domain.Models.User", "User")
                         .WithMany("Transfers")
                         .HasForeignKey("UserID")
@@ -1049,6 +1142,8 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("ExpensesGroup");
 
                     b.Navigation("PaymentMethod");
+
+                    b.Navigation("Settlement");
 
                     b.Navigation("User");
                 });
@@ -1144,6 +1239,8 @@ namespace Cuentia.Infrastructure.Migrations
                 {
                     b.Navigation("Expenses");
 
+                    b.Navigation("Settlements");
+
                     b.Navigation("Transfers");
                 });
 
@@ -1158,6 +1255,11 @@ namespace Cuentia.Infrastructure.Migrations
                 {
                     b.Navigation("Expenses");
 
+                    b.Navigation("Transfers");
+                });
+
+            modelBuilder.Entity("Cuentia.Domain.Models.Settlement", b =>
+                {
                     b.Navigation("Transfers");
                 });
 

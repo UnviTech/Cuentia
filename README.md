@@ -47,6 +47,7 @@ Hay seis temas para elegir, desde los tres círculos de la barra. Cada dispositi
 | 👤 | **Gastos personales** | Sin grupo, un gasto solo lo ve quien lo crea. |
 | 👥 | **Grupos de dos** | Propietario e invitado ven los movimientos del grupo, pero no la cuenta del otro. |
 | ➗ | **Reparto** | Cada gasto de grupo va a medias, por porcentaje o entero a cargo de la otra persona, y el grupo dice quién debe a quién. |
+| 🤝 | **Saldar** | Un botón deja la deuda a cero, o en parte, y ajusta el saldo de los dos. |
 | 💶 | **Saldo al día** | Gastos y transferencias ajustan el saldo al crearse, editarse y eliminarse. |
 | 📅 | **Gastos previstos** | Apuntas lo que vas a pagar, una vez o cada semana, mes o año, y ves cuánto te queda libre. |
 | 🔁 | **Transferencias** | Cada una indica si el dinero entra o sale. |
@@ -113,6 +114,7 @@ La contraseña necesita seis caracteres o más, con mayúscula, minúscula, núm
 | 👥 Movimientos de un grupo | Los dos miembros | Los dos miembros | Su autor |
 | 📅 Previstos personales | Su autor | Cualquiera, con una cuenta propia | Su autor |
 | 📅 Previstos de un grupo | Los dos miembros | Los dos miembros | Su autor; pagarlos, los dos |
+| 🤝 Pagos que saldan un grupo | Los dos miembros | Los dos miembros, con una cuenta propia | Los dos miembros pueden deshacerlos |
 | 🏠 Grupos | Propietario e invitado | Cualquiera | Propietario |
 | 🏷️ Categorías y métodos de pago | Todos | Todos | `Admin` (solo eliminar) |
 | 🌍 Monedas, idiomas y sus textos | Todos | `Admin` | `Admin` (solo eliminar) |
@@ -146,6 +148,13 @@ flowchart LR
 - El reparto no toca el saldo: de la cuenta de quien paga se resta el gasto entero.
 - Un previsto también guarda su reparto. Al pagarlo se aplica según quién paga y, si el importe cambia, en la misma proporción.
 
+### Saldar
+
+- Lo apunta cualquiera de los dos con su propia cuenta y la deuda baja en ese momento. La otra persona confirma después la suya: nadie ve las cuentas del otro.
+- Cada saldo cambia con una transferencia personal, al apuntar el pago o al confirmarlo. Cuentia no mueve dinero real.
+- No se puede saldar más de lo que se debe. Si los dos lo apuntan a la vez, el segundo recibe un error.
+- Esas transferencias no se corrigen por separado. Al deshacer el pago vuelven la deuda y los saldos de los dos.
+
 ## Endpoints
 
 Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta el rol `Admin`.
@@ -168,6 +177,14 @@ Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta e
 Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que incluye sus datos relacionados. En `/api/languages`, las relaciones son solo para `Admin`. Los gastos previstos no tienen `/relations`.
 
 `POST /api/planned-expenses/{id}/pay` confirma un pago. En `dueDate` va la fecha prevista que se paga: si alguien la ha pagado antes, responde con un error en vez de cobrarla dos veces.
+
+Los pagos que saldan un grupo se consultan con `/api/expenses-groups/{id}/relations`:
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `POST` | `/api/expenses-groups/{id}/settlements` | Apuntar un pago. En `payerID` va quien debe |
+| `POST` | `/api/expenses-groups/{id}/settlements/{id}/confirm` | Confirmar, con tu cuenta, el que apuntó la otra persona |
+| `DELETE` | `/api/expenses-groups/{id}/settlements/{id}` | Deshacerlo |
 
 <details>
 <summary><b>Autenticación, usuarios y textos</b></summary>
@@ -228,6 +245,8 @@ erDiagram
     ExpensesGroups |o--o{ Transfers : agrupa
     Accounts ||--o{ PlannedExpenses : pagará
     ExpensesGroups |o--o{ PlannedExpenses : agrupa
+    ExpensesGroups ||--o{ Settlements : salda
+    Settlements |o--o{ Transfers : "una por persona"
 ```
 
 Categorías, métodos de pago y monedas se relacionan también con cada movimiento. Las tablas de Identity no aparecen.

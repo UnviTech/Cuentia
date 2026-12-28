@@ -13,4 +13,9 @@ public class TransferReadDto : MovementReadDto
     public string Addressee { get; set; } = null!;
 
     public string Sender { get; set; } = null!;
+
+    /// <summary>
+    /// Grupo cuya deuda salda. Nulo en las demás transferencias.
+    /// </summary>
+    public int? SettlementExpensesGroupID { get; set; }
 }
