@@ -52,7 +52,7 @@ Hay seis temas para elegir, desde los tres círculos de la barra. Cada dispositi
 | 📅 | **Gastos previstos** | Apuntas lo que vas a pagar, una vez o cada semana, mes o año, y ves cuánto te queda libre. |
 | 🔁 | **Transferencias** | Cada una indica si el dinero entra o sale. |
 | 🌍 | **Varias monedas** | Cada cuenta tiene la suya y solo admite movimientos en ella. |
-| 🗣️ | **Idiomas** | La API guarda el de cada usuario y le da los textos en ese idioma. La web, por ahora, está solo en español. |
+| 🗣️ | **Idiomas** | La API guarda el de cada usuario. La web, por ahora, está solo en español. |
 
 ## Arrancar
 
@@ -117,7 +117,7 @@ La contraseña necesita seis caracteres o más, con mayúscula, minúscula, núm
 | 🤝 Pagos que saldan un grupo | Los dos miembros | Los dos miembros, con una cuenta propia | Los dos miembros pueden deshacerlos |
 | 🏠 Grupos | Propietario e invitado | Cualquiera | Propietario |
 | 🏷️ Categorías y métodos de pago | Todos | Todos | `Admin` (solo eliminar) |
-| 🌍 Monedas, idiomas y sus textos | Todos | `Admin` | `Admin` (solo eliminar) |
+| 🌍 Monedas e idiomas | Todos | `Admin` | `Admin` (solo eliminar) |
 | 🙋 Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
 | 🙋 Panel de administración | `Admin` | — | Dar/quitar `Admin`, eliminar usuarios |
 
@@ -170,7 +170,6 @@ Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta e
 | `/api/payment-methods` | ✅ | ✅ | — | 🔑 |
 | `/api/currencies` | ✅ | 🔑 | — | 🔑 |
 | `/api/languages` | ✅ | 🔑 | — | 🔑 |
-| `/api/language-resources` | ✅ | 🔑 | — | 🔑 |
 | `/api/users` 🔑 | ✅ | 🔑 | — | — |
 | `/api/users/{id}/admin` 🔑 | — | ✅ | 🔑 | — |
 
@@ -187,7 +186,7 @@ Los pagos que saldan un grupo se consultan con `/api/expenses-groups/{id}/relati
 | `DELETE` | `/api/expenses-groups/{id}/settlements/{id}` | Deshacerlo |
 
 <details>
-<summary><b>Autenticación, usuarios y textos</b></summary>
+<summary><b>Autenticación y usuarios</b></summary>
 
 <br>
 
@@ -204,7 +203,6 @@ Los pagos que saldan un grupo se consultan con `/api/expenses-groups/{id}/relati
 | `GET` `POST` | `/api/users` 🔑 | Listar y crear usuarios |
 | `PUT` | `/api/users/{id}/admin` 🔑 | Dar el rol `Admin` |
 | `DELETE` | `/api/users/{id}/admin` 🔑 | Quitar el rol `Admin` |
-| `GET` | `/api/language-resources/language` | Los textos en tu idioma |
 
 </details>
 
@@ -237,7 +235,6 @@ erDiagram
     Users ||--o{ Transfers : registra
     Users ||--o{ PlannedExpenses : prevé
     Languages ||--o{ Users : usa
-    Languages ||--o{ LanguageResources : contiene
     Currencies ||--o{ Accounts : "moneda del saldo"
     Accounts ||--o{ Expenses : paga
     Accounts ||--o{ Transfers : mueve

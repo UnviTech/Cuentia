@@ -342,8 +342,8 @@ namespace Cuentia.Infrastructure.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(2)
-                        .HasColumnType("nvarchar(2)");
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -377,39 +377,14 @@ namespace Cuentia.Infrastructure.Migrations
                             Code = "es",
                             CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Español"
+                        },
+                        new
+                        {
+                            ID = 3,
+                            Code = "cat",
+                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Catalán"
                         });
-                });
-
-            modelBuilder.Entity("Cuentia.Domain.Models.LanguageResource", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("LanguageID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("LanguageID");
-
-                    b.ToTable("LanguageResources", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.PaymentMethod", b =>
@@ -995,17 +970,6 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("Owner");
                 });
 
-            modelBuilder.Entity("Cuentia.Domain.Models.LanguageResource", b =>
-                {
-                    b.HasOne("Cuentia.Domain.Models.Language", "Language")
-                        .WithMany("LanguageResources")
-                        .HasForeignKey("LanguageID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Language");
-                });
-
             modelBuilder.Entity("Cuentia.Domain.Models.PlannedExpense", b =>
                 {
                     b.HasOne("Cuentia.Domain.Models.Account", "Account")
@@ -1246,8 +1210,6 @@ namespace Cuentia.Infrastructure.Migrations
 
             modelBuilder.Entity("Cuentia.Domain.Models.Language", b =>
                 {
-                    b.Navigation("LanguageResources");
-
                     b.Navigation("Users");
                 });
 

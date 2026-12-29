@@ -17,7 +17,7 @@ public class LanguageConfiguration : IEntityTypeConfiguration<Language>
             .IsUnique();
 
         builder.Property(x => x.Code)
-            .HasMaxLength(2)
+            .HasMaxLength(3)
             .IsRequired();
 
         builder.Property(x => x.Name)
@@ -27,7 +27,8 @@ public class LanguageConfiguration : IEntityTypeConfiguration<Language>
         // Seed default languages
         builder.HasData(
             new Language { ID = 1, Code = "en", Name = "English", CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
-            new Language { ID = 2, Code = "es", Name = "Español", CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc) }
+            new Language { ID = 2, Code = "es", Name = "Español", CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+            new Language { ID = 3, Code = "cat", Name = "Catalán", CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc) }
         );
     }
 }

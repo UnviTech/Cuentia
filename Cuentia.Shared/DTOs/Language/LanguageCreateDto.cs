@@ -5,7 +5,7 @@ namespace Cuentia.Shared.DTOs.Language;
 public class LanguageCreateDto
 {
     [Required]
-    [StringLength(2)]
+    [StringLength(3)]
     public string Code { get; set; } = null!;
 
     [Required]

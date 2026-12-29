@@ -85,7 +85,6 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<SettlementProfile>();
     cfg.AddProfile<UserProfile>();
     cfg.AddProfile<LanguageProfile>();
-    cfg.AddProfile<LanguageResourceProfile>();
 });
 
 /**
@@ -111,7 +110,6 @@ builder.Services.AddScoped<IExpensesGroupService, ExpensesGroupService>();
 builder.Services.AddScoped<IPlannedExpenseService, PlannedExpenseService>();
 builder.Services.AddScoped<ISettlementService, SettlementService>();
 builder.Services.AddScoped<ILanguageService, LanguageService>();
-builder.Services.AddScoped<ILanguageResourceService, LanguageResourceService>();
 builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
 builder.Services.AddScoped<ITransferService, TransferService>();
 builder.Services.AddScoped<IUserService, UserService>();
