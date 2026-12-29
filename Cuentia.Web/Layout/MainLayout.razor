@@ -4,12 +4,12 @@
 {
     <header class="barra">
         <a class="marca" href=""><img src="cuentia.svg" alt="" width="36" height="36" /> Cuentia</a>
-        <nav class="menu" aria-label="Secciones">
-            <NavLink href="" Match="NavLinkMatch.All"><Icon Name="movimientos" />Movimientos</NavLink>
-            <NavLink href="previstos"><Icon Name="previstos" />Previstos</NavLink>
-            <NavLink href="grupos"><Icon Name="grupos" />Grupos</NavLink>
-            <NavLink href="cuentas"><Icon Name="cuentas" />Cuentas</NavLink>
-            <button type="button" class="menu-apuntar" disabled="@(!loaded)" @onclick="() => Composer.Open()"><Icon Name="mas" /><span>Apuntar</span></button>
+        <nav class="menu" aria-label="@Texts.Sections">
+            <NavLink href="" Match="NavLinkMatch.All"><Icon Name="movimientos" />@Texts.Movements</NavLink>
+            <NavLink href="previstos"><Icon Name="previstos" />@Texts.Planned</NavLink>
+            <NavLink href="grupos"><Icon Name="grupos" />@Texts.Groups</NavLink>
+            <NavLink href="cuentas"><Icon Name="cuentas" />@Texts.Accounts</NavLink>
+            <button type="button" class="menu-apuntar" disabled="@(!loaded)" @onclick="() => Composer.Open()"><Icon Name="mas" /><span>@Texts.Add</span></button>
         </nav>
         <div class="persona">
             <ThemePicker />
@@ -21,15 +21,16 @@
                     <p><Icon Name="usuario" /><span>@user.UserName</span></p>
                     @if (user is UserWithRoleReadDto { IsAdmin: true })
                     {
-                        <NavLink href="admin"><Icon Name="admin" />Administración</NavLink>
+                        <NavLink href="admin"><Icon Name="admin" />@Texts.Administration</NavLink>
                     }
-                    <button type="button" @onclick="() => Session.End()"><Icon Name="salir" />Cerrar sesión</button>
+                    <LanguagePicker />
+                    <button type="button" @onclick="() => Session.End()"><Icon Name="salir" />@Texts.LogOut</button>
                 </div>
             }
             else if (error is not null)
             {
                 @* sin datos cargados no hay nombre que pulsar, pero hay que poder salir *@
-                <button type="button" class="abrir-cuenta" @onclick="() => Session.End()"><Icon Name="salir" />Cerrar sesión</button>
+                <button type="button" class="abrir-cuenta" @onclick="() => Session.End()"><Icon Name="salir" />@Texts.LogOut</button>
             }
         </div>
     </header>
@@ -37,9 +38,9 @@
     @if (error is not null)
     {
         <main class="pagina">
-            <h1>No se han podido cargar tus datos</h1>
+            <h1>@Texts.LoadFailed</h1>
             <p>@error</p>
-            <button type="button" class="boton" @onclick="Load">Volver a intentarlo</button>
+            <button type="button" class="boton" @onclick="Load">@Texts.Retry</button>
         </main>
     }
     else if (loaded)
@@ -49,6 +50,6 @@
     }
     else
     {
-        <p class="cargando" role="status">Cargando tus cuentas…</p>
+        <p class="cargando" role="status">@Texts.LoadingAccounts</p>
     }
 }

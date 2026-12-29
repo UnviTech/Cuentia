@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.Account;
+using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -33,7 +34,7 @@ public partial class AccountForm
     {
         if (!Labels.TryParseMoney(amount, out var value) || (value < 0 && value != Editing?.Amount))
         {
-            error = "Escribe el saldo con números, por ejemplo 1.250,00. No puede ser negativo.";
+            error = Texts.BalanceInvalid;
             return;
         }
 

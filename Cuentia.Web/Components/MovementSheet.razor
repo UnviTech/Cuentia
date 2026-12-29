@@ -2,10 +2,10 @@
     @if (open && Store.Accounts.Count == 0)
     {
         <div class="apunte propio">
-            <h2 id="titulo-hoja">Primero, una cuenta</h2>
-            <p>Cada movimiento sale de una cuenta o entra en ella. Añade la tuya y vuelve a apuntar.</p>
-            <a class="boton ancho-total" href="cuentas" @onclick="Close">Ir a tus cuentas</a>
-            <button type="button" class="enlace" @onclick="Close">Ahora no</button>
+            <h2 id="titulo-hoja">@Texts.AccountFirst</h2>
+            <p>@Texts.AccountFirstDetail</p>
+            <a class="boton ancho-total" href="cuentas" @onclick="Close">@Texts.GoToAccounts</a>
+            <button type="button" class="enlace" @onclick="Close">@Texts.NotNow</button>
         </div>
     }
     else if (open)

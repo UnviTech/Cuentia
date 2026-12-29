@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
+using Cuentia.API;
 using Cuentia.API.Middlewares;
 using Cuentia.Application.Interfaces;
 using Cuentia.Application.MappingProfiles;
@@ -11,9 +13,13 @@ using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
 using Cuentia.Shared.DTOs.User;
+using Cuentia.Shared.Resources;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -49,7 +55,25 @@ builder.Services.AddSwaggerGen(options =>
  |                                          CONTROLLERS
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.ModelMetadataDetailsProviders.Add(new TextsValidationMetadataProvider()))
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+    {
+        var problem = context.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>()
+            .CreateValidationProblemDetails(context.HttpContext, context.ModelState, StatusCodes.Status400BadRequest, Texts.InvalidData);
+        return new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
+    });
+
+/**
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ |                                          LOCALIZATION
+ | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+ */
+//el idioma llega en Accept-Language. Solo cambia los textos: los números y las fechas viajan en JSON
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture(CultureInfo.CurrentCulture, CultureInfo.GetCultureInfo("es"));
+    options.AddSupportedUICultures("es", "en", "ca");
+});
 
 /**
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -242,6 +266,8 @@ if (app.Environment.IsDevelopment())
  |                                          MIDDLEWARES
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
+//antes que los errores: su mensaje también va en el idioma de la petición
+app.UseRequestLocalization();
 app.UseMiddleware<CatchExceptionMiddleware>();
 app.UseHttpsRedirection();
 app.UseCors();

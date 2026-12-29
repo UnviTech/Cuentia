@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.PaymentMethod;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -39,7 +40,7 @@ public class PaymentMethodService : IPaymentMethodService
             .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"PaymentMethod with ID {ID} not found.");
+            ?? throw new NotFoundException($"PaymentMethod with ID {ID} not found.", Texts.PaymentMethodNotFound);
 
         return _mapper.Map<PaymentMethodReadWithRelationsDto>(pm);
     }
@@ -49,7 +50,7 @@ public class PaymentMethodService : IPaymentMethodService
         var pm = await _context.PaymentMethods
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"PaymentMethod with ID {ID} not found.");
+            ?? throw new NotFoundException($"PaymentMethod with ID {ID} not found.", Texts.PaymentMethodNotFound);
 
         return _mapper.Map<PaymentMethodReadDto>(pm);
     }
@@ -58,7 +59,7 @@ public class PaymentMethodService : IPaymentMethodService
     {
         var exists = await _context.PaymentMethods.AnyAsync(x => x.MethodType == dto.MethodType && x.ProviderName == dto.ProviderName);
         if (exists)
-            throw new BadRequestException("Payment method with same type and provider already exists.");
+            throw new BadRequestException("Payment method with same type and provider already exists.", Texts.PaymentMethodExists);
 
         var pm = _mapper.Map<PaymentMethod>(dto);
 
@@ -74,7 +75,7 @@ public class PaymentMethodService : IPaymentMethodService
     {
         var pm = await _context.PaymentMethods
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"PaymentMethod with ID {ID} not found.");
+            ?? throw new NotFoundException($"PaymentMethod with ID {ID} not found.", Texts.PaymentMethodNotFound);
 
         _context.PaymentMethods.Remove(pm);
         await _context.SaveChangesAsync();

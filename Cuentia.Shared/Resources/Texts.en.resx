@@ -1,0 +1,915 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Errores de la API -->
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>The server failed. Try again in a while.</value>
+  </data>
+  <data name="InvalidData" xml:space="preserve">
+    <value>It couldn't be saved. Check the details and try again.</value>
+  </data>
+  <data name="ConcurrencyConflict" xml:space="preserve">
+    <value>Someone changed this at the same time. Reload the page and try again.</value>
+  </data>
+  <data name="RelatedData" xml:space="preserve">
+    <value>It can't be deleted because it has transactions or planned expenses. Delete those first.</value>
+  </data>
+  <data name="DuplicateData" xml:space="preserve">
+    <value>Something with the same details already exists. Change them and try again.</value>
+  </data>
+  <data name="SessionInvalid" xml:space="preserve">
+    <value>Your session is no longer valid. Log in again.</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>The email or password doesn't match. After five attempts, the account is locked for five minutes.</value>
+  </data>
+  <data name="UserNotFound" xml:space="preserve">
+    <value>That user no longer exists. Reload the page.</value>
+  </data>
+  <data name="UserEmailNotFound" xml:space="preserve">
+    <value>Nobody on Cuentia uses that email. Ask them to create their account first.</value>
+  </data>
+  <data name="UserEmailExists" xml:space="preserve">
+    <value>There's already an account with that email. Try logging in.</value>
+  </data>
+  <data name="UserNameTaken" xml:space="preserve">
+    <value>That name is already taken. Choose another one.</value>
+  </data>
+  <data name="UserNameInvalid" xml:space="preserve">
+    <value>The name can only contain unaccented letters, numbers and the symbols - . _ @ +</value>
+  </data>
+  <data name="PasswordWeak" xml:space="preserve">
+    <value>The password needs six or more characters, with an uppercase letter, a lowercase letter, a number and a symbol.</value>
+  </data>
+  <data name="UserDeleteFailed" xml:space="preserve">
+    <value>The user couldn't be deleted. Try again.</value>
+  </data>
+  <data name="UserNotYou" xml:space="preserve">
+    <value>You can only access your own user.</value>
+  </data>
+  <data name="OwnRoleChange" xml:space="preserve">
+    <value>You can't change your own role. Ask another administrator.</value>
+  </data>
+  <data name="AccountNotFound" xml:space="preserve">
+    <value>That account no longer exists. Reload the page.</value>
+  </data>
+  <data name="AccountIbanExists" xml:space="preserve">
+    <value>There's already an account with that IBAN.</value>
+  </data>
+  <data name="AccountCurrencyLocked" xml:space="preserve">
+    <value>The currency can't be changed because the account already has transactions or planned expenses.</value>
+  </data>
+  <data name="AccountOfAnotherUser" xml:space="preserve">
+    <value>That account belongs to someone else. Choose one of yours.</value>
+  </data>
+  <data name="BalanceNegative" xml:space="preserve">
+    <value>The balance can't be negative.</value>
+  </data>
+  <data name="CategoryNotFound" xml:space="preserve">
+    <value>That category no longer exists. Choose another one.</value>
+  </data>
+  <data name="CategoryExists" xml:space="preserve">
+    <value>There's already a category with that name.</value>
+  </data>
+  <data name="CurrencyNotFound" xml:space="preserve">
+    <value>That currency no longer exists. Choose another one.</value>
+  </data>
+  <data name="CurrencyExists" xml:space="preserve">
+    <value>There's already a currency with that code or name.</value>
+  </data>
+  <data name="PaymentMethodNotFound" xml:space="preserve">
+    <value>That payment method no longer exists. Choose another one.</value>
+  </data>
+  <data name="PaymentMethodExists" xml:space="preserve">
+    <value>There's already a payment method with that type and provider.</value>
+  </data>
+  <data name="LanguageNotFound" xml:space="preserve">
+    <value>That language doesn't exist. Choose another one.</value>
+  </data>
+  <data name="LanguageExists" xml:space="preserve">
+    <value>There's already a language with that code.</value>
+  </data>
+  <data name="LanguageUpdateFailed" xml:space="preserve">
+    <value>The language couldn't be changed. Try again.</value>
+  </data>
+  <data name="ExpenseNotFound" xml:space="preserve">
+    <value>That expense no longer exists. Reload the page.</value>
+  </data>
+  <data name="TransferNotFound" xml:space="preserve">
+    <value>That transfer no longer exists. Reload the page.</value>
+  </data>
+  <data name="TransferSettlesDebt" xml:space="preserve">
+    <value>This payment settles a debt. Undo it from its group.</value>
+  </data>
+  <data name="MovementOfAnotherUser" xml:space="preserve">
+    <value>This transaction belongs to someone else.</value>
+  </data>
+  <data name="MovementCurrencyMismatch" xml:space="preserve">
+    <value>The transaction and the account must use the same currency.</value>
+  </data>
+  <data name="AmountNotPositive" xml:space="preserve">
+    <value>Enter an amount greater than zero.</value>
+  </data>
+  <data name="DateRequired" xml:space="preserve">
+    <value>Choose a date.</value>
+  </data>
+  <data name="PartnerShareTooHigh" xml:space="preserve">
+    <value>The other person's share can't be greater than the amount.</value>
+  </data>
+  <data name="PlannedNotFound" xml:space="preserve">
+    <value>That expense is no longer planned. It may already be paid: reload the page.</value>
+  </data>
+  <data name="PlannedAlreadyPaid" xml:space="preserve">
+    <value>That payment is already confirmed or its date has changed. Reload the page.</value>
+  </data>
+  <data name="PlannedAccountRequired" xml:space="preserve">
+    <value>Choose which of your accounts you're paying from.</value>
+  </data>
+  <data name="GroupNotFound" xml:space="preserve">
+    <value>That group no longer exists. Reload the page.</value>
+  </data>
+  <data name="GroupNotMember" xml:space="preserve">
+    <value>You're not a member of this group.</value>
+  </data>
+  <data name="GroupOnlyOwner" xml:space="preserve">
+    <value>Only the person who created the group can change it.</value>
+  </data>
+  <data name="GroupGuestIsOwner" xml:space="preserve">
+    <value>That's your email. Enter the other person's.</value>
+  </data>
+  <data name="SettlementNotFound" xml:space="preserve">
+    <value>That payment no longer exists: someone undid it. Reload the page.</value>
+  </data>
+  <data name="SettlementPayerNotMember" xml:space="preserve">
+    <value>The payer isn't a member of this group.</value>
+  </data>
+  <data name="SettlementExceedsDebt" xml:space="preserve">
+    <value>The debt has changed or is lower than that amount. Reload the page.</value>
+  </data>
+  <data name="SettlementAlreadyConfirmed" xml:space="preserve">
+    <value>You had already confirmed this payment. Reload the page.</value>
+  </data>
+
+  <!-- Validación de los DTOs. {0} es el nombre del campo -->
+  <data name="ValidationRequired" xml:space="preserve">
+    <value>The {0} field is required.</value>
+  </data>
+  <data name="ValidationLength" xml:space="preserve">
+    <value>The {0} field allows up to {1} characters.</value>
+  </data>
+  <data name="ValidationLengthBetween" xml:space="preserve">
+    <value>The {0} field must have between {2} and {1} characters.</value>
+  </data>
+  <data name="ValidationEmail" xml:space="preserve">
+    <value>The {0} field is not a valid email.</value>
+  </data>
+  <data name="ValidationRange" xml:space="preserve">
+    <value>The {0} field must be between {1} and {2}.</value>
+  </data>
+
+  <!-- Comunes en la web -->
+  <data name="NoConnection" xml:space="preserve">
+    <value>Can't reach the server. Check your connection and try again.</value>
+  </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>Your session has expired. Log in again.</value>
+  </data>
+  <data name="Accounts" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Movements" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+  <data name="Planned" xml:space="preserve">
+    <value>Planned</value>
+  </data>
+  <data name="Administration" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>Payment method</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="HidePassword" xml:space="preserve">
+    <value>Hide password</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="YesDelete" xml:space="preserve">
+    <value>Yes, delete</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="DeleteQuestion" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="AmountInvalid" xml:space="preserve">
+    <value>Enter an amount greater than zero, for example 24.50.</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>You</value>
+  </data>
+
+  <!-- Barra y carga -->
+  <data name="Sections" xml:space="preserve">
+    <value>Sections</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>Your data couldn't be loaded</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="LoadingAccounts" xml:space="preserve">
+    <value>Loading your accounts…</value>
+  </data>
+
+  <!-- Temas -->
+  <data name="ChangeTheme" xml:space="preserve">
+    <value>Change theme</value>
+  </data>
+  <data name="ChooseTheme" xml:space="preserve">
+    <value>Choose your theme</value>
+  </data>
+  <data name="SavedOnDevice" xml:space="preserve">
+    <value>Saved on this device.</value>
+  </data>
+  <data name="ThemeOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="ThemeVerbena" xml:space="preserve">
+    <value>Verbena</value>
+  </data>
+  <data name="ThemeSandia" xml:space="preserve">
+    <value>Watermelon</value>
+  </data>
+  <data name="ThemePiscina" xml:space="preserve">
+    <value>Pool</value>
+  </data>
+  <data name="ThemeNaranjada" xml:space="preserve">
+    <value>Orangeade</value>
+  </data>
+  <data name="ThemeBosque" xml:space="preserve">
+    <value>Forest</value>
+  </data>
+
+  <!-- Cuentas -->
+  <data name="YourAccounts" xml:space="preserve">
+    <value>Your accounts</value>
+  </data>
+  <data name="AddAccount" xml:space="preserve">
+    <value>Add account</value>
+  </data>
+  <data name="AccountsPrivacy" xml:space="preserve">
+    <value>Only you can see them. Whoever shares a group with you sees the group's expenses, but not which account you pay them from.</value>
+  </data>
+  <data name="AccountNameExample" xml:space="preserve">
+    <value>Salary</value>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>Bank</value>
+  </data>
+  <data name="CurrentBalance" xml:space="preserve">
+    <value>Current balance</value>
+  </data>
+  <data name="BalanceInvalid" xml:space="preserve">
+    <value>Enter the balance in numbers, for example 1,250.00. It can't be negative.</value>
+  </data>
+
+  <!-- Administración -->
+  <data name="SearchByEmail" xml:space="preserve">
+    <value>Search by email</value>
+  </data>
+  <data name="EmailExample" xml:space="preserve">
+    <value>name@email.com</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Administrator" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="ThisIsYou" xml:space="preserve">
+    <value>This is you</value>
+  </data>
+  <data name="RevokeAdmin" xml:space="preserve">
+    <value>Remove admin</value>
+  </data>
+  <data name="GrantAdmin" xml:space="preserve">
+    <value>Make admin</value>
+  </data>
+  <data name="RevokeAdminFrom" xml:space="preserve">
+    <value>from {0}</value>
+  </data>
+  <data name="GrantAdminTo" xml:space="preserve">
+    <value>({0})</value>
+  </data>
+  <data name="DeleteUserName" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="SearchUsersHint" xml:space="preserve">
+    <value>Enter an email to search for users.</value>
+  </data>
+
+  <!-- Hoja de apuntar -->
+  <data name="MovementType" xml:space="preserve">
+    <value>Transaction type</value>
+  </data>
+  <data name="KindSpent" xml:space="preserve">
+    <value>I spent</value>
+  </data>
+  <data name="KindReceived" xml:space="preserve">
+    <value>I received</value>
+  </data>
+  <data name="KindSent" xml:space="preserve">
+    <value>I sent</value>
+  </data>
+  <data name="WhatFor" xml:space="preserve">
+    <value>On what</value>
+  </data>
+  <data name="Concept" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="FromWhom" xml:space="preserve">
+    <value>From whom</value>
+  </data>
+  <data name="ToWhom" xml:space="preserve">
+    <value>To whom</value>
+  </data>
+  <data name="Person" xml:space="preserve">
+    <value>Person</value>
+  </data>
+  <data name="ForWhom" xml:space="preserve">
+    <value>For whom</value>
+  </data>
+  <data name="JustMe" xml:space="preserve">
+    <value>Just me</value>
+  </data>
+  <data name="HowToSplit" xml:space="preserve">
+    <value>How it's split</value>
+  </data>
+  <data name="SplitHalf" xml:space="preserve">
+    <value>Half each</value>
+  </data>
+  <data name="SplitPercent" xml:space="preserve">
+    <value>By percentage</value>
+  </data>
+  <data name="SplitTheirs" xml:space="preserve">
+    <value>All on the other person</value>
+  </data>
+  <data name="PartnerPercent" xml:space="preserve">
+    <value>Percentage the other person pays</value>
+  </data>
+  <data name="PartnerWillOwe" xml:space="preserve">
+    <value>You pay and the other person will owe you {0}.</value>
+  </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>Repeats</value>
+  </data>
+  <data name="NextPayment" xml:space="preserve">
+    <value>Next payment</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="CorrectPlanned" xml:space="preserve">
+    <value>Edit planned expense</value>
+  </data>
+  <data name="PlanExpense" xml:space="preserve">
+    <value>Plan an expense</value>
+  </data>
+  <data name="PlanVerb" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="ConfirmPayment" xml:space="preserve">
+    <value>Confirm payment</value>
+  </data>
+  <data name="DoneAdded" xml:space="preserve">
+    <value>Added: {0}, {1}</value>
+  </data>
+  <data name="DoneSaved" xml:space="preserve">
+    <value>Saved: {0}, {1}</value>
+  </data>
+  <data name="DonePlanned" xml:space="preserve">
+    <value>Planned: {0}, {1}</value>
+  </data>
+  <data name="DonePaid" xml:space="preserve">
+    <value>Paid: {0}, {1}</value>
+  </data>
+  <data name="DoneDeleted" xml:space="preserve">
+    <value>Deleted: {0}</value>
+  </data>
+  <data name="StopPlanningQuestion" xml:space="preserve">
+    <value>Stop planning “{0}”? Payments already made will stay.</value>
+  </data>
+  <data name="DueOn" xml:space="preserve">
+    <value>due {0}</value>
+  </data>
+  <data name="DueOnInGroup" xml:space="preserve">
+    <value>due {0}, in {1}</value>
+  </data>
+  <data name="AccountFirst" xml:space="preserve">
+    <value>First, an account</value>
+  </data>
+  <data name="AccountFirstDetail" xml:space="preserve">
+    <value>Every transaction goes out of an account or into it. Add yours, then come back to this.</value>
+  </data>
+  <data name="GoToAccounts" xml:space="preserve">
+    <value>Go to your accounts</value>
+  </data>
+  <data name="NotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+
+  <!-- Formatos de Labels -->
+  <data name="NoCategory" xml:space="preserve">
+    <value>No category</value>
+  </data>
+  <data name="CategoryFood" xml:space="preserve">
+    <value>Food</value>
+  </data>
+  <data name="CategoryTransport" xml:space="preserve">
+    <value>Transport</value>
+  </data>
+  <data name="CategoryUtilities" xml:space="preserve">
+    <value>Home and bills</value>
+  </data>
+  <data name="CategoryEntertainment" xml:space="preserve">
+    <value>Entertainment</value>
+  </data>
+  <data name="CategoryHealth" xml:space="preserve">
+    <value>Health</value>
+  </data>
+  <data name="CategoryEducation" xml:space="preserve">
+    <value>Education</value>
+  </data>
+  <data name="CategoryShopping" xml:space="preserve">
+    <value>Shopping</value>
+  </data>
+  <data name="CategoryOthers" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="CurrencyDollar" xml:space="preserve">
+    <value>US dollar</value>
+  </data>
+  <data name="CurrencyEuro" xml:space="preserve">
+    <value>Euro</value>
+  </data>
+  <data name="CurrencyPound" xml:space="preserve">
+    <value>Pound sterling</value>
+  </data>
+  <data name="CurrencyYen" xml:space="preserve">
+    <value>Japanese yen</value>
+  </data>
+  <data name="MethodCash" xml:space="preserve">
+    <value>cash</value>
+  </data>
+  <data name="MethodBankTransfer" xml:space="preserve">
+    <value>{0} transfer</value>
+  </data>
+  <data name="FrequencyOnce" xml:space="preserve">
+    <value>Once</value>
+  </data>
+  <data name="FrequencyWeekly" xml:space="preserve">
+    <value>Every week</value>
+  </data>
+  <data name="FrequencyMonthly" xml:space="preserve">
+    <value>Every month</value>
+  </data>
+  <data name="FrequencyYearly" xml:space="preserve">
+    <value>Every year</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="Tomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
+  </data>
+  <data name="MonthAndYear" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+
+  <!-- Movimientos -->
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Start with your bank account</value>
+  </data>
+  <data name="WelcomeDetail" xml:space="preserve">
+    <value>Tell Cuentia where you pay from and how much you have. Then every expense you add is subtracted for you.</value>
+  </data>
+  <data name="AddAnAccount" xml:space="preserve">
+    <value>Add an account</value>
+  </data>
+  <data name="PreviousMonth" xml:space="preserve">
+    <value>Previous month</value>
+  </data>
+  <data name="NextMonth" xml:space="preserve">
+    <value>Next month</value>
+  </data>
+  <data name="SpendingByDay" xml:space="preserve">
+    <value>Spending by day</value>
+  </data>
+  <data name="JustYours" xml:space="preserve">
+    <value>Just yours</value>
+  </data>
+  <data name="InGroups" xml:space="preserve">
+    <value>In groups</value>
+  </data>
+  <data name="MovementsOfMonth" xml:space="preserve">
+    <value>This month's transactions</value>
+  </data>
+  <data name="FilterByCategory" xml:space="preserve">
+    <value>Filter by category</value>
+  </data>
+  <data name="LoadingMovements" xml:space="preserve">
+    <value>Loading transactions…</value>
+  </data>
+  <data name="NothingInMonth" xml:space="preserve">
+    <value>Nothing added in {0}</value>
+  </data>
+  <data name="AddMovement" xml:space="preserve">
+    <value>Add a transaction</value>
+  </data>
+  <data name="SeeWholeMonth" xml:space="preserve">
+    <value>See the whole month</value>
+  </data>
+  <data name="SettledGroup" xml:space="preserve">
+    <value>Settle up {0}</value>
+  </data>
+  <data name="InYourAccounts" xml:space="preserve">
+    <value>In your accounts</value>
+  </data>
+  <data name="FreeAfterPlanned" xml:space="preserve">
+    <value>Left after {0}'s planned expenses</value>
+  </data>
+  <data name="ComingUp" xml:space="preserve">
+    <value>Coming up</value>
+  </data>
+  <data name="SeePlanned" xml:space="preserve">
+    <value>See planned expenses</value>
+  </data>
+  <data name="DueOne" xml:space="preserve">
+    <value>You have a payment to confirm</value>
+  </data>
+  <data name="DueMany" xml:space="preserve">
+    <value>You have {0} payments to confirm</value>
+  </data>
+  <data name="SpentPersonal" xml:space="preserve">
+    <value>That's what you've spent.</value>
+  </data>
+  <data name="SpentAllInGroups" xml:space="preserve">
+    <value>That's what you've spent, all in groups.</value>
+  </data>
+  <data name="SpentPartlyInGroups" xml:space="preserve">
+    <value>That's what you've spent, {0} in groups.</value>
+  </data>
+  <data name="ReceivedInMonth" xml:space="preserve">
+    <value>You've received {0}.</value>
+  </data>
+  <data name="FilteredByDay" xml:space="preserve">
+    <value>You're only seeing one day, {0}.</value>
+  </data>
+  <data name="FilteredByCategory" xml:space="preserve">
+    <value>You're only seeing {0}.</value>
+  </data>
+  <data name="FilteredByCategoryAndDay" xml:space="preserve">
+    <value>You're only seeing {0}, {1}.</value>
+  </data>
+  <data name="FromPerson" xml:space="preserve">
+    <value>From {0}</value>
+  </data>
+  <data name="ToPerson" xml:space="preserve">
+    <value>To {0}</value>
+  </data>
+  <data name="ForGroup" xml:space="preserve">
+    <value>{0}, for {1}</value>
+  </data>
+  <data name="InYear" xml:space="preserve">
+    <value>{0}, in {1}</value>
+  </data>
+
+  <!-- Previstos -->
+  <data name="PlannedExpenses" xml:space="preserve">
+    <value>Planned expenses</value>
+  </data>
+  <data name="LoadingPlanned" xml:space="preserve">
+    <value>Loading planned expenses…</value>
+  </data>
+  <data name="PlannedEmptyTitle" xml:space="preserve">
+    <value>Add what you know you'll have to pay</value>
+  </data>
+  <data name="PlannedEmptyDetail" xml:space="preserve">
+    <value>Rent, electricity, insurance… Cuentia will tell you how much you have left. When you pay it, confirm it and it becomes an expense.</value>
+  </data>
+  <data name="PlannedByPartner" xml:space="preserve">
+    <value>Planned by the other person</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="ToConfirm" xml:space="preserve">
+    <value>To confirm</value>
+  </data>
+  <data name="ThisMonth" xml:space="preserve">
+    <value>This month</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="ForecastNothingPending" xml:space="preserve">
+    <value>That's what you have. You have nothing left to pay in {0}.</value>
+  </data>
+  <data name="ForecastShort" xml:space="preserve">
+    <value>You don't have enough for what's planned in {0}: you have {1} and {2} still to pay.</value>
+  </data>
+  <data name="ForecastFree" xml:space="preserve">
+    <value>That's what you have left: you have {1} and {2} still to pay in {0}.</value>
+  </data>
+
+  <!-- Grupos -->
+  <data name="YourGroups" xml:space="preserve">
+    <value>Your groups</value>
+  </data>
+  <data name="WithPartnerNoExpenses" xml:space="preserve">
+    <value>With {0}, no expenses yet</value>
+  </data>
+  <data name="CreateAGroup" xml:space="preserve">
+    <value>Create a group</value>
+  </data>
+  <data name="CreateGroup" xml:space="preserve">
+    <value>Create group</value>
+  </data>
+  <data name="Creating" xml:space="preserve">
+    <value>Creating…</value>
+  </data>
+  <data name="GroupOfTwo" xml:space="preserve">
+    <value>A group is always two people. The other person needs to have a Cuentia account already.</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="GroupNameExample" xml:space="preserve">
+    <value>The flat</value>
+  </data>
+  <data name="PartnerEmail" xml:space="preserve">
+    <value>The other person's email</value>
+  </data>
+  <data name="MostlyExpensesOf" xml:space="preserve">
+    <value>Mostly expenses on</value>
+  </data>
+  <data name="Even" xml:space="preserve">
+    <value>You're even</value>
+  </data>
+  <data name="PartnerOwesYou" xml:space="preserve">
+    <value>{0} owes you {1}</value>
+  </data>
+  <data name="YouOwePartner" xml:space="preserve">
+    <value>You owe {0} to {1}</value>
+  </data>
+  <data name="OpeningGroup" xml:space="preserve">
+    <value>Opening the group…</value>
+  </data>
+  <data name="GroupUnavailable" xml:space="preserve">
+    <value>This group can't be opened</value>
+  </data>
+  <data name="GroupUnavailableDetail" xml:space="preserve">
+    <value>It may have been deleted, or you may not be a member.</value>
+  </data>
+  <data name="SeeYourGroups" xml:space="preserve">
+    <value>See your groups</value>
+  </data>
+  <data name="Nothing" xml:space="preserve">
+    <value>Nothing</value>
+  </data>
+  <data name="NoGroupExpenses" xml:space="preserve">
+    <value>There are no expenses in this group yet</value>
+  </data>
+  <data name="AddToGroup" xml:space="preserve">
+    <value>Add to {0}</value>
+  </data>
+  <data name="TransfersNotCounted" xml:space="preserve">
+    <value>Transfers, in the centre, don't count towards what you owe each other.</value>
+  </data>
+  <data name="YouPaid" xml:space="preserve">
+    <value>You paid</value>
+  </data>
+  <data name="PartnerPaid" xml:space="preserve">
+    <value>{0} paid</value>
+  </data>
+  <data name="SentTo" xml:space="preserve">
+    <value>{0} sent to {1}, {2}</value>
+  </data>
+  <data name="PartnerPuts" xml:space="preserve">
+    <value>{0} pays {1}</value>
+  </data>
+  <data name="YouPut" xml:space="preserve">
+    <value>You pay {0}</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Delete group</value>
+  </data>
+  <data name="DeleteGroupQuestion" xml:space="preserve">
+    <value>Delete the group “{0}”?</value>
+  </data>
+
+  <!-- Saldar -->
+  <data name="SettleUp" xml:space="preserve">
+    <value>Settle up</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="NeedAccountIn" xml:space="preserve">
+    <value>You need an account in {0} to add this payment.</value>
+  </data>
+  <data name="AddItInAccounts" xml:space="preserve">
+    <value>Add it in your accounts</value>
+  </data>
+  <data name="FromYourAccount" xml:space="preserve">
+    <value>From your account</value>
+  </data>
+  <data name="ToYourAccount" xml:space="preserve">
+    <value>To your account</value>
+  </data>
+  <data name="WillSubtractPartnerConfirms" xml:space="preserve">
+    <value>It will be subtracted from your account. {0} will confirm which account receives it.</value>
+  </data>
+  <data name="WillAddPartnerConfirms" xml:space="preserve">
+    <value>It will be added to your account. {0} will confirm which account it was paid from.</value>
+  </data>
+  <data name="WillSubtract" xml:space="preserve">
+    <value>It will be subtracted from your account.</value>
+  </data>
+  <data name="WillAdd" xml:space="preserve">
+    <value>It will be added to your account.</value>
+  </data>
+  <data name="PartnerSaysYouPaid" xml:space="preserve">
+    <value>{0} says you paid them {1}. From which account?</value>
+  </data>
+  <data name="PartnerPaidYou" xml:space="preserve">
+    <value>{0} has paid you {1}. Into which account?</value>
+  </data>
+  <data name="YouSettledWith" xml:space="preserve">
+    <value>You settled up with {0}</value>
+  </data>
+  <data name="PartnerSettledWithYou" xml:space="preserve">
+    <value>{0} settled up with you</value>
+  </data>
+  <data name="WaitingForPartner" xml:space="preserve">
+    <value>Waiting for {0} to confirm</value>
+  </data>
+  <data name="WaitingForYou" xml:space="preserve">
+    <value>Waiting for you to confirm</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="YesUndo" xml:space="preserve">
+    <value>Yes, undo</value>
+  </data>
+  <data name="UndoQuestion" xml:space="preserve">
+    <value>Undo this payment? The debt and balances will go back to what they were.</value>
+  </data>
+
+  <!-- Entrar y registro -->
+  <data name="LogInTitle" xml:space="preserve">
+    <value>Log in to Cuentia</value>
+  </data>
+  <data name="LogInHeading" xml:space="preserve">
+    <value>Clear accounts between two</value>
+  </data>
+  <data name="SessionExpiredContinue" xml:space="preserve">
+    <value>Your session has expired. Log in again to continue.</value>
+  </data>
+  <data name="LoggingIn" xml:space="preserve">
+    <value>Logging in…</value>
+  </data>
+  <data name="LogIn" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="FirstTime" xml:space="preserve">
+    <value>Is this your first time?</value>
+  </data>
+  <data name="CreateAnAccount" xml:space="preserve">
+    <value>Create an account</value>
+  </data>
+  <data name="RegisterTitle" xml:space="preserve">
+    <value>Create a Cuentia account</value>
+  </data>
+  <data name="RegisterHeading" xml:space="preserve">
+    <value>Start with you</value>
+  </data>
+  <data name="UserName" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="UserNameRule" xml:space="preserve">
+    <value>No spaces or accents.</value>
+  </data>
+  <data name="PasswordRule" xml:space="preserve">
+    <value>Six or more characters, with uppercase, lowercase, a number and a symbol.</value>
+  </data>
+  <data name="CreatingAccount" xml:space="preserve">
+    <value>Creating your account…</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="AlreadyHaveIt" xml:space="preserve">
+    <value>Already have one?</value>
+  </data>
+
+  <!-- Página no encontrada -->
+  <data name="PageNotFound" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="PageDoesNotExist" xml:space="preserve">
+    <value>This page doesn't exist</value>
+  </data>
+  <data name="OldLink" xml:space="preserve">
+    <value>The link may be out of date.</value>
+  </data>
+  <data name="SeeYourMovements" xml:space="preserve">
+    <value>See your transactions</value>
+  </data>
+</root>

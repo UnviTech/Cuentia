@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.User;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Constants;
 using Cuentia.Domain.Exceptions;
@@ -69,7 +70,7 @@ public class UserService : IUserService
             .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == ID)
-            ?? throw new NotFoundException($"User with ID {ID} not found.");
+            ?? throw new NotFoundException($"User with ID {ID} not found.", Texts.UserNotFound);
 
         return _mapper.Map<UserReadWithRelationsDto>(user);
     }
@@ -81,7 +82,7 @@ public class UserService : IUserService
         var user = await _userManager.Users
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == ID)
-            ?? throw new NotFoundException($"User with ID {ID} not found.");
+            ?? throw new NotFoundException($"User with ID {ID} not found.", Texts.UserNotFound);
 
         return _mapper.Map<UserReadDto>(user);
     }
@@ -89,7 +90,7 @@ public class UserService : IUserService
     public async Task<UserReadDto> GetByEmail(string email)
     {
         var user = await _userManager.FindByEmailAsync(email)
-            ?? throw new NotFoundException("User not found.");
+            ?? throw new NotFoundException("User not found.", Texts.UserEmailNotFound);
 
         return _mapper.Map<UserReadDto>(user);
     }
@@ -97,7 +98,7 @@ public class UserService : IUserService
     public async Task<UserWithRoleReadDto> GetCurrentUser()
     {
         var user = await _userManager.FindByIdAsync(_currentUser.ID.ToString())
-            ?? throw new NotFoundException($"User with ID {_currentUser.ID} not found.");
+            ?? throw new NotFoundException($"User with ID {_currentUser.ID} not found.", Texts.UserNotFound);
 
         var isAdmin = await _userManager.IsInRoleAsync(user, AppRoles.Admin);
 
@@ -118,7 +119,7 @@ public class UserService : IUserService
         var existing = await _userManager.FindByEmailAsync(dto.Email);
 
         if (existing != null)
-            throw new BadRequestException("User with the same email already exists.");
+            throw new BadRequestException("User with the same email already exists.", Texts.UserEmailExists);
 
 
         var user = new User
@@ -131,7 +132,7 @@ public class UserService : IUserService
         if (dto.LanguageID != 0)
         {
             var languageExists = await _context.Languages.AnyAsync(x => x.ID == dto.LanguageID);
-            if (!languageExists) throw new NotFoundException($"Language with ID {dto.LanguageID} not found.");
+            if (!languageExists) throw new NotFoundException($"Language with ID {dto.LanguageID} not found.", Texts.LanguageNotFound);
 
             user.LanguageID = dto.LanguageID;
         }
@@ -143,7 +144,7 @@ public class UserService : IUserService
             // Identity explica qué falla (contraseña débil, nombre de usuario repetido...)
             var errors = string.Join(" ", result.Errors.Select(x => x.Description));
             _logger.LogWarning("Failed to create user: {Errors}", errors);
-            throw new BadRequestException($"Failed to create user. {errors}");
+            throw new BadRequestException($"Failed to create user. {errors}", TextOf(result.Errors));
         }
 
         _logger.LogInformation("Created user with ID {Id}", user.Id);
@@ -156,14 +157,14 @@ public class UserService : IUserService
         EnsureCurrentUserOrAdmin(ID);
 
         var user = await _userManager.FindByIdAsync(ID.ToString())
-            ?? throw new NotFoundException($"User with ID {ID} not found.");
+            ?? throw new NotFoundException($"User with ID {ID} not found.", Texts.UserNotFound);
 
         var result = await _userManager.DeleteAsync(user);
 
         if (!result.Succeeded)
         {
             _logger.LogError("Failed to delete user with ID {Id}: {Errors}", ID, result.Errors);
-            throw new BadRequestException("Failed to delete user");
+            throw new BadRequestException("Failed to delete user", Texts.UserDeleteFailed);
         }
 
         _logger.LogInformation("Deleted user with ID {Id}", ID);
@@ -174,10 +175,10 @@ public class UserService : IUserService
         EnsureCurrentUser(ID);
 
         var user = await _userManager.FindByIdAsync(ID.ToString())
-            ?? throw new NotFoundException($"User with ID {ID} not found");
+            ?? throw new NotFoundException($"User with ID {ID} not found", Texts.UserNotFound);
 
         var languageExists = await _context.Languages.AnyAsync(x => x.ID == languageID);
-        if (!languageExists) throw new NotFoundException($"Language with ID {languageID} not found.");
+        if (!languageExists) throw new NotFoundException($"Language with ID {languageID} not found.", Texts.LanguageNotFound);
 
         user.LanguageID = languageID;
 
@@ -185,7 +186,7 @@ public class UserService : IUserService
         if (!result.Succeeded)
         {
             _logger.LogError("Failed to update language for user {Id}: {Errors}", ID, result.Errors);
-            throw new BadRequestException($"Error updating language");
+            throw new BadRequestException($"Error updating language", Texts.LanguageUpdateFailed);
         }
 
         _logger.LogInformation("Updated language for user {Id} to {LanguageId}", ID, languageID);
@@ -194,7 +195,7 @@ public class UserService : IUserService
     public async Task SetAdminRole(int userID)
     {
         var user = await _userManager.FindByIdAsync(userID.ToString())
-            ?? throw new NotFoundException($"User with ID {userID} not found.");
+            ?? throw new NotFoundException($"User with ID {userID} not found.", Texts.UserNotFound);
 
         if (await _userManager.IsInRoleAsync(user, AppRoles.Admin))
             return;
@@ -208,7 +209,7 @@ public class UserService : IUserService
         EnsureNotCurrentUser(userID);
 
         var user = await _userManager.FindByIdAsync(userID.ToString())
-            ?? throw new NotFoundException($"User with ID {userID} not found.");
+            ?? throw new NotFoundException($"User with ID {userID} not found.", Texts.UserNotFound);
 
         if (!await _userManager.IsInRoleAsync(user, AppRoles.Admin))
             return;
@@ -219,10 +220,22 @@ public class UserService : IUserService
     #endregion
 
     #region Private Methods & Helpers
+    /// <summary>
+    /// Identity explica sus errores en inglés y uno a uno: se elige la frase por el código del primero.
+    /// </summary>
+    private static string TextOf(IEnumerable<IdentityError> errors) => errors.First().Code switch
+    {
+        nameof(IdentityErrorDescriber.DuplicateUserName) => Texts.UserNameTaken,
+        nameof(IdentityErrorDescriber.InvalidUserName) => Texts.UserNameInvalid,
+        nameof(IdentityErrorDescriber.DuplicateEmail) => Texts.UserEmailExists,
+        var code when code.StartsWith("Password") => Texts.PasswordWeak,
+        _ => Texts.InvalidData
+    };
+
     private void EnsureCurrentUser(int ID)
     {
         if (ID != _currentUser.ID)
-            throw new ForbiddenException("You can only access your own user.");
+            throw new ForbiddenException("You can only access your own user.", Texts.UserNotYou);
     }
 
     private void EnsureCurrentUserOrAdmin(int ID)
@@ -234,7 +247,7 @@ public class UserService : IUserService
     private void EnsureNotCurrentUser(int ID)
     {
         if (ID == _currentUser.ID)
-            throw new BadRequestException("You cannot change your own role.");
+            throw new BadRequestException("You cannot change your own role.", Texts.OwnRoleChange);
     }
     #endregion
 }

@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/temas.css" />
     <link rel="stylesheet" href="css/app.css" />
     <script src="js/tema.js"></script>
+    <script src="js/idioma.js"></script>
     <script type="importmap"></script>
 </head>
 
@@ -20,14 +21,15 @@
     <div id="app">
         <div class="cargando" role="status">
             <img src="cuentia.svg" alt="" width="72" height="72" />
-            <p>Abriendo Cuentia…</p>
+            <p data-texto="abriendo">Abriendo Cuentia…</p>
         </div>
     </div>
 
     <div id="blazor-error-ui" role="alert">
-        La página ha fallado y no puede continuar.
-        <a href="." class="reload">Volver a cargar</a>
+        <span data-texto="fallo">La página ha fallado y no puede continuar.</span>
+        <a href="." class="reload" data-texto="recargar">Volver a cargar</a>
     </div>
+    <script>idioma.traducir();</script>
     <script src="js/hoja.js"></script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>

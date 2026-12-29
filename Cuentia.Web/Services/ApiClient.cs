@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
 using Cuentia.Shared.DTOs.Auth;
+using Cuentia.Shared.Resources;
 using Cuentia.Shared.Responses;
 
 namespace Cuentia.Web.Services;
@@ -42,6 +44,8 @@ public class ApiClient(HttpClient http, Session session)
         using var request = new HttpRequestMessage(method, path);
         if (body is not null)
             request.Content = JsonContent.Create(body);
+        // la API responde en el idioma de la web
+        request.Headers.AcceptLanguage.ParseAdd(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         if (session.Token is not null)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", session.Token);
 
@@ -52,7 +56,7 @@ public class ApiClient(HttpClient http, Session session)
         }
         catch (HttpRequestException)
         {
-            throw new ApiException("No hay conexión con el servidor. Comprueba tu red e inténtalo otra vez.");
+            throw new ApiException(Texts.NoConnection);
         }
 
         if (response.IsSuccessStatusCode)
@@ -63,10 +67,10 @@ public class ApiClient(HttpClient http, Session session)
             if (response.StatusCode == HttpStatusCode.Unauthorized && session.IsActive)
             {
                 await session.End(expired: true);
-                throw new ApiException("Tu sesión ha caducado. Vuelve a entrar.");
+                throw new ApiException(Texts.SessionExpired);
             }
 
-            throw new ApiException(ErrorText.Translate(await ReadMessage(response)));
+            throw new ApiException(await ReadMessage(response) ?? Texts.InvalidData);
         }
     }
 

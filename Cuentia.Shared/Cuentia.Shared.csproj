@@ -1,9 +1,25 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Texts.resx es el español: así no se busca un ensamblado "es" que no existe -->
+    <NeutralLanguage>es</NeutralLanguage>
+    <!-- la clase Texts se genera antes de compilar -->
+    <CoreCompileDependsOn>PrepareResources;$(CoreCompileDependsOn)</CoreCompileDependsOn>
   </PropertyGroup>
+
+  <!-- La clase Texts sale de Texts.resx en cada compilación: un texto que falta no compila -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Texts.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Cuentia.Shared.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Texts</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Texts.Designer.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
 
 </Project>

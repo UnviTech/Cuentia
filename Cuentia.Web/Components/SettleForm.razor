@@ -1,8 +1,8 @@
 <form class="saldar" @onsubmit="Submit">
     @if (accounts.Count == 0)
     {
-        <p>Necesitas una cuenta en @Store.CurrencyOf(CurrencyID)?.CodeISO para apuntar este pago. <a href="cuentas">Añádela en tus cuentas</a>.</p>
-        <button type="button" class="enlace" @onclick="OnCancel">Cancelar</button>
+        <p>@string.Format(Texts.NeedAccountIn, Store.CurrencyOf(CurrencyID)?.CodeISO) <a href="cuentas">@Texts.AddItInAccounts</a>.</p>
+        <button type="button" class="enlace" @onclick="OnCancel">@Texts.Cancel</button>
     }
     else
     {
@@ -10,16 +10,16 @@
             @if (Pending is null)
             {
                 <label class="campo">
-                    <span>Importe</span>
+                    <span>@Texts.Amount</span>
                     <input @bind="amount" required inputmode="decimal" autocomplete="off" maxlength="13" />
                 </label>
                 <label class="campo">
-                    <span>Fecha</span>
+                    <span>@Texts.Date</span>
                     <input type="date" @bind="date" required />
                 </label>
             }
             <label class="campo">
-                <span>@(IPay ? "Desde tu cuenta" : "A tu cuenta")</span>
+                <span>@(IPay ? Texts.FromYourAccount : Texts.ToYourAccount)</span>
                 <select @bind="accountID">
                     @foreach (var x in accounts)
                     {
@@ -28,7 +28,7 @@
                 </select>
             </label>
             <label class="campo">
-                <span>Método</span>
+                <span>@Texts.Method</span>
                 <select @bind="methodID">
                     @foreach (var x in Store.PaymentMethods)
                     {
@@ -40,8 +40,8 @@
         <p>@Explanation</p>
         <p class="error" role="alert">@error</p>
         <div class="acciones">
-            <button class="boton" disabled="@busy">@(busy ? "Guardando…" : Pending is null ? "Saldar" : "Confirmar")</button>
-            <button type="button" class="enlace" @onclick="OnCancel">Cancelar</button>
+            <button class="boton" disabled="@busy">@(busy ? Texts.Saving : Pending is null ? Texts.SettleUp : Texts.Confirm)</button>
+            <button type="button" class="enlace" @onclick="OnCancel">@Texts.Cancel</button>
         </div>
     }
 </form>

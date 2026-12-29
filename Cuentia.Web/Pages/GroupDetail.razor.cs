@@ -3,6 +3,7 @@ using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.ExpensesGroup;
 using Cuentia.Shared.DTOs.Settlement;
+using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -49,7 +50,7 @@ public partial class GroupDetail : IDisposable
         }
         catch (ApiException)
         {
-            error = "Puede que se haya eliminado o que no participes en él.";
+            error = Texts.GroupUnavailableDetail;
         }
     }
 
@@ -62,7 +63,7 @@ public partial class GroupDetail : IDisposable
             return null;
 
         var part = Store.Money(share, x.CurrencyID);
-        return x.UserID == Me ? $"{partner} pone {part}" : $"Tú pones {part}";
+        return x.UserID == Me ? string.Format(Texts.PartnerPuts, partner, part) : string.Format(Texts.YouPut, part);
     }
 
     /// <summary>
@@ -74,7 +75,7 @@ public partial class GroupDetail : IDisposable
             return null;
 
         var mine = x.PayerID == Me ? x.PayerConfirmed : x.PayeeConfirmed;
-        return mine ? $"Falta que {partner} lo confirme" : "Falta que lo confirmes";
+        return mine ? string.Format(Texts.WaitingForPartner, partner) : Texts.WaitingForYou;
     }
 
     private void CloseSettle() => settling = confirming = 0;

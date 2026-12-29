@@ -3,6 +3,7 @@ using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
+using Cuentia.Shared.Resources;
 
 using AutoMapper;
 using Microsoft.Extensions.Logging;
@@ -42,7 +43,7 @@ public class ExpensesGroupService : IExpensesGroupService
         var group = await _context.ExpensesGroups
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Group with ID {ID} not found.");
+            ?? throw new NotFoundException($"Group with ID {ID} not found.", Texts.GroupNotFound);
 
         EnsureMember(group);
 
@@ -61,7 +62,7 @@ public class ExpensesGroupService : IExpensesGroupService
             .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Group with ID {ID} not found.");
+            ?? throw new NotFoundException($"Group with ID {ID} not found.", Texts.GroupNotFound);
 
         EnsureMember(group);
 
@@ -71,13 +72,13 @@ public class ExpensesGroupService : IExpensesGroupService
     public async Task<ExpensesGroupReadDto> Create(ExpensesGroupCreateDto dto)
     {
         if (dto.GuestID == _currentUser.ID)
-            throw new BadRequestException("The guest must be a different user than the owner.");
+            throw new BadRequestException("The guest must be a different user than the owner.", Texts.GroupGuestIsOwner);
 
         var categoryExists = await _context.Categories.AnyAsync(x => x.ID == dto.CategoryID);
-        if (!categoryExists) throw new NotFoundException($"Category with ID {dto.CategoryID} not found.");
+        if (!categoryExists) throw new NotFoundException($"Category with ID {dto.CategoryID} not found.", Texts.CategoryNotFound);
 
         var guestExists = await _userManager.Users.AnyAsync(x => x.Id ==  dto.GuestID);
-        if (!guestExists) throw new NotFoundException($"Guest with ID {dto.GuestID} not found.");
+        if (!guestExists) throw new NotFoundException($"Guest with ID {dto.GuestID} not found.", Texts.UserNotFound);
 
         var group = _mapper.Map<ExpensesGroup>(dto);
 
@@ -94,7 +95,7 @@ public class ExpensesGroupService : IExpensesGroupService
     {
         var group = await _context.ExpensesGroups
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Group with ID {ID} not found.");
+            ?? throw new NotFoundException($"Group with ID {ID} not found.", Texts.GroupNotFound);
 
         EnsureOwner(group);
 
@@ -104,7 +105,7 @@ public class ExpensesGroupService : IExpensesGroupService
         group.CategoryID = dto.CategoryID ?? group.CategoryID;
 
         var categoryExists = await _context.Categories.AnyAsync(x => x.ID == group.CategoryID);
-        if (!categoryExists) throw new NotFoundException($"Category with ID {group.CategoryID} not found.");
+        if (!categoryExists) throw new NotFoundException($"Category with ID {group.CategoryID} not found.", Texts.CategoryNotFound);
 
         await _context.SaveChangesAsync();
 
@@ -116,7 +117,7 @@ public class ExpensesGroupService : IExpensesGroupService
     public async Task Delete(int ID)
     {
         var group = await _context.ExpensesGroups.FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Group with ID {ID} not found.");
+            ?? throw new NotFoundException($"Group with ID {ID} not found.", Texts.GroupNotFound);
 
         EnsureOwner(group);
 
@@ -134,7 +135,7 @@ public class ExpensesGroupService : IExpensesGroupService
     private void EnsureMember(ExpensesGroup group)
     {
         if (group.OwnerID != _currentUser.ID && group.GuestID != _currentUser.ID)
-            throw new ForbiddenException("You are not a member of this group.");
+            throw new ForbiddenException("You are not a member of this group.", Texts.GroupNotMember);
     }
 
     /// <summary>
@@ -143,7 +144,7 @@ public class ExpensesGroupService : IExpensesGroupService
     private void EnsureOwner(ExpensesGroup group)
     {
         if (group.OwnerID != _currentUser.ID)
-            throw new ForbiddenException("Only the owner can manage this group.");
+            throw new ForbiddenException("Only the owner can manage this group.", Texts.GroupOnlyOwner);
     }
     #endregion
 }

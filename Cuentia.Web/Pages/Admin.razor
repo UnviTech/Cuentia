@@ -1,18 +1,18 @@
 @page "/admin"
 @using Cuentia.Shared.DTOs.User
 
-<PageTitle>Administración, Cuentia</PageTitle>
+<PageTitle>@Texts.Administration, Cuentia</PageTitle>
 
 <div class="pagina">
-    <h1>Administración</h1>
+    <h1>@Texts.Administration</h1>
     <p class="error" role="alert">@listError</p>
 
     <form class="panel busqueda" @onsubmit="Search">
         <label class="campo">
-            <span>Buscar por correo</span>
-            <input @bind="search" required maxlength="256" autocomplete="off" placeholder="nombre@correo.com" />
+            <span>@Texts.SearchByEmail</span>
+            <input @bind="search" required maxlength="256" autocomplete="off" placeholder="@Texts.EmailExample" />
         </label>
-        <button class="boton" disabled="@busy">Buscar</button>
+        <button class="boton" disabled="@busy">@Texts.Search</button>
     </form>
 
     @if (users.Any())
@@ -28,7 +28,7 @@
                             @user.UserName
                             @if (user.IsAdmin)
                             {
-                                <span class="distintivo">Administrador</span>
+                                <span class="distintivo">@Texts.Administrator</span>
                             }
                         </p>
                         <p class="usuario-correo">@user.Email</p>
@@ -36,19 +36,19 @@
                     <div class="usuario-acciones">
                         @if (own)
                         {
-                            <span class="nota">Eres tú</span>
+                            <span class="nota">@Texts.ThisIsYou</span>
                         }
                         else
                         {
                             @if (user.IsAdmin)
                             {
-                                <button type="button" class="pagar cambiar-rol" disabled="@busy" @onclick="() => RevokeAdmin(user)">Quitar admin<span class="oculto"> a @user.UserName</span></button>
+                                <button type="button" class="pagar cambiar-rol" disabled="@busy" @onclick="() => RevokeAdmin(user)">@Texts.RevokeAdmin<span class="oculto"> @string.Format(Texts.RevokeAdminFrom, user.UserName)</span></button>
                             }
                             else
                             {
-                                <button type="button" class="pagar cambiar-rol" disabled="@busy" @onclick="() => GrantAdmin(user)">Dar admin<span class="oculto"> a @user.UserName</span></button>
+                                <button type="button" class="pagar cambiar-rol" disabled="@busy" @onclick="() => GrantAdmin(user)">@Texts.GrantAdmin<span class="oculto"> @string.Format(Texts.GrantAdminTo, user.UserName)</span></button>
                             }
-                            <button type="button" class="enlace peligro" disabled="@busy" @onclick="() => DeleteUser(user)">Eliminar<span class="oculto"> a @user.UserName</span></button>
+                            <button type="button" class="enlace peligro" disabled="@busy" @onclick="() => DeleteUser(user)">@Texts.Delete<span class="oculto"> @string.Format(Texts.DeleteUserName, user.UserName)</span></button>
                         }
                     </div>
                 </li>
@@ -57,7 +57,7 @@
     }
     else if (!busy && listError is null)
     {
-        <p class="nota">Escribe un correo para buscar usuarios.</p>
+        <p class="nota">@Texts.SearchUsersHint</p>
     }
 
     <p class="error" role="alert">@error</p>

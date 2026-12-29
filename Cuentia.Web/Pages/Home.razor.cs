@@ -3,6 +3,7 @@ using System.Globalization;
 using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.Transfer;
+using Cuentia.Shared.Resources;
 using Cuentia.Shared.Enums;
 using Cuentia.Web.Services;
 
@@ -45,8 +46,8 @@ public partial class Home : IDisposable
     private string? DueText => Store.Planned.Count(x => x.MovementDate <= DateTime.Today) switch
     {
         0 => null,
-        1 => "Tienes un pago por confirmar",
-        var count => $"Tienes {count} pagos por confirmar"
+        1 => Texts.DueOne,
+        var count => string.Format(Texts.DueMany, count)
     };
 
     private string Summary
@@ -55,10 +56,10 @@ public partial class Home : IDisposable
         {
             var shared = Expenses.Where(x => x.ExpensesGroupID is not null).Sum(x => x.Amount);
             var incoming = InMonth.OfType<TransferReadDto>().Where(x => x.CurrencyID == currencyID && x.Direction == TransferDirection.Incoming).Sum(x => x.Amount);
-            var text = shared == 0 ? "Es lo que has gastado."
-                : shared == Spent ? "Es lo que has gastado, todo en grupos."
-                : $"Es lo que has gastado, {Store.Money(shared, currencyID)} en grupos.";
-            return incoming > 0 ? $"{text} Te han entrado {Store.Money(incoming, currencyID)}." : text;
+            var text = shared == 0 ? Texts.SpentPersonal
+                : shared == Spent ? Texts.SpentAllInGroups
+                : string.Format(Texts.SpentPartlyInGroups, Store.Money(shared, currencyID));
+            return incoming > 0 ? $"{text} {string.Format(Texts.ReceivedInMonth, Store.Money(incoming, currencyID))}" : text;
         }
     }
 
@@ -66,8 +67,11 @@ public partial class Home : IDisposable
     {
         get
         {
-            var what = category is { } id ? Store.CategoryName(id).ToLower() : "un día";
-            return day is { } number ? $"Ves solo {what}, {Labels.Day(month.AddDays(number - 1)).ToLower()}." : $"Ves solo {what}.";
+            var what = category is { } id ? Store.CategoryName(id).ToLower() : null;
+            var when = day is { } number ? Labels.Day(month.AddDays(number - 1), inline: true) : null;
+            return what is null ? string.Format(Texts.FilteredByDay, when)
+                : when is null ? string.Format(Texts.FilteredByCategory, what)
+                : string.Format(Texts.FilteredByCategoryAndDay, what, when);
         }
     }
 
@@ -140,12 +144,12 @@ public partial class Home : IDisposable
     {
         var what = x switch
         {
-            TransferReadDto { Direction: TransferDirection.Incoming } t => $"De {t.Sender}",
-            TransferReadDto t => $"A {t.Addressee}",
+            TransferReadDto { Direction: TransferDirection.Incoming } t => string.Format(Texts.FromPerson, t.Sender),
+            TransferReadDto t => string.Format(Texts.ToPerson, t.Addressee),
             _ => Store.CategoryName(x.CategoryID)
         };
         var group = Store.GroupName(x.ExpensesGroupID);
-        return group is null ? what : $"{what}, para {group}";
+        return group is null ? what : string.Format(Texts.ForGroup, what, group);
     }
 
     public void Dispose() => Composer.Saved -= Refresh;

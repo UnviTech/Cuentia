@@ -1,6 +1,7 @@
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.ExpensesGroup;
 using Cuentia.Shared.DTOs.Settlement;
+using Cuentia.Shared.Resources;
 
 namespace Cuentia.Web.Services;
 
@@ -38,9 +39,9 @@ public record GroupBalance(int CurrencyID, decimal Mine, decimal Theirs, decimal
 
     public string Describe(Store store, string partner) => Owed switch
     {
-        0 => "Estáis en paz",
-        > 0 => $"{partner} te debe {store.Money(Owed, CurrencyID)}",
-        _ => $"Le debes {store.Money(-Owed, CurrencyID)} a {partner}"
+        0 => Texts.Even,
+        > 0 => string.Format(Texts.PartnerOwesYou, partner, store.Money(Owed, CurrencyID)),
+        _ => string.Format(Texts.YouOwePartner, store.Money(-Owed, CurrencyID), partner)
     };
 
     private static decimal Share(List<ExpenseReadDto> expenses) => expenses.Sum(x => x.PartnerShare ?? 0);

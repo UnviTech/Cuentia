@@ -1,9 +1,9 @@
 @page "/grupos"
 
-<PageTitle>Grupos, Cuentia</PageTitle>
+<PageTitle>@Texts.Groups, Cuentia</PageTitle>
 
 <div class="pagina">
-    <h1>Tus grupos</h1>
+    <h1>@Texts.YourGroups</h1>
     <p class="error" role="alert">@listError</p>
 
     <ul class="grupos">
@@ -15,27 +15,27 @@
                 <a href="grupos/@x.ID">
                     <GroupRing Mine="@(balance?.Mine ?? 0)" Theirs="@(balance?.Theirs ?? 0)" />
                     <strong>@x.Name</strong>
-                    <span>@(balance?.Describe(Store, partner) ?? $"Con {partner}, sin gastos todavía")@(GroupBalance.PendingOf(x, Session.User!.ID).Count > 0 ? ". Tienes un pago por confirmar" : null)</span>
+                    <span>@(balance?.Describe(Store, partner) ?? string.Format(Texts.WithPartnerNoExpenses, partner))@(GroupBalance.PendingOf(x, Session.User!.ID).Count > 0 ? $". {Texts.DueOne}" : null)</span>
                 </a>
             </li>
         }
     </ul>
 
     <form class="panel" @onsubmit="Create">
-        <h2>Crear un grupo</h2>
-        <p class="nota">Un grupo es siempre de dos personas. La otra necesita tener ya su cuenta en Cuentia.</p>
+        <h2>@Texts.CreateAGroup</h2>
+        <p class="nota">@Texts.GroupOfTwo</p>
         <div class="campos">
             <label class="campo">
-                <span>Nombre</span>
-                <input @bind="name" required maxlength="55" autocomplete="off" aria-label="Nombre del grupo" placeholder="El piso" />
+                <span>@Texts.Name</span>
+                <input @bind="name" required maxlength="55" autocomplete="off" aria-label="@Texts.GroupName" placeholder="@Texts.GroupNameExample" />
             </label>
             <label class="campo">
-                <span>Correo de la otra persona</span>
-                <input type="email" @bind="email" required maxlength="256" autocomplete="off" aria-label="Correo de la otra persona" />
+                <span>@Texts.PartnerEmail</span>
+                <input type="email" @bind="email" required maxlength="256" autocomplete="off" aria-label="@Texts.PartnerEmail" />
             </label>
             <label class="campo">
-                <span>Gastos sobre todo de</span>
-                <select @bind="categoryID" aria-label="Categoría">
+                <span>@Texts.MostlyExpensesOf</span>
+                <select @bind="categoryID" aria-label="@Texts.Category">
                     @foreach (var x in Store.Categories)
                     {
                         <option value="@x.ID">@Labels.Category(x.Name)</option>
@@ -44,6 +44,6 @@
             </label>
         </div>
         <p class="error" role="alert">@error</p>
-        <button class="boton" disabled="@busy">@(busy ? "Creando…" : "Crear grupo")</button>
+        <button class="boton" disabled="@busy">@(busy ? Texts.Creating : Texts.CreateGroup)</button>
     </form>
 </div>

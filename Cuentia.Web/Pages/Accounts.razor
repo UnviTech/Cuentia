@@ -1,16 +1,16 @@
 @page "/cuentas"
 
-<PageTitle>Cuentas, Cuentia</PageTitle>
+<PageTitle>@Texts.Accounts, Cuentia</PageTitle>
 
 <div class="pagina">
     <div class="cabecera">
-        <h1>Tus cuentas</h1>
+        <h1>@Texts.YourAccounts</h1>
         @if (!adding && Store.Accounts.Count > 0)
         {
-            <button type="button" class="boton" @onclick="() => { adding = true; open = 0; }">Añadir cuenta</button>
+            <button type="button" class="boton" @onclick="() => { adding = true; open = 0; }">@Texts.AddAccount</button>
         }
     </div>
-    <p class="nota">Solo las ves tú. Quien comparte un grupo contigo ve los gastos del grupo, pero no desde qué cuenta los pagas.</p>
+    <p class="nota">@Texts.AccountsPrivacy</p>
 
     @if (adding || Store.Accounts.Count == 0)
     {
@@ -25,7 +25,7 @@
                 {
                     <div class="panel">
                         <AccountForm Editing="x" OnSaved="Close" OnCancel="Close" />
-                        <ConfirmDelete Question="@($"¿Eliminar «{x.AccountName}»?")" OnConfirm="() => Remove(x)" />
+                        <ConfirmDelete Question="@(string.Format(Texts.DeleteQuestion, x.AccountName))" OnConfirm="() => Remove(x)" />
                         <p class="error" role="alert">@error</p>
                     </div>
                 }
@@ -36,7 +36,7 @@
                         <p class="tarjeta-banco">@x.Provider</p>
                         <p class="tarjeta-saldo" style="--letras:@Store.Money(x.Amount, x.CurrencyID).Length">@Store.Money(x.Amount, x.CurrencyID)</p>
                         <p class="tarjeta-iban">@Labels.Iban(x.IBAN)</p>
-                        <button type="button" class="enlace" @onclick="() => { open = x.ID; adding = false; error = null; }">Editar<span class="oculto"> @x.AccountName</span></button>
+                        <button type="button" class="enlace" @onclick="() => { open = x.ID; adding = false; error = null; }">@Texts.Edit<span class="oculto"> @x.AccountName</span></button>
                     </div>
                 }
             </li>

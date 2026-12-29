@@ -1,20 +1,20 @@
 @page "/entrar"
 @layout PublicLayout
 
-<PageTitle>Entrar en Cuentia</PageTitle>
+<PageTitle>@Texts.LogInTitle</PageTitle>
 
 <form class="acceso" @onsubmit="Submit">
-    <h1>Cuentas claras entre dos</h1>
+    <h1>@Texts.LogInHeading</h1>
     @if (Session.Expired)
     {
-        <p>Tu sesión ha caducado. Vuelve a entrar para seguir.</p>
+        <p>@Texts.SessionExpiredContinue</p>
     }
     <label class="campo">
-        <span>Correo</span>
-        <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="Correo electrónico" />
+        <span>@Texts.Email</span>
+        <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="@Texts.EmailAddress" />
     </label>
     <PasswordField @bind-Value="dto.Password" Autocomplete="current-password" />
     <p class="error" role="alert">@error</p>
-    <button class="boton ancho-total" disabled="@busy">@(busy ? "Entrando…" : "Entrar")</button>
-    <p>¿Es tu primera vez? <a href="registro">Crear una cuenta</a></p>
+    <button class="boton ancho-total" disabled="@busy">@(busy ? Texts.LoggingIn : Texts.LogIn)</button>
+    <p>@Texts.FirstTime <a href="registro">@Texts.CreateAnAccount</a></p>
 </form>

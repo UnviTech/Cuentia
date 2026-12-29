@@ -29,7 +29,7 @@ public partial class Admin
         }
         catch (ApiException ex)
         {
-            listError = ErrorText.Translate(ex.Message);
+            listError = ex.Message;
         }
     }
 
@@ -46,7 +46,7 @@ public partial class Admin
         }
         catch (ApiException ex)
         {
-            error = ErrorText.Translate(ex.Message);
+            error = ex.Message;
         }
         busy = false;
     }
@@ -62,7 +62,7 @@ public partial class Admin
         }
         catch (ApiException ex)
         {
-            error = ErrorText.Translate(ex.Message);
+            error = ex.Message;
         }
         busy = false;
     }
@@ -78,7 +78,7 @@ public partial class Admin
         }
         catch (ApiException ex)
         {
-            error = ErrorText.Translate(ex.Message);
+            error = ex.Message;
         }
         busy = false;
     }

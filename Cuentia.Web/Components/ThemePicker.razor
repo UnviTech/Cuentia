@@ -1,9 +1,9 @@
-<button type="button" class="abrir-temas" aria-label="Cambiar tema" title="Cambiar tema" @onclick="Open"><i></i><i></i><i></i></button>
+<button type="button" class="abrir-temas" aria-label="@Texts.ChangeTheme" title="@Texts.ChangeTheme" @onclick="Open"><i></i><i></i><i></i></button>
 
 <dialog @ref="dialog" class="hoja temas" aria-labelledby="titulo-temas">
     <div class="apunte-cabecera">
-        <h2 id="titulo-temas">Elige tu tema</h2>
-        <button type="button" class="redondo" aria-label="Cerrar" @onclick="Close"><Icon Name="cerrar" /></button>
+        <h2 id="titulo-temas">@Texts.ChooseTheme</h2>
+        <button type="button" class="redondo" aria-label="@Texts.Close" @onclick="Close"><Icon Name="cerrar" /></button>
     </div>
     <div class="temas-lista" role="group" aria-labelledby="titulo-temas">
         @foreach (var (id, name) in Themes)
@@ -15,5 +15,5 @@
             </button>
         }
     </div>
-    <p class="nota">Se guarda en este dispositivo.</p>
+    <p class="nota">@Texts.SavedOnDevice</p>
 </dialog>

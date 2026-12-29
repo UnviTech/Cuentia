@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.Currency;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -39,7 +40,7 @@ public class CurrencyService : ICurrencyService
             .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Currency with ID {ID} not found.");
+            ?? throw new NotFoundException($"Currency with ID {ID} not found.", Texts.CurrencyNotFound);
 
         return _mapper.Map<CurrencyReadWithRelationsDto>(currency);
     }
@@ -49,7 +50,7 @@ public class CurrencyService : ICurrencyService
         var currency = await _context.Currencies
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Currency with ID {ID} not found.");
+            ?? throw new NotFoundException($"Currency with ID {ID} not found.", Texts.CurrencyNotFound);
 
         return _mapper.Map<CurrencyReadDto>(currency);
     }
@@ -58,7 +59,7 @@ public class CurrencyService : ICurrencyService
     {
         var exists = await _context.Currencies.AnyAsync(x => x.CodeISO == dto.CodeISO || x.Name == dto.Name);
         if (exists)
-            throw new BadRequestException("Currency with the same code or name already exists.");
+            throw new BadRequestException("Currency with the same code or name already exists.", Texts.CurrencyExists);
 
         var currency = _mapper.Map<Currency>(dto);
 
@@ -74,7 +75,7 @@ public class CurrencyService : ICurrencyService
     {
         var currency = await _context.Currencies
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Currency with ID {ID} not found.");
+            ?? throw new NotFoundException($"Currency with ID {ID} not found.", Texts.CurrencyNotFound);
 
         _context.Currencies.Remove(currency);
         await _context.SaveChangesAsync();

@@ -1,13 +1,13 @@
 @page "/grupos/{ID:int}"
 
-<PageTitle>@(group?.Name ?? "Grupo"), Cuentia</PageTitle>
+<PageTitle>@(group?.Name ?? Texts.Group), Cuentia</PageTitle>
 
 @if (group is null)
 {
     <div class="pagina">
-        <h1>@(error is null ? "Abriendo el grupo…" : "No se puede abrir este grupo")</h1>
+        <h1>@(error is null ? Texts.OpeningGroup : Texts.GroupUnavailable)</h1>
         <p>@error</p>
-        <p><a href="grupos">Ver tus grupos</a></p>
+        <p><a href="grupos">@Texts.SeeYourGroups</a></p>
     </div>
 }
 else
@@ -17,11 +17,11 @@ else
         {
             <form class="renombrar" @onsubmit="Rename">
                 <label class="campo">
-                    <span>Nombre del grupo</span>
-                    <input @bind="name" required maxlength="55" autocomplete="off" aria-label="Nombre del grupo" />
+                    <span>@Texts.GroupName</span>
+                    <input @bind="name" required maxlength="55" autocomplete="off" aria-label="@Texts.GroupName" />
                 </label>
-                <button class="boton">Guardar cambios</button>
-                <button type="button" class="enlace" @onclick="() => renaming = false">Cancelar</button>
+                <button class="boton">@Texts.SaveChanges</button>
+                <button type="button" class="enlace" @onclick="() => renaming = false">@Texts.Cancel</button>
             </form>
         }
         else
@@ -32,10 +32,10 @@ else
         @foreach (var x in balances.DefaultIfEmpty(new GroupBalance(0, 0, 0, 0)))
         {
             <div class="balance">
-                <p class="parte tuyo">Tú <strong>@(balances.Count == 0 ? "Nada" : Store.Money(x.Mine, x.CurrencyID))</strong></p>
+                <p class="parte tuyo">@Texts.You <strong>@(balances.Count == 0 ? Texts.Nothing : Store.Money(x.Mine, x.CurrencyID))</strong></p>
                 <GroupRing Mine="x.Mine" Theirs="x.Theirs" />
-                <p class="parte suyo">@partner <strong>@(balances.Count == 0 ? "Nada" : Store.Money(x.Theirs, x.CurrencyID))</strong></p>
-                <p class="balance-frase">@(balances.Count == 0 ? "Todavía no hay gastos en este grupo" : x.Describe(Store, partner))</p>
+                <p class="parte suyo">@partner <strong>@(balances.Count == 0 ? Texts.Nothing : Store.Money(x.Theirs, x.CurrencyID))</strong></p>
+                <p class="balance-frase">@(balances.Count == 0 ? Texts.NoGroupExpenses : x.Describe(Store, partner))</p>
             </div>
             @if (settling == x.CurrencyID && x.Owed != 0)
             {
@@ -43,30 +43,30 @@ else
             }
             else if (x.Owed != 0)
             {
-                <button type="button" class="boton" @onclick="() => (settling, confirming) = (x.CurrencyID, 0)">Saldar</button>
+                <button type="button" class="boton" @onclick="() => (settling, confirming) = (x.CurrencyID, 0)">@Texts.SettleUp</button>
             }
         }
         @foreach (var x in GroupBalance.PendingOf(group, Me))
         {
             <div class="por-saldar" @key="x.ID">
-                <p>@(x.PayerID == Me ? $"{partner} ha apuntado que le pagaste {Store.Money(x.Amount, x.CurrencyID)}. ¿Desde qué cuenta?" : $"{partner} te ha pagado {Store.Money(x.Amount, x.CurrencyID)}. ¿En qué cuenta?")</p>
+                <p>@(x.PayerID == Me ? string.Format(Texts.PartnerSaysYouPaid, partner, Store.Money(x.Amount, x.CurrencyID)) : string.Format(Texts.PartnerPaidYou, partner, Store.Money(x.Amount, x.CurrencyID)))</p>
                 @if (confirming == x.ID)
                 {
                     <SettleForm GroupID="ID" PartnerID="PartnerID" Partner="@partner" Pending="x" OnSaved="CloseSettle" OnCancel="CloseSettle" />
                 }
                 else
                 {
-                    <button type="button" class="boton" @onclick="() => (settling, confirming) = (0, x.ID)">Confirmar pago</button>
+                    <button type="button" class="boton" @onclick="() => (settling, confirming) = (0, x.ID)">@Texts.ConfirmPayment</button>
                 }
             </div>
         }
-        <button type="button" class="@(balances.Exists(x => x.Owed != 0) ? "enlace" : "boton")" @onclick="() => Composer.Open(groupID: ID)">Apuntar en @group.Name</button>
+        <button type="button" class="@(balances.Exists(x => x.Owed != 0) ? "enlace" : "boton")" @onclick="() => Composer.Open(groupID: ID)">@string.Format(Texts.AddToGroup, group.Name)</button>
     </section>
 
     <div class="pagina charla">
         @if (group.Transfers.Count > 0)
         {
-            <p class="nota">Las transferencias, en el centro, no cuentan en lo que os debéis.</p>
+            <p class="nota">@Texts.TransfersNotCounted</p>
         }
         @foreach (var day in Timeline.GroupBy(x => x.Date.Date))
         {
@@ -78,13 +78,13 @@ else
                     {
                         <li @key="@((typeof(SettlementReadDto), settlement.ID))" class="pago">
                             <div class="globo">
-                                <span class="concepto">@(settlement.PayerID == Me ? $"Saldaste con {partner}" : $"{partner} saldó contigo")</span>
+                                <span class="concepto">@(settlement.PayerID == Me ? string.Format(Texts.YouSettledWith, partner) : string.Format(Texts.PartnerSettledWithYou, partner))</span>
                                 <strong>@Store.Money(settlement.Amount, settlement.CurrencyID)</strong>
                                 @if (WaitingText(settlement) is { } waiting)
                                 {
                                     <span class="reparto">@waiting</span>
                                 }
-                                <ConfirmDelete Label="Deshacer" ConfirmLabel="Sí, deshacer" Question="¿Deshacer este pago? Volverán la deuda y los saldos." OnConfirm="() => Undo(settlement)" />
+                                <ConfirmDelete Label="@Texts.Undo" ConfirmLabel="@Texts.YesUndo" Question="@Texts.UndoQuestion" OnConfirm="() => Undo(settlement)" />
                             </div>
                         </li>
                         continue;
@@ -94,11 +94,11 @@ else
                     <li @key="@((x.GetType(), x.ID))" class="@(x is TransferReadDto ? "pago" : mine ? "tuyo" : "suyo")">
                         @if (mine)
                         {
-                            <button type="button" class="globo" @onclick="() => Composer.Open(x)"><GroupMovement Movement="x" PaidBy="Tú pagaste" Split="@SplitText(x)" /></button>
+                            <button type="button" class="globo" @onclick="() => Composer.Open(x)"><GroupMovement Movement="x" PaidBy="@Texts.YouPaid" Split="@SplitText(x)" /></button>
                         }
                         else
                         {
-                            <div class="globo"><GroupMovement Movement="x" PaidBy="@($"{partner} pagó")" Split="@SplitText(x)" /></div>
+                            <div class="globo"><GroupMovement Movement="x" PaidBy="@(string.Format(Texts.PartnerPaid, partner))" Split="@SplitText(x)" /></div>
                         }
                     </li>
                 }
@@ -108,8 +108,8 @@ else
         @if (group.OwnerID == Me)
         {
             <div class="pie">
-                <button type="button" class="enlace" @onclick="() => { name = group.Name; renaming = true; }">Cambiar nombre</button>
-                <ConfirmDelete Label="Eliminar grupo" Question="@($"¿Eliminar el grupo «{group.Name}»?")" OnConfirm="Remove" />
+                <button type="button" class="enlace" @onclick="() => { name = group.Name; renaming = true; }">@Texts.Rename</button>
+                <ConfirmDelete Label="@Texts.DeleteGroup" Question="@(string.Format(Texts.DeleteGroupQuestion, group.Name))" OnConfirm="Remove" />
             </div>
         }
         <p class="error" role="alert">@error</p>

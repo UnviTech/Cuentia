@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.Account;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -41,7 +42,7 @@ public class AccountService : IAccountService
             .Include(x => x.Expenses)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Account with ID {ID} not found.");
+            ?? throw new NotFoundException($"Account with ID {ID} not found.", Texts.AccountNotFound);
 
         EnsureOwner(account);
 
@@ -53,7 +54,7 @@ public class AccountService : IAccountService
         var account = await _context.Accounts
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Account with ID {ID} not found.");
+            ?? throw new NotFoundException($"Account with ID {ID} not found.", Texts.AccountNotFound);
 
         EnsureOwner(account);
 
@@ -63,11 +64,11 @@ public class AccountService : IAccountService
     public async Task<AccountReadDto> Create(AccountCreateDto dto)
     {
         if (dto.Amount < 0)
-            throw new BadRequestException("Amount cannot be negative.");
+            throw new BadRequestException("Amount cannot be negative.", Texts.BalanceNegative);
 
         var duplicate = await _context.Accounts.AnyAsync(x => x.IBAN == dto.IBAN);
         if (duplicate)
-            throw new BadRequestException("Account with the same IBAN already exists.");
+            throw new BadRequestException("Account with the same IBAN already exists.", Texts.AccountIbanExists);
 
         await EnsureCurrencyExists(dto.CurrencyID);
 
@@ -86,7 +87,7 @@ public class AccountService : IAccountService
     {
         var account = await _context.Accounts
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Account with ID {ID} not found.");
+            ?? throw new NotFoundException($"Account with ID {ID} not found.", Texts.AccountNotFound);
 
         EnsureOwner(account);
 
@@ -98,7 +99,7 @@ public class AccountService : IAccountService
                 || await _context.Transfers.AnyAsync(x => x.AccountID == ID)
                 || await _context.PlannedExpenses.AnyAsync(x => x.AccountID == ID);
             if (hasMovements)
-                throw new BadRequestException("The currency cannot be changed because the account has movements.");
+                throw new BadRequestException("The currency cannot be changed because the account has movements.", Texts.AccountCurrencyLocked);
 
             account.CurrencyID = dto.CurrencyID.Value;
         }
@@ -111,7 +112,7 @@ public class AccountService : IAccountService
 
         var duplicate = await _context.Accounts.AnyAsync(x => x.IBAN == account.IBAN && x.ID != ID);
         if (duplicate)
-            throw new BadRequestException("Account with the same IBAN already exists.");
+            throw new BadRequestException("Account with the same IBAN already exists.", Texts.AccountIbanExists);
 
         await _context.SaveChangesAsync();
 
@@ -124,7 +125,7 @@ public class AccountService : IAccountService
     {
         var account = await _context.Accounts
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Account with ID {ID} not found.");
+            ?? throw new NotFoundException($"Account with ID {ID} not found.", Texts.AccountNotFound);
 
         EnsureOwner(account);
 
@@ -139,13 +140,13 @@ public class AccountService : IAccountService
     private async Task EnsureCurrencyExists(int currencyID)
     {
         var exists = await _context.Currencies.AnyAsync(x => x.ID == currencyID);
-        if (!exists) throw new NotFoundException($"Currency with ID {currencyID} not found.");
+        if (!exists) throw new NotFoundException($"Currency with ID {currencyID} not found.", Texts.CurrencyNotFound);
     }
 
     private void EnsureOwner(Account account)
     {
         if (account.UserID != _currentUser.ID)
-            throw new ForbiddenException("The account belongs to another user.");
+            throw new ForbiddenException("The account belongs to another user.", Texts.AccountOfAnotherUser);
     }
     #endregion
 }

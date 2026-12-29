@@ -1,5 +1,6 @@
 ﻿using Cuentia.Shared.Responses;
 using Cuentia.Domain.Exceptions;
+using Cuentia.Shared.Resources;
 
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -37,23 +38,24 @@ public class CatchExceptionMiddleware
     /// Convierte una excepción en una respuesta JSON.
     /// Los errores inesperados se registran completos, pero al cliente solo se le envía un mensaje genérico
     /// para no exponer detalles internos (SQL, servidor, etc.).
+    /// El cliente recibe el texto en su idioma; el log, el mensaje en inglés.
     /// </summary>
     private Task HandleExceptionAsync(HttpContext http, Exception ex)
     {
         var (statusCode, message) = ex switch
         {
-            BadRequestException => (400, ex.Message),
-            ForbiddenException => (403, ex.Message),
-            NotFoundException => (404, ex.Message),
+            BadRequestException x => (400, x.Text),
+            ForbiddenException x => (403, x.Text),
+            NotFoundException x => (404, x.Text),
             DbUpdateConcurrencyException
-                => (409, "The resource was modified by another request. Reload it and try again."),
+                => (409, Texts.ConcurrencyConflict),
             // 547: restricción de clave foránea
             DbUpdateException { InnerException: SqlException { Number: 547 } }
-                => (400, "The operation is not allowed because the resource is related to other data."),
+                => (400, Texts.RelatedData),
             // 2601 y 2627: índice o restricción única
             DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } }
-                => (400, "A resource with the same data already exists."),
-            _ => (500, "An unexpected error occurred.")
+                => (400, Texts.DuplicateData),
+            _ => (500, Texts.UnexpectedError)
         };
 
         if (statusCode == 500)

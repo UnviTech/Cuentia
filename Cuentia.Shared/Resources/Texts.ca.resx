@@ -1,0 +1,915 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Errores de la API -->
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>El servidor ha fallat. Torna-ho a provar d'aquí a una estona.</value>
+  </data>
+  <data name="InvalidData" xml:space="preserve">
+    <value>No s'ha pogut desar. Revisa les dades i torna-ho a provar.</value>
+  </data>
+  <data name="ConcurrencyConflict" xml:space="preserve">
+    <value>Algú ha canviat aquest moviment alhora. Torna a carregar la pàgina i prova-ho de nou.</value>
+  </data>
+  <data name="RelatedData" xml:space="preserve">
+    <value>No es pot eliminar perquè té moviments o despeses previstes. Elimina'ls abans.</value>
+  </data>
+  <data name="DuplicateData" xml:space="preserve">
+    <value>Ja existeix alguna cosa amb aquestes mateixes dades. Canvia-les i torna-ho a provar.</value>
+  </data>
+  <data name="SessionInvalid" xml:space="preserve">
+    <value>La sessió ja no és vàlida. Torna a iniciar la sessió.</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>El correu o la contrasenya no coincideixen. Després de cinc intents, el compte es bloqueja cinc minuts.</value>
+  </data>
+  <data name="UserNotFound" xml:space="preserve">
+    <value>Aquest usuari ja no existeix. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="UserEmailNotFound" xml:space="preserve">
+    <value>No hi ha ningú a Cuentia amb aquest correu. Demana-li que primer creï el seu compte.</value>
+  </data>
+  <data name="UserEmailExists" xml:space="preserve">
+    <value>Ja hi ha un compte amb aquest correu. Prova d'entrar.</value>
+  </data>
+  <data name="UserNameTaken" xml:space="preserve">
+    <value>Aquest nom ja està en ús. Tria'n un altre.</value>
+  </data>
+  <data name="UserNameInvalid" xml:space="preserve">
+    <value>El nom només pot portar lletres sense accent, números i els signes - . _ @ +</value>
+  </data>
+  <data name="PasswordWeak" xml:space="preserve">
+    <value>La contrasenya necessita sis caràcters o més, amb una majúscula, una minúscula, un número i un signe.</value>
+  </data>
+  <data name="UserDeleteFailed" xml:space="preserve">
+    <value>No s'ha pogut eliminar l'usuari. Torna-ho a provar.</value>
+  </data>
+  <data name="UserNotYou" xml:space="preserve">
+    <value>Només pots accedir al teu propi usuari.</value>
+  </data>
+  <data name="OwnRoleChange" xml:space="preserve">
+    <value>No pots canviar el teu propi rol. Demana-ho a un altre administrador.</value>
+  </data>
+  <data name="AccountNotFound" xml:space="preserve">
+    <value>Aquest compte ja no existeix. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="AccountIbanExists" xml:space="preserve">
+    <value>Ja hi ha un compte amb aquest IBAN.</value>
+  </data>
+  <data name="AccountCurrencyLocked" xml:space="preserve">
+    <value>La moneda no es pot canviar perquè el compte ja té moviments o despeses previstes.</value>
+  </data>
+  <data name="AccountOfAnotherUser" xml:space="preserve">
+    <value>Aquest compte és d'una altra persona. Tria'n un de teu.</value>
+  </data>
+  <data name="BalanceNegative" xml:space="preserve">
+    <value>El saldo no pot ser negatiu.</value>
+  </data>
+  <data name="CategoryNotFound" xml:space="preserve">
+    <value>Aquesta categoria ja no existeix. Tria'n una altra.</value>
+  </data>
+  <data name="CategoryExists" xml:space="preserve">
+    <value>Ja hi ha una categoria amb aquest nom.</value>
+  </data>
+  <data name="CurrencyNotFound" xml:space="preserve">
+    <value>Aquesta moneda ja no existeix. Tria'n una altra.</value>
+  </data>
+  <data name="CurrencyExists" xml:space="preserve">
+    <value>Ja hi ha una moneda amb aquest codi o aquest nom.</value>
+  </data>
+  <data name="PaymentMethodNotFound" xml:space="preserve">
+    <value>Aquest mètode de pagament ja no existeix. Tria'n un altre.</value>
+  </data>
+  <data name="PaymentMethodExists" xml:space="preserve">
+    <value>Ja hi ha un mètode de pagament d'aquest tipus i proveïdor.</value>
+  </data>
+  <data name="LanguageNotFound" xml:space="preserve">
+    <value>Aquest idioma no existeix. Tria'n un altre.</value>
+  </data>
+  <data name="LanguageExists" xml:space="preserve">
+    <value>Ja hi ha un idioma amb aquest codi.</value>
+  </data>
+  <data name="LanguageUpdateFailed" xml:space="preserve">
+    <value>No s'ha pogut canviar l'idioma. Torna-ho a provar.</value>
+  </data>
+  <data name="ExpenseNotFound" xml:space="preserve">
+    <value>Aquesta despesa ja no existeix. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="TransferNotFound" xml:space="preserve">
+    <value>Aquesta transferència ja no existeix. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="TransferSettlesDebt" xml:space="preserve">
+    <value>Aquest pagament liquida un deute. Desfés-lo des del seu grup.</value>
+  </data>
+  <data name="MovementOfAnotherUser" xml:space="preserve">
+    <value>Aquest moviment és d'una altra persona.</value>
+  </data>
+  <data name="MovementCurrencyMismatch" xml:space="preserve">
+    <value>El moviment i el compte han de fer servir la mateixa moneda.</value>
+  </data>
+  <data name="AmountNotPositive" xml:space="preserve">
+    <value>Escriu un import més gran que zero.</value>
+  </data>
+  <data name="DateRequired" xml:space="preserve">
+    <value>Tria una data.</value>
+  </data>
+  <data name="PartnerShareTooHigh" xml:space="preserve">
+    <value>La part de l'altra persona no pot ser més gran que l'import.</value>
+  </data>
+  <data name="PlannedNotFound" xml:space="preserve">
+    <value>Aquesta despesa ja no està prevista. Potser ja s'ha pagat: torna a carregar la pàgina.</value>
+  </data>
+  <data name="PlannedAlreadyPaid" xml:space="preserve">
+    <value>Aquest pagament ja està confirmat o ha canviat de data. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="PlannedAccountRequired" xml:space="preserve">
+    <value>Tria des de quin compte teu ho pagues.</value>
+  </data>
+  <data name="GroupNotFound" xml:space="preserve">
+    <value>Aquest grup ja no existeix. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="GroupNotMember" xml:space="preserve">
+    <value>No participes en aquest grup.</value>
+  </data>
+  <data name="GroupOnlyOwner" xml:space="preserve">
+    <value>Només qui va crear el grup el pot canviar.</value>
+  </data>
+  <data name="GroupGuestIsOwner" xml:space="preserve">
+    <value>Aquest és el teu correu. Escriu el de l'altra persona.</value>
+  </data>
+  <data name="SettlementNotFound" xml:space="preserve">
+    <value>Aquest pagament ja no existeix: algú l'ha desfet. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="SettlementPayerNotMember" xml:space="preserve">
+    <value>Qui paga no participa en aquest grup.</value>
+  </data>
+  <data name="SettlementExceedsDebt" xml:space="preserve">
+    <value>El deute ha canviat o és més petit que aquest import. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="SettlementAlreadyConfirmed" xml:space="preserve">
+    <value>Ja havies confirmat aquest pagament. Torna a carregar la pàgina.</value>
+  </data>
+
+  <!-- Validación de los DTOs. {0} es el nombre del campo -->
+  <data name="ValidationRequired" xml:space="preserve">
+    <value>El camp {0} és obligatori.</value>
+  </data>
+  <data name="ValidationLength" xml:space="preserve">
+    <value>El camp {0} admet {1} caràcters com a màxim.</value>
+  </data>
+  <data name="ValidationLengthBetween" xml:space="preserve">
+    <value>El camp {0} ha de tenir entre {2} i {1} caràcters.</value>
+  </data>
+  <data name="ValidationEmail" xml:space="preserve">
+    <value>El camp {0} no és un correu vàlid.</value>
+  </data>
+  <data name="ValidationRange" xml:space="preserve">
+    <value>El camp {0} ha d'estar entre {1} i {2}.</value>
+  </data>
+
+  <!-- Comunes en la web -->
+  <data name="NoConnection" xml:space="preserve">
+    <value>No hi ha connexió amb el servidor. Comprova la xarxa i torna-ho a provar.</value>
+  </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>La teva sessió ha caducat. Torna a entrar.</value>
+  </data>
+  <data name="Accounts" xml:space="preserve">
+    <value>Comptes</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Grups</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="Movements" xml:space="preserve">
+    <value>Moviments</value>
+  </data>
+  <data name="Planned" xml:space="preserve">
+    <value>Previstos</value>
+  </data>
+  <data name="Administration" xml:space="preserve">
+    <value>Administració</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Moneda</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Mètode</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>Mètode de pagament</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Correu</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Correu electrònic</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Contrasenya</value>
+  </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Mostra la contrasenya</value>
+  </data>
+  <data name="HidePassword" xml:space="preserve">
+    <value>Amaga la contrasenya</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Tanca</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel·la</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edita</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="YesDelete" xml:space="preserve">
+    <value>Sí, elimina</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>Desa els canvis</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>S'està desant…</value>
+  </data>
+  <data name="DeleteQuestion" xml:space="preserve">
+    <value>Vols eliminar «{0}»?</value>
+  </data>
+  <data name="AmountInvalid" xml:space="preserve">
+    <value>Escriu un import més gran que zero, per exemple 24,50.</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Tu</value>
+  </data>
+
+  <!-- Barra y carga -->
+  <data name="Sections" xml:space="preserve">
+    <value>Seccions</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>Tanca la sessió</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>No s'han pogut carregar les teves dades</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Torna-ho a provar</value>
+  </data>
+  <data name="LoadingAccounts" xml:space="preserve">
+    <value>S'estan carregant els teus comptes…</value>
+  </data>
+
+  <!-- Temas -->
+  <data name="ChangeTheme" xml:space="preserve">
+    <value>Canvia el tema</value>
+  </data>
+  <data name="ChooseTheme" xml:space="preserve">
+    <value>Tria el teu tema</value>
+  </data>
+  <data name="SavedOnDevice" xml:space="preserve">
+    <value>Es desa en aquest dispositiu.</value>
+  </data>
+  <data name="ThemeOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="ThemeVerbena" xml:space="preserve">
+    <value>Revetlla</value>
+  </data>
+  <data name="ThemeSandia" xml:space="preserve">
+    <value>Síndria</value>
+  </data>
+  <data name="ThemePiscina" xml:space="preserve">
+    <value>Piscina</value>
+  </data>
+  <data name="ThemeNaranjada" xml:space="preserve">
+    <value>Taronjada</value>
+  </data>
+  <data name="ThemeBosque" xml:space="preserve">
+    <value>Bosc</value>
+  </data>
+
+  <!-- Cuentas -->
+  <data name="YourAccounts" xml:space="preserve">
+    <value>Els teus comptes</value>
+  </data>
+  <data name="AddAccount" xml:space="preserve">
+    <value>Afegeix un compte</value>
+  </data>
+  <data name="AccountsPrivacy" xml:space="preserve">
+    <value>Només els veus tu. Qui comparteix un grup amb tu veu les despeses del grup, però no des de quin compte les pagues.</value>
+  </data>
+  <data name="AccountNameExample" xml:space="preserve">
+    <value>Nòmina</value>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>Banc</value>
+  </data>
+  <data name="CurrentBalance" xml:space="preserve">
+    <value>Saldo actual</value>
+  </data>
+  <data name="BalanceInvalid" xml:space="preserve">
+    <value>Escriu el saldo amb números, per exemple 1.250,00. No pot ser negatiu.</value>
+  </data>
+
+  <!-- Administración -->
+  <data name="SearchByEmail" xml:space="preserve">
+    <value>Cerca per correu</value>
+  </data>
+  <data name="EmailExample" xml:space="preserve">
+    <value>nom@correu.com</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="Administrator" xml:space="preserve">
+    <value>Administrador</value>
+  </data>
+  <data name="ThisIsYou" xml:space="preserve">
+    <value>Ets tu</value>
+  </data>
+  <data name="RevokeAdmin" xml:space="preserve">
+    <value>Treu admin</value>
+  </data>
+  <data name="GrantAdmin" xml:space="preserve">
+    <value>Fes admin</value>
+  </data>
+  <data name="RevokeAdminFrom" xml:space="preserve">
+    <value>a {0}</value>
+  </data>
+  <data name="GrantAdminTo" xml:space="preserve">
+    <value>a {0}</value>
+  </data>
+  <data name="DeleteUserName" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="SearchUsersHint" xml:space="preserve">
+    <value>Escriu un correu per cercar usuaris.</value>
+  </data>
+
+  <!-- Hoja de apuntar -->
+  <data name="MovementType" xml:space="preserve">
+    <value>Tipus de moviment</value>
+  </data>
+  <data name="KindSpent" xml:space="preserve">
+    <value>He gastat</value>
+  </data>
+  <data name="KindReceived" xml:space="preserve">
+    <value>He rebut</value>
+  </data>
+  <data name="KindSent" xml:space="preserve">
+    <value>He enviat</value>
+  </data>
+  <data name="WhatFor" xml:space="preserve">
+    <value>En què</value>
+  </data>
+  <data name="Concept" xml:space="preserve">
+    <value>Concepte</value>
+  </data>
+  <data name="FromWhom" xml:space="preserve">
+    <value>De qui</value>
+  </data>
+  <data name="ToWhom" xml:space="preserve">
+    <value>A qui</value>
+  </data>
+  <data name="Person" xml:space="preserve">
+    <value>Persona</value>
+  </data>
+  <data name="ForWhom" xml:space="preserve">
+    <value>Per a qui</value>
+  </data>
+  <data name="JustMe" xml:space="preserve">
+    <value>Només per a mi</value>
+  </data>
+  <data name="HowToSplit" xml:space="preserve">
+    <value>Com es reparteix</value>
+  </data>
+  <data name="SplitHalf" xml:space="preserve">
+    <value>A mitges</value>
+  </data>
+  <data name="SplitPercent" xml:space="preserve">
+    <value>Per percentatge</value>
+  </data>
+  <data name="SplitTheirs" xml:space="preserve">
+    <value>Tot de l'altra persona</value>
+  </data>
+  <data name="PartnerPercent" xml:space="preserve">
+    <value>Percentatge que posa l'altra persona</value>
+  </data>
+  <data name="PartnerWillOwe" xml:space="preserve">
+    <value>Pagues tu i l'altra persona et deurà {0}.</value>
+  </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>Es repeteix</value>
+  </data>
+  <data name="NextPayment" xml:space="preserve">
+    <value>Proper pagament</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Apunta</value>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Corregeix</value>
+  </data>
+  <data name="CorrectPlanned" xml:space="preserve">
+    <value>Corregeix el previst</value>
+  </data>
+  <data name="PlanExpense" xml:space="preserve">
+    <value>Preveu una despesa</value>
+  </data>
+  <data name="PlanVerb" xml:space="preserve">
+    <value>Preveu</value>
+  </data>
+  <data name="ConfirmPayment" xml:space="preserve">
+    <value>Confirma el pagament</value>
+  </data>
+  <data name="DoneAdded" xml:space="preserve">
+    <value>Apuntat: {0}, {1}</value>
+  </data>
+  <data name="DoneSaved" xml:space="preserve">
+    <value>Desat: {0}, {1}</value>
+  </data>
+  <data name="DonePlanned" xml:space="preserve">
+    <value>Previst: {0}, {1}</value>
+  </data>
+  <data name="DonePaid" xml:space="preserve">
+    <value>Pagat: {0}, {1}</value>
+  </data>
+  <data name="DoneDeleted" xml:space="preserve">
+    <value>Eliminat: {0}</value>
+  </data>
+  <data name="StopPlanningQuestion" xml:space="preserve">
+    <value>Vols deixar de preveure «{0}»? Els pagaments ja fets es queden.</value>
+  </data>
+  <data name="DueOn" xml:space="preserve">
+    <value>previst per a {0}</value>
+  </data>
+  <data name="DueOnInGroup" xml:space="preserve">
+    <value>previst per a {0}, a {1}</value>
+  </data>
+  <data name="AccountFirst" xml:space="preserve">
+    <value>Primer, un compte</value>
+  </data>
+  <data name="AccountFirstDetail" xml:space="preserve">
+    <value>Cada moviment surt d'un compte o hi entra. Afegeix el teu i torna a apuntar.</value>
+  </data>
+  <data name="GoToAccounts" xml:space="preserve">
+    <value>Ves als teus comptes</value>
+  </data>
+  <data name="NotNow" xml:space="preserve">
+    <value>Ara no</value>
+  </data>
+
+  <!-- Formatos de Labels -->
+  <data name="NoCategory" xml:space="preserve">
+    <value>Sense categoria</value>
+  </data>
+  <data name="CategoryFood" xml:space="preserve">
+    <value>Menjar</value>
+  </data>
+  <data name="CategoryTransport" xml:space="preserve">
+    <value>Transport</value>
+  </data>
+  <data name="CategoryUtilities" xml:space="preserve">
+    <value>Casa i factures</value>
+  </data>
+  <data name="CategoryEntertainment" xml:space="preserve">
+    <value>Oci</value>
+  </data>
+  <data name="CategoryHealth" xml:space="preserve">
+    <value>Salut</value>
+  </data>
+  <data name="CategoryEducation" xml:space="preserve">
+    <value>Educació</value>
+  </data>
+  <data name="CategoryShopping" xml:space="preserve">
+    <value>Compres</value>
+  </data>
+  <data name="CategoryOthers" xml:space="preserve">
+    <value>Altres</value>
+  </data>
+  <data name="CurrencyDollar" xml:space="preserve">
+    <value>Dòlar</value>
+  </data>
+  <data name="CurrencyEuro" xml:space="preserve">
+    <value>Euro</value>
+  </data>
+  <data name="CurrencyPound" xml:space="preserve">
+    <value>Lliura</value>
+  </data>
+  <data name="CurrencyYen" xml:space="preserve">
+    <value>Ien</value>
+  </data>
+  <data name="MethodCash" xml:space="preserve">
+    <value>efectiu</value>
+  </data>
+  <data name="MethodBankTransfer" xml:space="preserve">
+    <value>transferència {0}</value>
+  </data>
+  <data name="FrequencyOnce" xml:space="preserve">
+    <value>Una vegada</value>
+  </data>
+  <data name="FrequencyWeekly" xml:space="preserve">
+    <value>Cada setmana</value>
+  </data>
+  <data name="FrequencyMonthly" xml:space="preserve">
+    <value>Cada mes</value>
+  </data>
+  <data name="FrequencyYearly" xml:space="preserve">
+    <value>Cada any</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Avui</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Ahir</value>
+  </data>
+  <data name="Tomorrow" xml:space="preserve">
+    <value>Demà</value>
+  </data>
+  <data name="MonthAndYear" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+
+  <!-- Movimientos -->
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Comença pel teu compte del banc</value>
+  </data>
+  <data name="WelcomeDetail" xml:space="preserve">
+    <value>Digues a Cuentia des d'on pagues i quant tens. Després, cada despesa que apuntis es restarà sola.</value>
+  </data>
+  <data name="AddAnAccount" xml:space="preserve">
+    <value>Afegeix un compte</value>
+  </data>
+  <data name="PreviousMonth" xml:space="preserve">
+    <value>Mes anterior</value>
+  </data>
+  <data name="NextMonth" xml:space="preserve">
+    <value>Mes següent</value>
+  </data>
+  <data name="SpendingByDay" xml:space="preserve">
+    <value>Despesa de cada dia</value>
+  </data>
+  <data name="JustYours" xml:space="preserve">
+    <value>Només teu</value>
+  </data>
+  <data name="InGroups" xml:space="preserve">
+    <value>En grups</value>
+  </data>
+  <data name="MovementsOfMonth" xml:space="preserve">
+    <value>Moviments del mes</value>
+  </data>
+  <data name="FilterByCategory" xml:space="preserve">
+    <value>Filtra per categoria</value>
+  </data>
+  <data name="LoadingMovements" xml:space="preserve">
+    <value>S'estan carregant els moviments…</value>
+  </data>
+  <data name="NothingInMonth" xml:space="preserve">
+    <value>Res apuntat a {0}</value>
+  </data>
+  <data name="AddMovement" xml:space="preserve">
+    <value>Apunta un moviment</value>
+  </data>
+  <data name="SeeWholeMonth" xml:space="preserve">
+    <value>Mostra tot el mes</value>
+  </data>
+  <data name="SettledGroup" xml:space="preserve">
+    <value>Liquida {0}</value>
+  </data>
+  <data name="InYourAccounts" xml:space="preserve">
+    <value>Als teus comptes</value>
+  </data>
+  <data name="FreeAfterPlanned" xml:space="preserve">
+    <value>Lliure després dels previstos ({0})</value>
+  </data>
+  <data name="ComingUp" xml:space="preserve">
+    <value>Properament</value>
+  </data>
+  <data name="SeePlanned" xml:space="preserve">
+    <value>Mostra les despeses previstes</value>
+  </data>
+  <data name="DueOne" xml:space="preserve">
+    <value>Tens un pagament per confirmar</value>
+  </data>
+  <data name="DueMany" xml:space="preserve">
+    <value>Tens {0} pagaments per confirmar</value>
+  </data>
+  <data name="SpentPersonal" xml:space="preserve">
+    <value>És el que has gastat.</value>
+  </data>
+  <data name="SpentAllInGroups" xml:space="preserve">
+    <value>És el que has gastat, tot en grups.</value>
+  </data>
+  <data name="SpentPartlyInGroups" xml:space="preserve">
+    <value>És el que has gastat, {0} en grups.</value>
+  </data>
+  <data name="ReceivedInMonth" xml:space="preserve">
+    <value>T'han entrat {0}.</value>
+  </data>
+  <data name="FilteredByDay" xml:space="preserve">
+    <value>Només veus un dia, {0}.</value>
+  </data>
+  <data name="FilteredByCategory" xml:space="preserve">
+    <value>Només veus {0}.</value>
+  </data>
+  <data name="FilteredByCategoryAndDay" xml:space="preserve">
+    <value>Només veus {0}, {1}.</value>
+  </data>
+  <data name="FromPerson" xml:space="preserve">
+    <value>De {0}</value>
+  </data>
+  <data name="ToPerson" xml:space="preserve">
+    <value>A {0}</value>
+  </data>
+  <data name="ForGroup" xml:space="preserve">
+    <value>{0}, per a {1}</value>
+  </data>
+  <data name="InYear" xml:space="preserve">
+    <value>{0}, el {1}</value>
+  </data>
+
+  <!-- Previstos -->
+  <data name="PlannedExpenses" xml:space="preserve">
+    <value>Despeses previstes</value>
+  </data>
+  <data name="LoadingPlanned" xml:space="preserve">
+    <value>S'estan carregant les despeses previstes…</value>
+  </data>
+  <data name="PlannedEmptyTitle" xml:space="preserve">
+    <value>Apunta el que saps que pagaràs</value>
+  </data>
+  <data name="PlannedEmptyDetail" xml:space="preserve">
+    <value>El lloguer, la llum, una assegurança… Cuentia et dirà quant et queda lliure. Quan ho paguis, ho confirmes i es converteix en una despesa.</value>
+  </data>
+  <data name="PlannedByPartner" xml:space="preserve">
+    <value>Ho ha previst l'altra persona</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>Pagat</value>
+  </data>
+  <data name="ToConfirm" xml:space="preserve">
+    <value>Per confirmar</value>
+  </data>
+  <data name="ThisMonth" xml:space="preserve">
+    <value>Aquest mes</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Més endavant</value>
+  </data>
+  <data name="ForecastNothingPending" xml:space="preserve">
+    <value>És el que tens. No et queda res previst per pagar a {0}.</value>
+  </data>
+  <data name="ForecastShort" xml:space="preserve">
+    <value>No t'arriba per al que està previst a {0}: tens {1} i falten {2} per pagar.</value>
+  </data>
+  <data name="ForecastFree" xml:space="preserve">
+    <value>És el que et queda lliure: tens {1} i falten {2} per pagar a {0}.</value>
+  </data>
+
+  <!-- Grupos -->
+  <data name="YourGroups" xml:space="preserve">
+    <value>Els teus grups</value>
+  </data>
+  <data name="WithPartnerNoExpenses" xml:space="preserve">
+    <value>Amb {0}, encara sense despeses</value>
+  </data>
+  <data name="CreateAGroup" xml:space="preserve">
+    <value>Crea un grup</value>
+  </data>
+  <data name="CreateGroup" xml:space="preserve">
+    <value>Crea el grup</value>
+  </data>
+  <data name="Creating" xml:space="preserve">
+    <value>S'està creant…</value>
+  </data>
+  <data name="GroupOfTwo" xml:space="preserve">
+    <value>Un grup és sempre de dues persones. L'altra ja ha de tenir el seu compte a Cuentia.</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>Nom del grup</value>
+  </data>
+  <data name="GroupNameExample" xml:space="preserve">
+    <value>El pis</value>
+  </data>
+  <data name="PartnerEmail" xml:space="preserve">
+    <value>Correu de l'altra persona</value>
+  </data>
+  <data name="MostlyExpensesOf" xml:space="preserve">
+    <value>Despeses sobretot de</value>
+  </data>
+  <data name="Even" xml:space="preserve">
+    <value>Esteu en paus</value>
+  </data>
+  <data name="PartnerOwesYou" xml:space="preserve">
+    <value>{0} et deu {1}</value>
+  </data>
+  <data name="YouOwePartner" xml:space="preserve">
+    <value>Deus {0} a {1}</value>
+  </data>
+  <data name="OpeningGroup" xml:space="preserve">
+    <value>S'està obrint el grup…</value>
+  </data>
+  <data name="GroupUnavailable" xml:space="preserve">
+    <value>No es pot obrir aquest grup</value>
+  </data>
+  <data name="GroupUnavailableDetail" xml:space="preserve">
+    <value>Potser s'ha eliminat o no hi participes.</value>
+  </data>
+  <data name="SeeYourGroups" xml:space="preserve">
+    <value>Mostra els teus grups</value>
+  </data>
+  <data name="Nothing" xml:space="preserve">
+    <value>Res</value>
+  </data>
+  <data name="NoGroupExpenses" xml:space="preserve">
+    <value>Encara no hi ha despeses en aquest grup</value>
+  </data>
+  <data name="AddToGroup" xml:space="preserve">
+    <value>Apunta a {0}</value>
+  </data>
+  <data name="TransfersNotCounted" xml:space="preserve">
+    <value>Les transferències, al centre, no compten en el que us deveu.</value>
+  </data>
+  <data name="YouPaid" xml:space="preserve">
+    <value>Vas pagar tu</value>
+  </data>
+  <data name="PartnerPaid" xml:space="preserve">
+    <value>{0} va pagar</value>
+  </data>
+  <data name="SentTo" xml:space="preserve">
+    <value>{0} va enviar a {1}, {2}</value>
+  </data>
+  <data name="PartnerPuts" xml:space="preserve">
+    <value>{0} posa {1}</value>
+  </data>
+  <data name="YouPut" xml:space="preserve">
+    <value>Tu poses {0}</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Canvia el nom</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Elimina el grup</value>
+  </data>
+  <data name="DeleteGroupQuestion" xml:space="preserve">
+    <value>Vols eliminar el grup «{0}»?</value>
+  </data>
+
+  <!-- Saldar -->
+  <data name="SettleUp" xml:space="preserve">
+    <value>Liquida</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirma</value>
+  </data>
+  <data name="NeedAccountIn" xml:space="preserve">
+    <value>Necessites un compte en {0} per apuntar aquest pagament.</value>
+  </data>
+  <data name="AddItInAccounts" xml:space="preserve">
+    <value>Afegeix-lo als teus comptes</value>
+  </data>
+  <data name="FromYourAccount" xml:space="preserve">
+    <value>Des del teu compte</value>
+  </data>
+  <data name="ToYourAccount" xml:space="preserve">
+    <value>Al teu compte</value>
+  </data>
+  <data name="WillSubtractPartnerConfirms" xml:space="preserve">
+    <value>Es restarà del teu compte. {0} confirmarà en quin ho rep.</value>
+  </data>
+  <data name="WillAddPartnerConfirms" xml:space="preserve">
+    <value>Se sumarà al teu compte. {0} confirmarà des de quin ho va pagar.</value>
+  </data>
+  <data name="WillSubtract" xml:space="preserve">
+    <value>Es restarà del teu compte.</value>
+  </data>
+  <data name="WillAdd" xml:space="preserve">
+    <value>Se sumarà al teu compte.</value>
+  </data>
+  <data name="PartnerSaysYouPaid" xml:space="preserve">
+    <value>{0} ha apuntat que li vas pagar {1}. Des de quin compte?</value>
+  </data>
+  <data name="PartnerPaidYou" xml:space="preserve">
+    <value>{0} t'ha pagat {1}. A quin compte?</value>
+  </data>
+  <data name="YouSettledWith" xml:space="preserve">
+    <value>Vas liquidar amb {0}</value>
+  </data>
+  <data name="PartnerSettledWithYou" xml:space="preserve">
+    <value>{0} va liquidar amb tu</value>
+  </data>
+  <data name="WaitingForPartner" xml:space="preserve">
+    <value>Falta que {0} ho confirmi</value>
+  </data>
+  <data name="WaitingForYou" xml:space="preserve">
+    <value>Falta que ho confirmis</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Desfés</value>
+  </data>
+  <data name="YesUndo" xml:space="preserve">
+    <value>Sí, desfés</value>
+  </data>
+  <data name="UndoQuestion" xml:space="preserve">
+    <value>Vols desfer aquest pagament? Tornaran el deute i els saldos.</value>
+  </data>
+
+  <!-- Entrar y registro -->
+  <data name="LogInTitle" xml:space="preserve">
+    <value>Entra a Cuentia</value>
+  </data>
+  <data name="LogInHeading" xml:space="preserve">
+    <value>Comptes clars entre dos</value>
+  </data>
+  <data name="SessionExpiredContinue" xml:space="preserve">
+    <value>La teva sessió ha caducat. Torna a entrar per continuar.</value>
+  </data>
+  <data name="LoggingIn" xml:space="preserve">
+    <value>S'està entrant…</value>
+  </data>
+  <data name="LogIn" xml:space="preserve">
+    <value>Entra</value>
+  </data>
+  <data name="FirstTime" xml:space="preserve">
+    <value>És la teva primera vegada?</value>
+  </data>
+  <data name="CreateAnAccount" xml:space="preserve">
+    <value>Crea un compte</value>
+  </data>
+  <data name="RegisterTitle" xml:space="preserve">
+    <value>Crea un compte a Cuentia</value>
+  </data>
+  <data name="RegisterHeading" xml:space="preserve">
+    <value>Comença per tu</value>
+  </data>
+  <data name="UserName" xml:space="preserve">
+    <value>Nom d'usuari</value>
+  </data>
+  <data name="UserNameRule" xml:space="preserve">
+    <value>Sense espais ni accents.</value>
+  </data>
+  <data name="PasswordRule" xml:space="preserve">
+    <value>Sis caràcters o més, amb majúscula, minúscula, número i signe.</value>
+  </data>
+  <data name="CreatingAccount" xml:space="preserve">
+    <value>S'està creant el teu compte…</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Crea el compte</value>
+  </data>
+  <data name="AlreadyHaveIt" xml:space="preserve">
+    <value>Ja el tens?</value>
+  </data>
+
+  <!-- Página no encontrada -->
+  <data name="PageNotFound" xml:space="preserve">
+    <value>Pàgina no trobada</value>
+  </data>
+  <data name="PageDoesNotExist" xml:space="preserve">
+    <value>Aquesta pàgina no existeix</value>
+  </data>
+  <data name="OldLink" xml:space="preserve">
+    <value>Potser l'enllaç és antic.</value>
+  </data>
+  <data name="SeeYourMovements" xml:space="preserve">
+    <value>Mostra els teus moviments</value>
+  </data>
+</root>

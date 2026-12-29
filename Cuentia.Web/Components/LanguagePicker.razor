@@ -1,0 +1,9 @@
+<label class="idioma">
+    <span>@Texts.Language</span>
+    <select value="@Current" @onchange="Choose">
+        @foreach (var (id, name) in Languages)
+        {
+            <option value="@id" lang="@id">@name</option>
+        }
+    </select>
+</label>

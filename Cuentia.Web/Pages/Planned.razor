@@ -1,11 +1,11 @@
 @page "/previstos"
 
-<PageTitle>Previstos, Cuentia</PageTitle>
+<PageTitle>@Texts.Planned, Cuentia</PageTitle>
 
 <section class="bloque noche reserva" aria-labelledby="t-previstos">
     <div class="cabecera">
-        <h1 id="t-previstos">Gastos previstos</h1>
-        <button type="button" class="boton" @onclick="() => Composer.Plan()">Prever un gasto</button>
+        <h1 id="t-previstos">@Texts.PlannedExpenses</h1>
+        <button type="button" class="boton" @onclick="() => Composer.Plan()">@Texts.PlanExpense</button>
     </div>
     @foreach (var x in Forecasts)
     {
@@ -25,13 +25,13 @@
 
     @if (loading && Store.Planned.Count == 0)
     {
-        <p role="status">Cargando gastos previstos…</p>
+        <p role="status">@Texts.LoadingPlanned</p>
     }
     else if (Store.Planned.Count == 0)
     {
         <div class="vacio">
-            <h2>Apunta lo que sabes que vas a pagar</h2>
-            <p class="nota">El alquiler, la luz, un seguro… Cuentia te dirá cuánto te queda libre. Cuando lo pagues, lo confirmas y se convierte en un gasto.</p>
+            <h2>@Texts.PlannedEmptyTitle</h2>
+            <p class="nota">@Texts.PlannedEmptyDetail</p>
         </div>
     }
     else
@@ -50,9 +50,9 @@
                             }
                             else
                             {
-                                <div class="movimiento"><PlannedItem Planned="x" Detail="Lo ha previsto la otra persona" /></div>
+                                <div class="movimiento"><PlannedItem Planned="x" Detail="@Texts.PlannedByPartner" /></div>
                             }
-                            <button type="button" class="pagar" @onclick="() => Composer.Pay(x)">Pagado<span class="oculto">: @x.Description</span></button>
+                            <button type="button" class="pagar" @onclick="() => Composer.Pay(x)">@Texts.Paid<span class="oculto">: @x.Description</span></button>
                         </li>
                     }
                 </ul>

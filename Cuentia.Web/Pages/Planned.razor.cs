@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using Cuentia.Shared.DTOs.PlannedExpense;
+using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -24,7 +25,7 @@ public partial class Planned : IDisposable
     /// </summary>
     private IEnumerable<(string Title, List<PlannedExpenseReadDto> Items)> Sections
         => Store.Planned
-            .GroupBy(x => x.MovementDate <= DateTime.Today ? "Por confirmar" : x.MovementDate <= Forecast.MonthEnd ? "Este mes" : "Más adelante")
+            .GroupBy(x => x.MovementDate <= DateTime.Today ? Texts.ToConfirm : x.MovementDate <= Forecast.MonthEnd ? Texts.ThisMonth : Texts.Later)
             .Select(x => (x.Key, x.ToList()));
 
     protected override async Task OnInitializedAsync()
@@ -57,15 +58,15 @@ public partial class Planned : IDisposable
     {
         var balance = Store.Money(x.Balance, x.CurrencyID);
         if (x.Pending == 0)
-            return $"Es lo que tienes. No te queda nada previsto por pagar en {MonthName}.";
+            return string.Format(Texts.ForecastNothingPending, MonthName);
 
         var pending = Store.Money(x.Pending, x.CurrencyID);
         return x.Free < 0
-            ? $"No te llega para lo previsto en {MonthName}: tienes {balance} y faltan {pending} por pagar."
-            : $"Es lo que te queda libre: tienes {balance} y faltan {pending} por pagar en {MonthName}.";
+            ? string.Format(Texts.ForecastShort, MonthName, balance, pending)
+            : string.Format(Texts.ForecastFree, MonthName, balance, pending);
     }
 
-    private static string MonthName => Labels.Month(DateTime.Today).ToLower();
+    private static string MonthName => Labels.Month(DateTime.Today, inline: true);
 
     private static string FreeShare(Forecast x)
         => (x.Free <= 0 ? 0 : x.Free / x.Balance).ToString("0.###", CultureInfo.InvariantCulture);

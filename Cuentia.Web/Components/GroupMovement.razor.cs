@@ -1,5 +1,6 @@
 using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Transfer;
+using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -26,6 +27,6 @@ public partial class GroupMovement
     [Parameter] public string? Split { get; set; }
 
     private string Text => Movement is TransferReadDto x
-        ? $"{x.Sender} envió a {x.Addressee}, {x.Description}"
+        ? string.Format(Texts.SentTo, x.Sender, x.Addressee, x.Description)
         : Movement.Description;
 }

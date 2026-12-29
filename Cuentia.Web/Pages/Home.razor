@@ -1,25 +1,25 @@
 @page "/"
 
-<PageTitle>Movimientos, Cuentia</PageTitle>
+<PageTitle>@Texts.Movements, Cuentia</PageTitle>
 
 @if (Store.Accounts.Count == 0)
 {
     <section class="bloque propia bienvenida">
-        <h1>Empieza por tu cuenta del banco</h1>
-        <p>Dile a Cuentia desde dónde pagas y cuánto tienes. Luego, cada gasto que apuntes se restará solo.</p>
-        <a class="boton" href="cuentas">Añadir una cuenta</a>
+        <h1>@Texts.WelcomeTitle</h1>
+        <p>@Texts.WelcomeDetail</p>
+        <a class="boton" href="cuentas">@Texts.AddAnAccount</a>
     </section>
 }
 else
 {
     <section class="bloque propia mes" aria-labelledby="t-mes">
         <div class="mes-cabecera">
-            <button type="button" class="redondo" aria-label="Mes anterior" disabled="@(month <= FirstMonth)" @onclick="() => GoTo(-1)"><Icon Name="anterior" /></button>
+            <button type="button" class="redondo" aria-label="@Texts.PreviousMonth" disabled="@(month <= FirstMonth)" @onclick="() => GoTo(-1)"><Icon Name="anterior" /></button>
             <h1 id="t-mes">@Labels.Month(month)</h1>
-            <button type="button" class="redondo" aria-label="Mes siguiente" disabled="@(month >= LastMonth)" @onclick="() => GoTo(1)"><Icon Name="siguiente" /></button>
+            <button type="button" class="redondo" aria-label="@Texts.NextMonth" disabled="@(month >= LastMonth)" @onclick="() => GoTo(1)"><Icon Name="siguiente" /></button>
             @if (UsedCurrencies.Count > 1)
             {
-                <div class="monedas" role="group" aria-label="Moneda">
+                <div class="monedas" role="group" aria-label="@Texts.Currency">
                     @foreach (var id in UsedCurrencies)
                     {
                         <button type="button" aria-pressed="@(id == currencyID ? "true" : "false")" aria-label="@Labels.Currency(Store.CurrencyOf(id)!)" @onclick="() => ChooseCurrency(id)">@Store.CurrencyOf(id)!.Symbol</button>
@@ -31,7 +31,7 @@ else
         <p class="total" style="--letras:@Store.Money(Spent, currencyID).Length">@Store.Money(Spent, currencyID)</p>
         <p class="total-nota">@Summary</p>
 
-        <div class="dias" role="group" aria-label="Gasto de cada día">
+        <div class="dias" role="group" aria-label="@Texts.SpendingByDay">
             @for (var i = 1; i <= DateTime.DaysInMonth(month.Year, month.Month); i++)
             {
                 var number = i;
@@ -55,11 +55,11 @@ else
                 <span>@(i % 7 == 1 ? i : null)</span>
             }
         </div>
-        <p class="leyenda"><span class="clave propio">Solo tuyo</span><span class="clave comun">En grupos</span></p>
+        <p class="leyenda"><span class="clave propio">@Texts.JustYours</span><span class="clave comun">@Texts.InGroups</span></p>
     </section>
 
     <div class="columnas">
-        <section aria-label="Movimientos del mes">
+        <section aria-label="@Texts.MovementsOfMonth">
             @if (DueText is not null)
             {
                 <a class="por-confirmar" href="previstos"><Icon Name="previstos" />@DueText</a>
@@ -71,7 +71,7 @@ else
 
             @if (ByCategory.Count > 1)
             {
-                <div class="filtros" role="group" aria-label="Filtrar por categoría">
+                <div class="filtros" role="group" aria-label="@Texts.FilterByCategory">
                     @foreach (var (id, total) in ByCategory)
                     {
                         <button type="button" aria-pressed="@(category == id ? "true" : "false")" @onclick="() => category = category == id ? null : id">
@@ -83,13 +83,13 @@ else
 
             @if (movements is null)
             {
-                <p role="status">Cargando movimientos…</p>
+                <p role="status">@Texts.LoadingMovements</p>
             }
             else if (!InMonth.Any())
             {
                 <div class="vacio">
-                    <h2>Nada apuntado en @Labels.Month(month).ToLower()</h2>
-                    <button type="button" class="boton" @onclick="() => Composer.Open()">Apuntar un movimiento</button>
+                    <h2>@string.Format(Texts.NothingInMonth, Labels.Month(month, inline: true))</h2>
+                    <button type="button" class="boton" @onclick="() => Composer.Open()">@Texts.AddMovement</button>
                 </div>
             }
             else
@@ -98,7 +98,7 @@ else
                 {
                     <p class="filtrado">
                         @FilterText
-                        <button type="button" class="enlace" @onclick="ClearFilters">Ver todo el mes</button>
+                        <button type="button" class="enlace" @onclick="ClearFilters">@Texts.SeeWholeMonth</button>
                     </p>
                 }
                 @foreach (var group in Visible.GroupBy(x => x.MovementDate.Date))
@@ -113,7 +113,7 @@ else
                                     @* un pago de grupo se deshace entero desde el grupo, no se corrige aquí *@
                                     <a class="movimiento" href="grupos/@settled">
                                         <span class="ficha comun"><Icon Name="@IconOf(x)" /></span>
-                                        <span class="concepto">Saldar @x.Description</span>
+                                        <span class="concepto">@string.Format(Texts.SettledGroup, x.Description)</span>
                                         <span class="cifra @(Effect(x) > 0 ? "entra" : null)">@Store.Money(Effect(x), x.CurrencyID, sign: true)</span>
                                         <span class="detalle">@Detail(x)</span>
                                     </a>
@@ -135,7 +135,7 @@ else
         </section>
 
         <aside aria-labelledby="t-saldos">
-            <h2 id="t-saldos">En tus cuentas</h2>
+            <h2 id="t-saldos">@Texts.InYourAccounts</h2>
             <dl class="saldos">
                 @foreach (var x in Store.Accounts)
                 {
@@ -147,7 +147,7 @@ else
                 @foreach (var x in Forecasts)
                 {
                     <div>
-                        <dt>Libre tras los previstos de @Labels.Month(DateTime.Today).ToLower()</dt>
+                        <dt>@string.Format(Texts.FreeAfterPlanned, Labels.Month(DateTime.Today, inline: true))</dt>
                         <dd class="@(x.Free < 0 ? "negativo" : null)">@Store.Money(x.Free, x.CurrencyID)</dd>
                     </div>
                 }
@@ -155,14 +155,14 @@ else
 
             @if (Store.Planned.Count > 0)
             {
-                <h2>Lo próximo</h2>
+                <h2>@Texts.ComingUp</h2>
                 <ul class="proximos">
                     @foreach (var x in Store.Planned.Take(3))
                     {
                         <li class="movimiento" @key="x.ID"><PlannedItem Planned="x" /></li>
                     }
                 </ul>
-                <a href="previstos">Ver los gastos previstos</a>
+                <a href="previstos">@Texts.SeePlanned</a>
             }
         </aside>
     </div>

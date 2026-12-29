@@ -6,6 +6,7 @@ using Cuentia.Shared.DTOs.Auth;
 using Cuentia.Shared.DTOs.User;
 using Cuentia.Application.Interfaces;
 using Cuentia.Shared.Responses;
+using Cuentia.Shared.Resources;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 
@@ -72,13 +73,13 @@ public class AuthService : IAuthService
     public async Task<JWTBearerResponse> Login(LoginUserDto dto)
     {
         var user = await _userManager.FindByEmailAsync(dto.Email)
-            ?? throw new BadRequestException(InvalidCredentials);
+            ?? throw new BadRequestException(InvalidCredentials, Texts.InvalidCredentials);
 
         // lockoutOnFailure: tras varios intentos fallidos la cuenta se bloquea unos minutos
         var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, lockoutOnFailure: true);
 
         if (!result.Succeeded)
-            throw new BadRequestException(InvalidCredentials);
+            throw new BadRequestException(InvalidCredentials, Texts.InvalidCredentials);
 
         return await GenerateJWTBearer(user);
     }

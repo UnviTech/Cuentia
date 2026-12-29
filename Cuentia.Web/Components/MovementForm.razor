@@ -1,7 +1,7 @@
 <form class="apunte @(Group is null ? "propio" : "compartido")" @onsubmit="Submit">
     <div class="apunte-cabecera">
         <h2 id="titulo-hoja">@Title</h2>
-        <button type="button" class="redondo" aria-label="Cerrar" @onclick="OnCancel"><Icon Name="cerrar" /></button>
+        <button type="button" class="redondo" aria-label="@Texts.Close" @onclick="OnCancel"><Icon Name="cerrar" /></button>
     </div>
 
     @* un gasto no puede convertirse en transferencia: la API los guarda por separado *@
@@ -9,7 +9,7 @@
     @if (Mode == SheetMode.Movement && Editing is not ExpenseReadDto && GroupID is null)
     {
         <fieldset class="tipos">
-            <legend class="oculto">Tipo de movimiento</legend>
+            <legend class="oculto">@Texts.MovementType</legend>
             @foreach (var (value, text) in Kinds.Where(x => Editing is null || x.Value != "gasto"))
             {
                 <label><input type="radio" name="tipo" value="@value" checked="@(kind == value)" @onchange="() => ChooseKind(value)" /><span>@text</span></label>
@@ -18,8 +18,8 @@
     }
 
     <label class="cantidad" style="--letras:@Math.Max(amount.Length, 4)">
-        <span class="oculto">Importe</span>
-        <input @ref="amountInput" @bind="amount" @bind:event="oninput" required inputmode="decimal" autocomplete="off" maxlength="13" placeholder="0" autofocus aria-label="Importe" />
+        <span class="oculto">@Texts.Amount</span>
+        <input @ref="amountInput" @bind="amount" @bind:event="oninput" required inputmode="decimal" autocomplete="off" maxlength="13" placeholder="0" autofocus aria-label="@Texts.Amount" />
         <span>@Symbol</span>
     </label>
 
@@ -31,14 +31,14 @@
     {
         <div class="campos">
             <label class="campo">
-                <span>@(kind == "gasto" ? "En qué" : "Concepto")</span>
-                <input @bind="description" required maxlength="2000" autocomplete="off" aria-label="Concepto" />
+                <span>@(kind == "gasto" ? Texts.WhatFor : Texts.Concept)</span>
+                <input @bind="description" required maxlength="2000" autocomplete="off" aria-label="@Texts.Concept" />
             </label>
             @if (kind != "gasto")
             {
                 <label class="campo">
-                    <span>@(kind == "recibo" ? "De quién" : "A quién")</span>
-                    <input @bind="person" required maxlength="55" autocomplete="off" aria-label="Persona" />
+                    <span>@(kind == "recibo" ? Texts.FromWhom : Texts.ToWhom)</span>
+                    <input @bind="person" required maxlength="55" autocomplete="off" aria-label="@Texts.Person" />
                 </label>
             }
         </div>
@@ -46,11 +46,11 @@
         @if (Store.Groups.Count > 0 && kind == "gasto")
         {
             <fieldset class="opciones">
-                <legend>Para quién</legend>
+                <legend>@Texts.ForWhom</legend>
                 @* la API no permite sacar un movimiento de su grupo, solo cambiarlo a otro *@
                 @if (Editing?.ExpensesGroupID is null)
                 {
-                    <label><input type="radio" name="grupo" checked="@(groupID == 0)" @onchange="() => groupID = 0" /><span>Solo para mí</span></label>
+                    <label><input type="radio" name="grupo" checked="@(groupID == 0)" @onchange="() => groupID = 0" /><span>@Texts.JustMe</span></label>
                 }
                 @foreach (var x in Store.Groups)
                 {
@@ -62,7 +62,7 @@
         @if (groupID != 0 && kind == "gasto")
         {
             <fieldset class="opciones">
-                <legend>Cómo se reparte</legend>
+                <legend>@Texts.HowToSplit</legend>
                 @foreach (var (value, text) in Splits)
                 {
                     <label><input type="radio" name="reparto" checked="@(split == value)" @onchange="() => split = value" /><span>@text</span></label>
@@ -71,7 +71,7 @@
             @if (split == SplitMode.Percent)
             {
                 <label class="campo">
-                    <span>Porcentaje que pone la otra persona</span>
+                    <span>@Texts.PartnerPercent</span>
                     <input type="number" @bind="percent" @bind:event="oninput" required min="1" max="99" step="1" inputmode="numeric" />
                 </label>
             }
@@ -82,7 +82,7 @@
         }
 
         <fieldset class="opciones">
-            <legend>Categoría</legend>
+            <legend>@Texts.Category</legend>
             @foreach (var x in Store.Categories)
             {
                 <label><input type="radio" name="categoria" checked="@(categoryID == x.ID)" @onchange="() => categoryID = x.ID" /><span><Icon Name="@x.Name" />@Labels.Category(x.Name)</span></label>
@@ -93,7 +93,7 @@
     @if (Mode == SheetMode.Plan)
     {
         <fieldset class="opciones">
-            <legend>Se repite</legend>
+            <legend>@Texts.Repeats</legend>
             @foreach (var x in Enum.GetValues<ExpenseFrequency>())
             {
                 <label><input type="radio" name="frecuencia" checked="@(frequency == x)" @onchange="() => frequency = x" /><span>@Labels.Frequency(x)</span></label>
@@ -107,8 +107,8 @@
             <input type="date" @bind="date" required aria-label="@DateLabel" />
         </label>
         <label class="campo">
-            <span>Cuenta</span>
-            <select @bind="accountID" aria-label="Cuenta">
+            <span>@Texts.Account</span>
+            <select @bind="accountID" aria-label="@Texts.Account">
                 @foreach (var x in Store.Accounts)
                 {
                     <option value="@x.ID">@x.AccountName</option>
@@ -116,8 +116,8 @@
             </select>
         </label>
         <label class="campo">
-            <span>Método</span>
-            <select @bind="methodID" aria-label="Método de pago">
+            <span>@Texts.Method</span>
+            <select @bind="methodID" aria-label="@Texts.PaymentMethod">
                 @foreach (var x in Store.PaymentMethods)
                 {
                     <option value="@x.ID">@Labels.PaymentMethod(x)</option>
@@ -127,7 +127,7 @@
     </div>
 
     <p class="error" role="alert">@error</p>
-    <button class="boton ancho-total siempre-visible" disabled="@busy">@(busy ? "Guardando…" : SubmitText)</button>
+    <button class="boton ancho-total siempre-visible" disabled="@busy">@(busy ? Texts.Saving : SubmitText)</button>
     @if (Editing is not null && Mode != SheetMode.Pay)
     {
         <ConfirmDelete Question="@DeleteQuestion" OnConfirm="Remove" />

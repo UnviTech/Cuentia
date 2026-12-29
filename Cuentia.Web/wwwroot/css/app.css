@@ -128,6 +128,13 @@ button, select, [type="radio"] + span { cursor: pointer; }
 .menu-cuenta :is(a, button):hover { background: color-mix(in srgb, var(--texto) 10%, transparent); }
 .menu-cuenta :is(a, button):focus-visible { outline-offset: -3px; }
 
+/* Idioma: en el menú de la cuenta y, antes de entrar, bajo el formulario */
+
+.idioma { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-weight: 600; }
+.idioma select { min-height: 2.75rem; padding: 0 .5rem; border: 0; border-radius: 1rem; background: color-mix(in srgb, currentColor 10%, transparent); }
+.idioma option { background: var(--fondo); color: var(--texto); }
+.portada .idioma { margin-top: 1.25rem; }
+
 /* Temas: el botón lleva los tres colores del que está puesto */
 
 .abrir-temas { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .375rem; border: 0; border-radius: 99px; background: none; }

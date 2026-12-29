@@ -1,3 +1,5 @@
+using Cuentia.Shared.Resources;
+
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
@@ -10,12 +12,12 @@ public partial class ThemePicker
 
     private static readonly (string ID, string Name)[] Themes =
     [
-        ("original", "Original"),
-        ("verbena", "Verbena"),
-        ("sandia", "Sandía"),
-        ("piscina", "Piscina"),
-        ("naranjada", "Naranjada"),
-        ("bosque", "Bosque")
+        ("original", Texts.ThemeOriginal),
+        ("verbena", Texts.ThemeVerbena),
+        ("sandia", Texts.ThemeSandia),
+        ("piscina", Texts.ThemePiscina),
+        ("naranjada", Texts.ThemeNaranjada),
+        ("bosque", Texts.ThemeBosque)
     ];
 
     private ElementReference dialog;

@@ -52,7 +52,7 @@ Hay seis temas para elegir, desde los tres círculos de la barra. Cada dispositi
 | 📅 | **Gastos previstos** | Apuntas lo que vas a pagar, una vez o cada semana, mes o año, y ves cuánto te queda libre. |
 | 🔁 | **Transferencias** | Cada una indica si el dinero entra o sale. |
 | 🌍 | **Varias monedas** | Cada cuenta tiene la suya y solo admite movimientos en ella. |
-| 🗣️ | **Idiomas** | La API guarda el de cada usuario. La web, por ahora, está solo en español. |
+| 🗣️ | **Idiomas** | Español, catalán e inglés, en la web y en los mensajes de la API. La web empieza en el del navegador y cada dispositivo recuerda el que elijas. |
 
 ## Arrancar
 
@@ -221,6 +221,8 @@ flowchart TD
 ```
 
 La web y la API usan las mismas clases de `Cuentia.Shared`: un cambio en un DTO se comprueba al compilar las dos.
+
+Los textos también son comunes y están en `Cuentia.Shared/Resources`: `Texts.resx` (español), `Texts.en.resx` y `Texts.ca.resx`. La API elige el idioma por la cabecera `Accept-Language`; sin ella, responde en español.
 
 <details>
 <summary><b>Modelo de datos</b></summary>

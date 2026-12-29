@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.Language;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -41,7 +42,7 @@ public class LanguageService : ILanguageService
         var language = await _context.Languages
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Language with ID {ID} not found.");
+            ?? throw new NotFoundException($"Language with ID {ID} not found.", Texts.LanguageNotFound);
 
         return _mapper.Map<LanguageReadDto>(language);
     }
@@ -52,7 +53,7 @@ public class LanguageService : ILanguageService
             .Include(x => x.Users)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Language with ID {ID} not found.");
+            ?? throw new NotFoundException($"Language with ID {ID} not found.", Texts.LanguageNotFound);
 
         return _mapper.Map<LanguageReadWithRelationsDto>(language);
     }
@@ -62,7 +63,7 @@ public class LanguageService : ILanguageService
         var exists = await _context.Languages.AnyAsync(x => x.Code == dto.Code);
 
         if (exists)
-            throw new BadRequestException($"Language with code '{dto.Code}' already exists.");
+            throw new BadRequestException($"Language with code '{dto.Code}' already exists.", Texts.LanguageExists);
 
         var language = _mapper.Map<Language>(dto);
         _context.Languages.Add(language);
@@ -77,7 +78,7 @@ public class LanguageService : ILanguageService
     {
         var language = await _context.Languages
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Language with ID {ID} not found.");
+            ?? throw new NotFoundException($"Language with ID {ID} not found.", Texts.LanguageNotFound);
 
         _context.Languages.Remove(language);
         await _context.SaveChangesAsync();

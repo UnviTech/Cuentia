@@ -9,24 +9,12 @@ namespace Cuentia.Domain.Exceptions;
 public class NotFoundException : Exception
 {
     #region Constructors
+    /// <param name="message">Qué ha pasado, en inglés: va a los logs.</param>
+    /// <param name="text">Frase de <c>Texts</c> para quien usa la app, en su idioma.</param>
+    public NotFoundException(string message, string text) : base(message) => Text = text;
+    #endregion
 
-    /// <summary>
-    /// Inicializa una nueva instancia de la excepción NotFoundException sin mensaje.
-    /// </summary>
-    public NotFoundException() { }
-
-    /// <summary>
-    /// Inicializa una nueva instancia de la excepción NotFoundException con un mensaje descriptivo.
-    /// </summary>
-    /// <param name="message">Mensaje de error que describe la excepción.</param>
-    public NotFoundException(string message) : base(message) { }
-
-    /// <summary>
-    /// Inicializa una nueva instancia de la excepción NotFoundException con un mensaje y una excepción interna.
-    /// </summary>
-    /// <param name="message">Mensaje de error que describe la excepción.</param>
-    /// <param name="innerException">La excepción interna que causó esta excepción.</param>
-    public NotFoundException(string message, Exception innerException) : base(message, innerException) { }
-
+    #region Properties
+    public string Text { get; }
     #endregion
 }

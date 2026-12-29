@@ -4,6 +4,7 @@ using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.PlannedExpense;
 using Cuentia.Shared.DTOs.Transfer;
+using Cuentia.Shared.Resources;
 using Cuentia.Shared.Enums;
 using Cuentia.Web.Services;
 
@@ -27,14 +28,14 @@ public partial class MovementForm
     [Parameter] public EventCallback<string> OnDone { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
 
-    private static readonly (string Value, string Text)[] Kinds = [("gasto", "Gasté"), ("recibo", "Recibí"), ("envio", "Envié")];
+    private static readonly (string Value, string Text)[] Kinds = [("gasto", Texts.KindSpent), ("recibo", Texts.KindReceived), ("envio", Texts.KindSent)];
 
     /// <summary>
     /// Cómo se reparte un gasto de grupo. Lo que es solo tuyo no va en el grupo.
     /// </summary>
     private enum SplitMode { Half, Percent, Theirs }
 
-    private static readonly (SplitMode Value, string Text)[] Splits = [(SplitMode.Half, "A medias"), (SplitMode.Percent, "Por porcentaje"), (SplitMode.Theirs, "Todo de la otra persona")];
+    private static readonly (SplitMode Value, string Text)[] Splits = [(SplitMode.Half, Texts.SplitHalf), (SplitMode.Percent, Texts.SplitPercent), (SplitMode.Theirs, Texts.SplitTheirs)];
 
     private ElementReference amountInput;
     private string kind = "gasto", amount = "", description = "", person = "";
@@ -63,43 +64,43 @@ public partial class MovementForm
 
     private string Title => Mode switch
     {
-        SheetMode.Pay => "Confirmar pago",
-        SheetMode.Plan => Editing is null ? "Prever un gasto" : "Corregir previsto",
-        _ => Editing is null ? "Apuntar" : "Corregir"
+        SheetMode.Pay => Texts.ConfirmPayment,
+        SheetMode.Plan => Editing is null ? Texts.PlanExpense : Texts.CorrectPlanned,
+        _ => Editing is null ? Texts.Add : Texts.Correct
     };
 
     private string SubmitText => Mode switch
     {
-        SheetMode.Pay => "Confirmar pago",
-        _ when Editing is not null => "Guardar cambios",
-        SheetMode.Plan => "Prever",
-        _ => "Apuntar"
+        SheetMode.Pay => Texts.ConfirmPayment,
+        _ when Editing is not null => Texts.SaveChanges,
+        SheetMode.Plan => Texts.PlanVerb,
+        _ => Texts.Add
     };
 
-    private string DoneText => Mode switch
+    private string DoneFormat => Mode switch
     {
-        SheetMode.Pay => "Pagado",
-        _ when Editing is not null => "Guardado",
-        SheetMode.Plan => "Previsto",
-        _ => "Apuntado"
+        SheetMode.Pay => Texts.DonePaid,
+        _ when Editing is not null => Texts.DoneSaved,
+        SheetMode.Plan => Texts.DonePlanned,
+        _ => Texts.DoneAdded
     };
 
     private string? ShareText => Labels.TryParseMoney(amount, out var value) && value > 0
-        ? $"Pagas tú y la otra persona te deberá {Store.Money(PartnerShare(value) ?? 0, Account.CurrencyID)}."
+        ? string.Format(Texts.PartnerWillOwe, Store.Money(PartnerShare(value) ?? 0, Account.CurrencyID))
         : null;
 
-    private string DateLabel => Mode == SheetMode.Plan ? "Próximo pago" : "Fecha";
+    private string DateLabel => Mode == SheetMode.Plan ? Texts.NextPayment : Texts.Date;
 
     private string DeleteQuestion => Mode == SheetMode.Plan
-        ? $"¿Dejar de prever «{Editing!.Description}»? Los pagos ya hechos se quedan."
-        : $"¿Eliminar «{Editing!.Description}»?";
+        ? string.Format(Texts.StopPlanningQuestion, Editing!.Description)
+        : string.Format(Texts.DeleteQuestion, Editing!.Description);
 
     private string PayDetail
     {
         get
         {
-            var due = $"previsto para {Labels.Day(Editing!.MovementDate).ToLower()}";
-            return Store.GroupName(Editing.ExpensesGroupID) is { } group ? $"{due}, en {group}" : due;
+            var due = Labels.Day(Editing!.MovementDate, inline: true);
+            return Store.GroupName(Editing.ExpensesGroupID) is { } group ? string.Format(Texts.DueOnInGroup, due, group) : string.Format(Texts.DueOn, due);
         }
     }
 
@@ -192,7 +193,7 @@ public partial class MovementForm
         error = null;
         if (!Labels.TryParseMoney(amount, out var value) || value <= 0)
         {
-            error = "Escribe un importe mayor que cero, por ejemplo 24,50.";
+            error = Texts.AmountInvalid;
             await amountInput.FocusAsync();
             return;
         }
@@ -200,14 +201,14 @@ public partial class MovementForm
         await Run(async () =>
         {
             var saved = await Save(value);
-            return $"{DoneText}: {Store.Money(saved.Amount, saved.CurrencyID)}, {saved.Description}";
+            return string.Format(DoneFormat, Store.Money(saved.Amount, saved.CurrencyID), saved.Description);
         });
     }
 
     private Task Remove() => Run(async () =>
     {
         await Api.Delete(Path);
-        return $"Eliminado: {Editing!.Description}";
+        return string.Format(Texts.DoneDeleted, Editing!.Description);
     });
 
     private async Task Run(Func<Task<string>> action)

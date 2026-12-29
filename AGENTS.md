@@ -5,7 +5,8 @@ Pautas para los agentes que trabajan en Cuentia, una web y una API en .NET 10 pa
 ## Idioma
 
 - Responde siempre en español.
-- En español: comentarios, documentación XML, commits, README y todo el texto que ve el usuario en la web.
+- En español: comentarios, documentación XML, commits y README.
+- En español, catalán e inglés: todo el texto que ve el usuario. Va en `Cuentia.Shared/Resources`, con la misma clave en los tres `Texts*.resx`, y se usa con `Texts.Clave`.
 - En inglés: clases, métodos, variables, rutas, tablas, mensajes de excepción y logs.
 - En la web, las clases CSS, las variables CSS y el JavaScript van en español (`formulario`, `--fondo`, `window.hoja`).
 
@@ -81,7 +82,7 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 - Las propiedades de identificador se escriben `ID`, no `Id`: `UserID`, `CurrencyID`.
 - En modelos y servicios, agrupa con las `#region` que ya se usan (`Properties`, `Related Properties`, `Fields & Dependencies`, `Constructors`, `Public Methods`...).
 - Los comentarios explican el porqué, no repiten el código.
-- Lanza `BadRequestException`, `ForbiddenException` o `NotFoundException` y deja que `CatchExceptionMiddleware` responda. No expongas detalles internos al cliente.
+- Lanza `BadRequestException`, `ForbiddenException` o `NotFoundException`, con el mensaje en inglés para el log y el texto de `Texts` para el usuario, y deja que `CatchExceptionMiddleware` responda. No expongas detalles internos al cliente.
 - Las fechas de auditoría van en UTC. `UpdatedAt` lo rellena `CuentiaDbContext`, salvo con `ExecuteUpdateAsync`, donde hay que ponerlo a mano.
 - En consultas de solo lectura, usa `AsNoTracking()`.
 - En un `PATCH`, los campos del DTO son anulables y los que no se envían conservan su valor.
@@ -99,7 +100,7 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 
 - La lógica va en el code-behind (`.razor.cs`) y el marcado en `.razor`.
 - Llama a la API con `ApiClient` y muestra `ex.Message` de `ApiException` tal cual: ya viene traducido. Los datos comunes a varias pantallas están en `Store`.
-- `ErrorText` traduce los errores de la API buscando partes del mensaje en inglés. Si añades o cambias uno, actualízalo también ahí.
+- Lo que se ve antes de que cargue la app está en `idioma.js`, no en `Texts`.
 - `Get`, `Post`, `Patch` y `Put` de `ApiClient` esperan JSON. Si el endpoint responde sin contenido, usa un método que no lea el cuerpo, como hace `Delete`.
 - Lo que elimina datos pide confirmación con `ConfirmDelete`.
 - Una página solo para administradores muestra «no encontrada» a los demás y no pide datos.

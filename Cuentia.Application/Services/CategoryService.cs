@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 
 using Cuentia.Shared.DTOs.Category;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -47,7 +48,7 @@ public class CategoryService : ICategoryService
             .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Category with ID {ID} not found.");
+            ?? throw new NotFoundException($"Category with ID {ID} not found.", Texts.CategoryNotFound);
 
         return _mapper.Map<CategoryReadWithRelationsDto>(category);
     }
@@ -57,7 +58,7 @@ public class CategoryService : ICategoryService
         var category = await _context.Categories
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Category with ID {ID} not found.");
+            ?? throw new NotFoundException($"Category with ID {ID} not found.", Texts.CategoryNotFound);
 
         return _mapper.Map<CategoryReadDto>(category);
     }
@@ -67,7 +68,7 @@ public class CategoryService : ICategoryService
         var existingCategory = await _context.Categories.AnyAsync(x => x.Name == dto.Name);
 
         if (existingCategory)
-            throw new BadRequestException("Category with the same name already exists.");
+            throw new BadRequestException("Category with the same name already exists.", Texts.CategoryExists);
 
         var category = _mapper.Map<Category>(dto);
 
@@ -83,7 +84,7 @@ public class CategoryService : ICategoryService
     {
         var category = await _context.Categories
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Category with ID {ID} not found.");
+            ?? throw new NotFoundException($"Category with ID {ID} not found.", Texts.CategoryNotFound);
 
         _context.Categories.Remove(category);
         await _context.SaveChangesAsync();

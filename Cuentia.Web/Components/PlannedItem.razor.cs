@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.PlannedExpense;
+using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -26,9 +27,9 @@ public partial class PlannedItem
             var text = Labels.Frequency(Planned.Frequency);
             // el día y el mes bastan salvo que falte casi un año
             if (Planned.MovementDate > DateTime.Today.AddMonths(11))
-                text += $", en {Planned.MovementDate.Year}";
+                text = string.Format(Texts.InYear, text, Planned.MovementDate.Year);
             if (Store.GroupName(Planned.ExpensesGroupID) is { } group)
-                text += $", para {group}";
+                text = string.Format(Texts.ForGroup, text, group);
             return Detail is null ? text : $"{text}. {Detail}";
         }
     }

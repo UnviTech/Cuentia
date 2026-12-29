@@ -1,5 +1,6 @@
 using Cuentia.Shared.DTOs.Settlement;
 using Cuentia.Shared.Enums;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -41,7 +42,7 @@ public class SettlementService : ISettlementService
         var group = await FindGroup(groupID);
 
         if (dto.PayerID != group.OwnerID && dto.PayerID != group.GuestID)
-            throw new BadRequestException("The payer is not a member of this group.");
+            throw new BadRequestException("The payer is not a member of this group.", Texts.SettlementPayerNotMember);
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -63,7 +64,7 @@ public class SettlementService : ISettlementService
         };
 
         if (settlement.Amount > await DebtOf(settlement))
-            throw new BadRequestException("The settlement exceeds the current debt.");
+            throw new BadRequestException("The settlement exceeds the current debt.", Texts.SettlementExceedsDebt);
 
         var transfer = await AddTransfer(settlement, group, dto);
 
@@ -84,7 +85,7 @@ public class SettlementService : ISettlementService
         var settlement = await Find(groupID, ID);
 
         if (settlement.Transfers.Exists(x => x.UserID == _currentUser.ID))
-            throw new BadRequestException("You have already confirmed this settlement.");
+            throw new BadRequestException("You have already confirmed this settlement.", Texts.SettlementAlreadyConfirmed);
 
         var transfer = await AddTransfer(settlement, group, dto);
 
@@ -131,10 +132,10 @@ public class SettlementService : ISettlementService
             .Include(x => x.Owner)
             .Include(x => x.Guest)
             .FirstOrDefaultAsync(x => x.ID == groupID)
-            ?? throw new NotFoundException($"Group with ID {groupID} not found.");
+            ?? throw new NotFoundException($"Group with ID {groupID} not found.", Texts.GroupNotFound);
 
         if (group.OwnerID != _currentUser.ID && group.GuestID != _currentUser.ID)
-            throw new ForbiddenException("You are not a member of this group.");
+            throw new ForbiddenException("You are not a member of this group.", Texts.GroupNotMember);
 
         return group;
     }
@@ -143,7 +144,7 @@ public class SettlementService : ISettlementService
         => await _context.Settlements
             .Include(x => x.Transfers)
             .FirstOrDefaultAsync(x => x.ID == ID && x.ExpensesGroupID == groupID)
-            ?? throw new NotFoundException($"Settlement with ID {ID} not found.");
+            ?? throw new NotFoundException($"Settlement with ID {ID} not found.", Texts.SettlementNotFound);
 
     /// <summary>
     /// Lo que debe quien paga a quien cobra en la moneda del pago. Negativo si es al revés.

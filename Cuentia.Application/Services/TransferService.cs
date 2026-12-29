@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.Transfer;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -63,7 +64,7 @@ public class TransferService : ITransferService
             .Include(t => t.Settlement)
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.ID == ID)
-            ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
+            ?? throw new NotFoundException($"Transfer with ID {ID} not found.", Texts.TransferNotFound);
 
         _validator.EnsureCanRead(transfer, transfer.ExpensesGroup);
 
@@ -83,7 +84,7 @@ public class TransferService : ITransferService
             .Include(t => t.Settlement)
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.ID == ID)
-            ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
+            ?? throw new NotFoundException($"Transfer with ID {ID} not found.", Texts.TransferNotFound);
 
         _validator.EnsureCanRead(transfer, transfer.ExpensesGroup);
 
@@ -116,7 +117,7 @@ public class TransferService : ITransferService
     {
         var transfer = await _context.Transfers
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
+            ?? throw new NotFoundException($"Transfer with ID {ID} not found.", Texts.TransferNotFound);
 
         _validator.EnsureOwner(transfer);
         EnsureNotSettlement(transfer);
@@ -154,7 +155,7 @@ public class TransferService : ITransferService
     public async Task Delete(int ID)
     {
         var transfer = await _context.Transfers.FirstOrDefaultAsync(t => t.ID == ID)
-            ?? throw new NotFoundException($"Transfer with ID {ID} not found.");
+            ?? throw new NotFoundException($"Transfer with ID {ID} not found.", Texts.TransferNotFound);
 
         _validator.EnsureOwner(transfer);
         EnsureNotSettlement(transfer);
@@ -178,7 +179,7 @@ public class TransferService : ITransferService
     private static void EnsureNotSettlement(Transfer transfer)
     {
         if (transfer.SettlementID is not null)
-            throw new BadRequestException("This transfer settles a group debt. Undo the settlement in the group instead.");
+            throw new BadRequestException("This transfer settles a group debt. Undo the settlement in the group instead.", Texts.TransferSettlesDebt);
     }
     #endregion
 }

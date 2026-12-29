@@ -1,4 +1,5 @@
 using Cuentia.Shared.DTOs.Expense;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -48,7 +49,7 @@ public class ExpenseService : IExpenseService
             .Include(x => x.ExpensesGroup)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Expense with ID {ID} not found.");
+            ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
 
         _validator.EnsureCanRead(expense, expense.ExpensesGroup);
 
@@ -67,7 +68,7 @@ public class ExpenseService : IExpenseService
             .Include(x => x.ExpensesGroup)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Expense with ID {ID} not found.");
+            ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
 
         _validator.EnsureCanRead(expense, expense.ExpensesGroup);
 
@@ -101,7 +102,7 @@ public class ExpenseService : IExpenseService
     {
         var expense = await _context.Expenses
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Expense with ID {ID} not found.");
+            ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
 
         _validator.EnsureOwner(expense);
 
@@ -137,7 +138,7 @@ public class ExpenseService : IExpenseService
     {
         var expense = await _context.Expenses
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Expense with ID {ID} not found.");
+            ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
 
         _validator.EnsureOwner(expense);
 

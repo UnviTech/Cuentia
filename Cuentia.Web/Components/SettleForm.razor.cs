@@ -1,5 +1,6 @@
 using Cuentia.Shared.DTOs.Account;
 using Cuentia.Shared.DTOs.Settlement;
+using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -45,10 +46,10 @@ public partial class SettleForm
 
     private string Explanation => (IPay, Pending) switch
     {
-        (true, null) => $"Se restará de tu cuenta. {Partner} confirmará en cuál lo recibe.",
-        (false, null) => $"Se sumará a tu cuenta. {Partner} confirmará desde cuál lo pagó.",
-        (true, _) => "Se restará de tu cuenta.",
-        _ => "Se sumará a tu cuenta."
+        (true, null) => string.Format(Texts.WillSubtractPartnerConfirms, Partner),
+        (false, null) => string.Format(Texts.WillAddPartnerConfirms, Partner),
+        (true, _) => Texts.WillSubtract,
+        _ => Texts.WillAdd
     };
 
     protected override void OnInitialized()
@@ -67,7 +68,7 @@ public partial class SettleForm
         var value = 0m;
         if (Pending is null && (!Labels.TryParseMoney(amount, out value) || value <= 0))
         {
-            error = "Escribe un importe mayor que cero, por ejemplo 24,50.";
+            error = Texts.AmountInvalid;
             return;
         }
 

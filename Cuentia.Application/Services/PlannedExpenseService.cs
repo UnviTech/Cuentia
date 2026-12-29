@@ -2,6 +2,7 @@ using Cuentia.Shared;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.PlannedExpense;
 using Cuentia.Shared.Enums;
+using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
@@ -126,10 +127,10 @@ public class PlannedExpenseService : IPlannedExpenseService
         _validator.EnsureCanRead(planned, planned.ExpensesGroup);
 
         if (dto.DueDate!.Value.Date != planned.MovementDate)
-            throw new BadRequestException("This date has already been paid or rescheduled.");
+            throw new BadRequestException("This date has already been paid or rescheduled.", Texts.PlannedAlreadyPaid);
 
         if (dto.AccountID is null && planned.UserID != _currentUser.ID)
-            throw new BadRequestException("AccountID is required to pay another member's planned expense.");
+            throw new BadRequestException("AccountID is required to pay another member's planned expense.", Texts.PlannedAccountRequired);
 
         var amount = BalanceService.RoundToCents(dto.Amount ?? planned.Amount);
         var expense = new ExpenseCreateDto
@@ -164,7 +165,7 @@ public class PlannedExpenseService : IPlannedExpenseService
         => await _context.PlannedExpenses
             .Include(x => x.ExpensesGroup)
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Planned expense with ID {ID} not found.");
+            ?? throw new NotFoundException($"Planned expense with ID {ID} not found.", Texts.PlannedNotFound);
 
     /// <summary>
     /// Lo que deberá la otra persona según quién paga: el reparto se previó desde el punto de vista del autor.

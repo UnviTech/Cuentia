@@ -1,22 +1,22 @@
 @page "/registro"
 @layout PublicLayout
 
-<PageTitle>Crear una cuenta en Cuentia</PageTitle>
+<PageTitle>@Texts.RegisterTitle</PageTitle>
 
 <form class="acceso" @onsubmit="Submit">
-    <h1>Empieza por ti</h1>
+    <h1>@Texts.RegisterHeading</h1>
     <label class="campo">
-        <span>Nombre de usuario</span>
-        <input @bind="dto.UserName" required maxlength="256" autocomplete="nickname" aria-label="Nombre de usuario" aria-describedby="regla-nombre" />
+        <span>@Texts.UserName</span>
+        <input @bind="dto.UserName" required maxlength="256" autocomplete="nickname" aria-label="@Texts.UserName" aria-describedby="regla-nombre" />
     </label>
-    <p id="regla-nombre" class="nota">Sin espacios ni tildes.</p>
+    <p id="regla-nombre" class="nota">@Texts.UserNameRule</p>
     <label class="campo">
-        <span>Correo</span>
-        <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="Correo electrónico" />
+        <span>@Texts.Email</span>
+        <input type="email" @bind="dto.Email" required maxlength="256" autocomplete="username" aria-label="@Texts.EmailAddress" />
     </label>
     <PasswordField @bind-Value="dto.Password" Autocomplete="new-password" MinLength="6" DescribedBy="regla-contrasena" />
-    <p id="regla-contrasena" class="nota">Seis caracteres o más, con mayúscula, minúscula, número y signo.</p>
+    <p id="regla-contrasena" class="nota">@Texts.PasswordRule</p>
     <p class="error" role="alert">@error</p>
-    <button class="boton ancho-total" disabled="@busy">@(busy ? "Creando tu cuenta…" : "Crear cuenta")</button>
-    <p>¿Ya la tienes? <a href="entrar">Entrar</a></p>
+    <button class="boton ancho-total" disabled="@busy">@(busy ? Texts.CreatingAccount : Texts.CreateAccount)</button>
+    <p>@Texts.AlreadyHaveIt <a href="entrar">@Texts.LogIn</a></p>
 </form>
