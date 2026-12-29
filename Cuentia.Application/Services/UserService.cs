@@ -4,7 +4,6 @@ using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Constants;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
-using Cuentia.Infrastructure;
 
 using AutoMapper;
 
@@ -20,17 +19,15 @@ public class UserService : IUserService
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
     private readonly ICurrentUserService _currentUser;
-    private readonly CuentiaDbContext _context;
     private readonly ILogger<UserService> _logger;
     #endregion
 
     #region Constructors
-    public UserService(IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, CuentiaDbContext context, ILogger<UserService> logger)
+    public UserService(IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, ILogger<UserService> logger)
     {
         _mapper = mapper;
         _userManager = userManager;
         _currentUser = currentUser;
-        _context = context;
         _logger = logger;
     }
     #endregion
@@ -51,7 +48,6 @@ public class UserService : IUserService
             ID = u.Id,
             UserName = u.UserName ?? "",
             Email = u.Email ?? "",
-            LanguageID = u.LanguageID,
             CreatedAt = u.CreatedAt,
             UpdatedAt = u.UpdatedAt,
             IsAdmin = roles.TryGetValue(u.Id.ToString(), out var isAdmin) && isAdmin
@@ -64,7 +60,6 @@ public class UserService : IUserService
         EnsureCurrentUser(ID);
 
         var user = await _userManager.Users
-            .Include(x => x.Language)
             .Include(x => x.Accounts)
             .Include(x => x.Expenses)
             .AsSplitQuery()
@@ -107,7 +102,6 @@ public class UserService : IUserService
             ID = user.Id,
             UserName = user.UserName ?? "",
             Email = user.Email ?? "",
-            LanguageID = user.LanguageID,
             CreatedAt = user.CreatedAt,
             UpdatedAt = user.UpdatedAt,
             IsAdmin = isAdmin
@@ -127,15 +121,6 @@ public class UserService : IUserService
             UserName = dto.UserName,
             Email = dto.Email
         };
-
-        // sin idioma indicado se mantiene el idioma por defecto del modelo
-        if (dto.LanguageID != 0)
-        {
-            var languageExists = await _context.Languages.AnyAsync(x => x.ID == dto.LanguageID);
-            if (!languageExists) throw new NotFoundException($"Language with ID {dto.LanguageID} not found.", Texts.LanguageNotFound);
-
-            user.LanguageID = dto.LanguageID;
-        }
 
         var result = await _userManager.CreateAsync(user, dto.Password);
 
@@ -168,28 +153,6 @@ public class UserService : IUserService
         }
 
         _logger.LogInformation("Deleted user with ID {Id}", ID);
-    }
-
-    public async Task UpdateLanguage(int ID, int languageID)
-    {
-        EnsureCurrentUser(ID);
-
-        var user = await _userManager.FindByIdAsync(ID.ToString())
-            ?? throw new NotFoundException($"User with ID {ID} not found", Texts.UserNotFound);
-
-        var languageExists = await _context.Languages.AnyAsync(x => x.ID == languageID);
-        if (!languageExists) throw new NotFoundException($"Language with ID {languageID} not found.", Texts.LanguageNotFound);
-
-        user.LanguageID = languageID;
-
-        var result = await _userManager.UpdateAsync(user);
-        if (!result.Succeeded)
-        {
-            _logger.LogError("Failed to update language for user {Id}: {Errors}", ID, result.Errors);
-            throw new BadRequestException($"Error updating language", Texts.LanguageUpdateFailed);
-        }
-
-        _logger.LogInformation("Updated language for user {Id} to {LanguageId}", ID, languageID);
     }
 
     public async Task SetAdminRole(int userID)

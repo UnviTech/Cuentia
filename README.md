@@ -117,7 +117,7 @@ La contraseña necesita seis caracteres o más, con mayúscula, minúscula, núm
 | 🤝 Pagos que saldan un grupo | Los dos miembros | Los dos miembros, con una cuenta propia | Los dos miembros pueden deshacerlos |
 | 🏠 Grupos | Propietario e invitado | Cualquiera | Propietario |
 | 🏷️ Categorías y métodos de pago | Todos | Todos | `Admin` (solo eliminar) |
-| 🌍 Monedas e idiomas | Todos | `Admin` | `Admin` (solo eliminar) |
+| 🌍 Monedas | Todos | `Admin` | `Admin` (solo eliminar) |
 | 🙋 Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
 | 🙋 Panel de administración | `Admin` | — | Dar/quitar `Admin`, eliminar usuarios |
 
@@ -169,11 +169,10 @@ Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta e
 | `/api/categories` | ✅ | ✅ | — | 🔑 |
 | `/api/payment-methods` | ✅ | ✅ | — | 🔑 |
 | `/api/currencies` | ✅ | 🔑 | — | 🔑 |
-| `/api/languages` | ✅ | 🔑 | — | 🔑 |
 | `/api/users` 🔑 | ✅ | 🔑 | — | — |
 | `/api/users/{id}/admin` 🔑 | — | ✅ | 🔑 | — |
 
-Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que incluye sus datos relacionados. En `/api/languages`, las relaciones son solo para `Admin`. Los gastos previstos no tienen `/relations`.
+Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que incluye sus datos relacionados. Los gastos previstos no tienen `/relations`.
 
 `POST /api/planned-expenses/{id}/pay` confirma un pago. En `dueDate` va la fecha prevista que se paga: si alguien la ha pagado antes, responde con un error en vez de cobrarla dos veces.
 
@@ -198,7 +197,6 @@ Los pagos que saldan un grupo se consultan con `/api/expenses-groups/{id}/relati
 | `GET` | `/api/users/search?email=` | Buscar a alguien por su email exacto para invitarlo a un grupo |
 | `GET` | `/api/users/{id}` | Datos de un usuario: uno mismo o `Admin` |
 | `GET` | `/api/users/{id}/relations` | Tu usuario con sus cuentas y gastos |
-| `PUT` | `/api/users/{id}` | Cambiar tu idioma |
 | `DELETE` | `/api/users/{id}` | Eliminar un usuario sin datos asociados: uno mismo o `Admin` |
 | `GET` `POST` | `/api/users` 🔑 | Listar y crear usuarios |
 | `PUT` | `/api/users/{id}/admin` 🔑 | Dar el rol `Admin` |
@@ -236,7 +234,6 @@ erDiagram
     Users ||--o{ Expenses : registra
     Users ||--o{ Transfers : registra
     Users ||--o{ PlannedExpenses : prevé
-    Languages ||--o{ Users : usa
     Currencies ||--o{ Accounts : "moneda del saldo"
     Accounts ||--o{ Expenses : paga
     Accounts ||--o{ Transfers : mueve

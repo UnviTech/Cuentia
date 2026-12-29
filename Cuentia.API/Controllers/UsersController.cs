@@ -76,18 +76,6 @@ public class UsersController : ControllerBase
     }
 
     /// <summary>
-    /// Actualiza el idioma del usuario
-    /// </summary>
-    /// <param name="ID">ID del usuario</param>
-    /// <param name="languageID">ID del lenguaje</param>
-    [HttpPut("{ID}")]
-    public async Task<IActionResult> UpdateLanguage(int ID, [FromBody] int languageID)
-    {
-        await _service.UpdateLanguage(ID, languageID);
-        return Ok();
-    }
-
-    /// <summary>
     /// Otorga el rol de administrador a un usuario.
     /// </summary>
     [Authorize(Roles = AppRoles.Admin)]

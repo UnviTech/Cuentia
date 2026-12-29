@@ -95,15 +95,6 @@
   <data name="PaymentMethodExists" xml:space="preserve">
     <value>Ja hi ha un mètode de pagament d'aquest tipus i proveïdor.</value>
   </data>
-  <data name="LanguageNotFound" xml:space="preserve">
-    <value>Aquest idioma no existeix. Tria'n un altre.</value>
-  </data>
-  <data name="LanguageExists" xml:space="preserve">
-    <value>Ja hi ha un idioma amb aquest codi.</value>
-  </data>
-  <data name="LanguageUpdateFailed" xml:space="preserve">
-    <value>No s'ha pogut canviar l'idioma. Torna-ho a provar.</value>
-  </data>
   <data name="ExpenseNotFound" xml:space="preserve">
     <value>Aquesta despesa ja no existeix. Torna a carregar la pàgina.</value>
   </data>

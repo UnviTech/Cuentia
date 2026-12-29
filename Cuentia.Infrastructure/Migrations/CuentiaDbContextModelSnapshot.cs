@@ -332,61 +332,6 @@ namespace Cuentia.Infrastructure.Migrations
                     b.ToTable("ExpensesGroups", (string)null);
                 });
 
-            modelBuilder.Entity("Cuentia.Domain.Models.Language", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(55)
-                        .HasColumnType("nvarchar(55)");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("Languages", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            Code = "en",
-                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "English"
-                        },
-                        new
-                        {
-                            ID = 2,
-                            Code = "es",
-                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Español"
-                        },
-                        new
-                        {
-                            ID = 3,
-                            Code = "cat",
-                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Catalán"
-                        });
-                });
-
             modelBuilder.Entity("Cuentia.Domain.Models.PaymentMethod", b =>
                 {
                     b.Property<int>("ID")
@@ -676,9 +621,6 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
-                    b.Property<int>("LanguageID")
-                        .HasColumnType("int");
-
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -716,8 +658,6 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("LanguageID");
 
                     b.HasIndex("NormalizedEmail")
                         .IsUnique()
@@ -1112,17 +1052,6 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Cuentia.Domain.Models.User", b =>
-                {
-                    b.HasOne("Cuentia.Domain.Models.Language", "Language")
-                        .WithMany("Users")
-                        .HasForeignKey("LanguageID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Language");
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
@@ -1206,11 +1135,6 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("Settlements");
 
                     b.Navigation("Transfers");
-                });
-
-            modelBuilder.Entity("Cuentia.Domain.Models.Language", b =>
-                {
-                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.PaymentMethod", b =>

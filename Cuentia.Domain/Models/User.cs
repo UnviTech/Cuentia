@@ -10,10 +10,6 @@ public class User : IdentityUser<int>
     #endregion
 
     #region Related Properties
-    // 2 = español (ver LanguageConfiguration)
-    public int LanguageID { get; set; } = 2;
-    public Language? Language { get; set; }
-
     public List<Account> Accounts { get; set; } = new List<Account>();
     public List<Expense> Expenses { get; set; } = new List<Expense>();
     public List<ExpensesGroup> OwnedGroups { get; set; } = new List<ExpensesGroup>();

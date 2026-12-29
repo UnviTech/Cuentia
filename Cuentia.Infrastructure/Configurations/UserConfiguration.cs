@@ -13,11 +13,5 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(x => x.NormalizedEmail)
             .HasDatabaseName("EmailIndex")
             .IsUnique();
-
-        // sin esta relación explícita EF aplicaba borrado en cascada: eliminar un idioma borraba sus usuarios
-        builder.HasOne(x => x.Language)
-            .WithMany(x => x.Users)
-            .HasForeignKey(x => x.LanguageID)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

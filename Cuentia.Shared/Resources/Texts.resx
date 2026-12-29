@@ -95,15 +95,6 @@
   <data name="PaymentMethodExists" xml:space="preserve">
     <value>Ya hay un método de pago de ese tipo y proveedor.</value>
   </data>
-  <data name="LanguageNotFound" xml:space="preserve">
-    <value>Ese idioma no existe. Elige otro.</value>
-  </data>
-  <data name="LanguageExists" xml:space="preserve">
-    <value>Ya hay un idioma con ese código.</value>
-  </data>
-  <data name="LanguageUpdateFailed" xml:space="preserve">
-    <value>No se ha podido cambiar el idioma. Inténtalo otra vez.</value>
-  </data>
   <data name="ExpenseNotFound" xml:space="preserve">
     <value>Ese gasto ya no existe. Vuelve a cargar la página.</value>
   </data>
