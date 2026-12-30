@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using AutoMapper;
 
-using Cuentia.Shared.DTOs.Category;
 using Cuentia.Domain.Models;
-
-using AutoMapper;
+using Cuentia.Shared.DTOs.Category;
 
 namespace Cuentia.Application.MappingProfiles;
 
-public class CategoryProfile: Profile
+public class CategoryProfile : Profile
 {
     public CategoryProfile()
     {

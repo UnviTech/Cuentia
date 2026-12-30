@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Cuentia.Shared.DTOs.Expense;
 
 namespace Cuentia.Shared.DTOs.Category;

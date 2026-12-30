@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-using Cuentia.Domain.Models.Common;
+﻿using Cuentia.Domain.Models.Common;
 
 namespace Cuentia.Domain.Models;
 

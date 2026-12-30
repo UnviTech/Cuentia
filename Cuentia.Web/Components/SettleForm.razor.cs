@@ -78,7 +78,12 @@ public partial class SettleForm
             if (Pending is null)
                 await Api.Post<SettlementReadDto>($"expenses-groups/{GroupID}/settlements", new SettlementCreateDto
                 {
-                    PayerID = IPay ? Session.User!.ID : PartnerID, Amount = value, CurrencyID = CurrencyID, MovementDate = date, AccountID = accountID, PaymentMethodID = methodID
+                    PayerID = IPay ? Session.User!.ID : PartnerID,
+                    Amount = value,
+                    CurrencyID = CurrencyID,
+                    MovementDate = date,
+                    AccountID = accountID,
+                    PaymentMethodID = methodID
                 });
             else
                 await Api.Post<SettlementReadDto>($"expenses-groups/{GroupID}/settlements/{Pending.ID}/confirm", new SettlementConfirmDto { AccountID = accountID, PaymentMethodID = methodID });

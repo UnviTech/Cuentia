@@ -1,7 +1,7 @@
-using Cuentia.Shared.DTOs.Currency;
-using Cuentia.Domain.Models;
-
 using AutoMapper;
+
+using Cuentia.Domain.Models;
+using Cuentia.Shared.DTOs.Currency;
 
 namespace Cuentia.Application.MappingProfiles;
 

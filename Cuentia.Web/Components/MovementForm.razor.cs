@@ -4,8 +4,8 @@ using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.PlannedExpense;
 using Cuentia.Shared.DTOs.Transfer;
-using Cuentia.Shared.Resources;
 using Cuentia.Shared.Enums;
+using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -231,7 +231,11 @@ public partial class MovementForm
         if (Mode == SheetMode.Pay)
             return await Api.Post<ExpenseReadDto>($"{Path}/pay", new PlannedExpensePayDto
             {
-                DueDate = Editing!.MovementDate, Amount = value, MovementDate = date, PaymentMethodID = methodID, AccountID = accountID
+                DueDate = Editing!.MovementDate,
+                Amount = value,
+                MovementDate = date,
+                PaymentMethodID = methodID,
+                AccountID = accountID
             });
 
         var me = Session.User!.UserName;

@@ -1,9 +1,9 @@
-using Cuentia.Shared.DTOs.User;
+using Cuentia.Shared.DTOs.Account;
+using Cuentia.Shared.DTOs.Category;
 using Cuentia.Shared.DTOs.Currency;
 using Cuentia.Shared.DTOs.ExpensesGroup;
-using Cuentia.Shared.DTOs.Category;
 using Cuentia.Shared.DTOs.PaymentMethod;
-using Cuentia.Shared.DTOs.Account;
+using Cuentia.Shared.DTOs.User;
 
 namespace Cuentia.Shared.DTOs.Transfer;
 

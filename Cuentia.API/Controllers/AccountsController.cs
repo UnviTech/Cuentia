@@ -1,5 +1,6 @@
-using Cuentia.Shared.DTOs.Account;
 using Cuentia.Application.Interfaces;
+using Cuentia.Shared.DTOs.Account;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

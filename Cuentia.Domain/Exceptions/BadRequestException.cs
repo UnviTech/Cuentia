@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Cuentia.Domain.Exceptions;
+﻿namespace Cuentia.Domain.Exceptions;
 
 /// <summary>
 /// Excepción que se lanza cuando los datos proporcionados en una solicitud son inválidos o incompletos.

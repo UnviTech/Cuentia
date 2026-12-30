@@ -1,5 +1,5 @@
-﻿using Cuentia.Shared.Enums;
-using Cuentia.Domain.Models.Common;
+﻿using Cuentia.Domain.Models.Common;
+using Cuentia.Shared.Enums;
 
 namespace Cuentia.Domain.Models;
 

@@ -1,11 +1,8 @@
-using System;
-using System.Collections.Generic;
-using Cuentia.Shared.DTOs.Common;
-using Cuentia.Shared.DTOs.User;
 using Cuentia.Shared.DTOs.Category;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.Settlement;
 using Cuentia.Shared.DTOs.Transfer;
+using Cuentia.Shared.DTOs.User;
 
 namespace Cuentia.Shared.DTOs.ExpensesGroup;
 

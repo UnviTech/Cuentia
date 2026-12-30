@@ -1,7 +1,7 @@
-using Cuentia.Shared.DTOs.Transfer;
-using Cuentia.Domain.Models;
-
 using AutoMapper;
+
+using Cuentia.Domain.Models;
+using Cuentia.Shared.DTOs.Transfer;
 
 namespace Cuentia.Application.MappingProfiles;
 

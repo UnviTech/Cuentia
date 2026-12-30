@@ -2,13 +2,13 @@
 using System.Security.Claims;
 using System.Text;
 
-using Cuentia.Shared.DTOs.Auth;
-using Cuentia.Shared.DTOs.User;
 using Cuentia.Application.Interfaces;
-using Cuentia.Shared.Responses;
-using Cuentia.Shared.Resources;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
+using Cuentia.Shared.DTOs.Auth;
+using Cuentia.Shared.DTOs.User;
+using Cuentia.Shared.Resources;
+using Cuentia.Shared.Responses;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;

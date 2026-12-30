@@ -1,8 +1,6 @@
-using System;
-using System.Collections.Generic;
-using Cuentia.Shared.DTOs.User;
 using Cuentia.Shared.DTOs.Currency;
 using Cuentia.Shared.DTOs.Expense;
+using Cuentia.Shared.DTOs.User;
 
 namespace Cuentia.Shared.DTOs.Account;
 

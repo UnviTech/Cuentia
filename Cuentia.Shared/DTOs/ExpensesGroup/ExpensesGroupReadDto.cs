@@ -1,4 +1,3 @@
-using System;
 using Cuentia.Shared.DTOs.Common;
 
 namespace Cuentia.Shared.DTOs.ExpensesGroup;

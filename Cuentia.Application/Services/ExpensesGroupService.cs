@@ -1,15 +1,15 @@
-﻿using Cuentia.Shared.DTOs.ExpensesGroup;
+﻿using AutoMapper;
+
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
+using Cuentia.Shared.DTOs.ExpensesGroup;
 using Cuentia.Shared.Resources;
-
-using AutoMapper;
-using Microsoft.Extensions.Logging;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Cuentia.Application.Services;
 
@@ -77,7 +77,7 @@ public class ExpensesGroupService : IExpensesGroupService
         var categoryExists = await _context.Categories.AnyAsync(x => x.ID == dto.CategoryID);
         if (!categoryExists) throw new NotFoundException($"Category with ID {dto.CategoryID} not found.", Texts.CategoryNotFound);
 
-        var guestExists = await _userManager.Users.AnyAsync(x => x.Id ==  dto.GuestID);
+        var guestExists = await _userManager.Users.AnyAsync(x => x.Id == dto.GuestID);
         if (!guestExists) throw new NotFoundException($"Guest with ID {dto.GuestID} not found.", Texts.UserNotFound);
 
         var group = _mapper.Map<ExpensesGroup>(dto);

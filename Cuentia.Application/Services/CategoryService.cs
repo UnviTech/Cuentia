@@ -1,18 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using AutoMapper;
 
-using Cuentia.Shared.DTOs.Category;
-using Cuentia.Shared.Resources;
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
-
-using AutoMapper;
-using Microsoft.Extensions.Logging;
+using Cuentia.Shared.DTOs.Category;
+using Cuentia.Shared.Resources;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Cuentia.Application.Services;
 

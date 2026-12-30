@@ -1,6 +1,7 @@
+using Cuentia.Application.Interfaces;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.PlannedExpense;
-using Cuentia.Application.Interfaces;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

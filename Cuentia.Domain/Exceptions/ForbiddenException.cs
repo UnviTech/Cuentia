@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Cuentia.Domain.Exceptions;
+﻿namespace Cuentia.Domain.Exceptions;
 
 /// <summary>
 /// Excepción que se lanza cuando un usuario no tiene permiso para acceder o modificar un recurso.

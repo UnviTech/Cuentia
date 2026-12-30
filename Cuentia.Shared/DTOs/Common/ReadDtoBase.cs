@@ -1,5 +1,3 @@
-using System;
-
 namespace Cuentia.Shared.DTOs.Common;
 
 public abstract class ReadDtoBase

@@ -1,6 +1,6 @@
-﻿using Cuentia.Shared.Responses;
-using Cuentia.Domain.Exceptions;
+﻿using Cuentia.Domain.Exceptions;
 using Cuentia.Shared.Resources;
+using Cuentia.Shared.Responses;
 
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;

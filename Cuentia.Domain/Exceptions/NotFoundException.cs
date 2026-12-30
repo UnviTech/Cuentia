@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Cuentia.Domain.Exceptions;
+﻿namespace Cuentia.Domain.Exceptions;
 
 /// <summary>
 /// Excepción que se lanza cuando un recurso solicitado no se encuentra en la base de datos.

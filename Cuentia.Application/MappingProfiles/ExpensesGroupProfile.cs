@@ -1,7 +1,7 @@
-using Cuentia.Shared.DTOs.ExpensesGroup;
-using Cuentia.Domain.Models;
-
 using AutoMapper;
+
+using Cuentia.Domain.Models;
+using Cuentia.Shared.DTOs.ExpensesGroup;
 
 namespace Cuentia.Application.MappingProfiles;
 

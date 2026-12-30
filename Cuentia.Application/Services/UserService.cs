@@ -1,11 +1,11 @@
-using Cuentia.Shared.DTOs.User;
-using Cuentia.Shared.Resources;
+using AutoMapper;
+
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Constants;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
-
-using AutoMapper;
+using Cuentia.Shared.DTOs.User;
+using Cuentia.Shared.Resources;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

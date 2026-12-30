@@ -1,7 +1,7 @@
-using Cuentia.Shared.DTOs.PaymentMethod;
-using Cuentia.Domain.Models;
-
 using AutoMapper;
+
+using Cuentia.Domain.Models;
+using Cuentia.Shared.DTOs.PaymentMethod;
 
 namespace Cuentia.Application.MappingProfiles;
 
