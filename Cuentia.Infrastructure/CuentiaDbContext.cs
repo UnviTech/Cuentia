@@ -73,17 +73,8 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
         builder.Entity<IdentityUserToken<int>>().ToTable("UserTokens");
         builder.Entity<IdentityRoleClaim<int>>().ToTable("RoleClaims");
 
-        builder.ApplyConfiguration(new RoleConfiguration());
-        builder.ApplyConfiguration(new UserConfiguration());
-        builder.ApplyConfiguration(new ExpenseConfiguration());
-        builder.ApplyConfiguration(new CurrencyConfiguration());
-        builder.ApplyConfiguration(new CategoryConfiguration());
-        builder.ApplyConfiguration(new PaymentMethodConfiguration());
-        builder.ApplyConfiguration(new AccountConfiguration());
-        builder.ApplyConfiguration(new ExpensesGroupConfiguration());
-        builder.ApplyConfiguration(new TransferConfiguration());
-        builder.ApplyConfiguration(new PlannedExpenseConfiguration());
-        builder.ApplyConfiguration(new SettlementConfiguration());
+        // aplica configuraciones ef core
+        builder.ApplyConfigurationsFromAssembly(typeof(RoleConfiguration).Assembly);
     }
     #endregion
 }
