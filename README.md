@@ -116,10 +116,10 @@ La contraseña necesita seis caracteres o más, con mayúscula, minúscula, núm
 | 📅 Previstos de un grupo | Los dos miembros | Los dos miembros | Su autor; pagarlos, los dos |
 | 🤝 Pagos que saldan un grupo | Los dos miembros | Los dos miembros, con una cuenta propia | Los dos miembros pueden deshacerlos |
 | 🏠 Grupos | Propietario e invitado | Cualquiera | Propietario |
-| 🏷️ Categorías y métodos de pago | Todos | Todos | `Admin` (solo eliminar) |
+| 🏷️ Categorías y métodos de pago | Todos | `Admin` | `Admin` (solo eliminar) |
 | 🌍 Monedas | Todos | `Admin` | `Admin` (solo eliminar) |
 | 🙋 Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
-| 🙋 Panel de administración | `Admin` | — | Dar/quitar `Admin`, eliminar usuarios |
+| 🙋 Panel de administración | `Admin` | Categorías y métodos de pago | Dar/quitar `Admin`; eliminar usuarios, categorías y métodos de pago |
 
 > [!IMPORTANT]
 > El rol `Admin` mantiene los catálogos y los usuarios. **No da acceso a las cuentas ni a los movimientos de otras personas.**
@@ -166,8 +166,8 @@ Todos necesitan un token, menos los de `/api/auth`. 🔑 indica que hace falta e
 | `/api/transfers` | ✅ | ✅ | ✅ | ✅ |
 | `/api/planned-expenses` | ✅ | ✅ | ✅ | ✅ |
 | `/api/expenses-groups` | ✅ | ✅ | ✅ | ✅ |
-| `/api/categories` | ✅ | ✅ | — | 🔑 |
-| `/api/payment-methods` | ✅ | ✅ | — | 🔑 |
+| `/api/categories` | ✅ | 🔑 | — | 🔑 |
+| `/api/payment-methods` | ✅ | 🔑 | — | 🔑 |
 | `/api/currencies` | ✅ | 🔑 | — | 🔑 |
 | `/api/users` 🔑 | ✅ | 🔑 | — | — |
 | `/api/users/{id}/admin` 🔑 | — | ✅ | 🔑 | — |

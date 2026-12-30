@@ -1,0 +1,79 @@
+<div class="catalogos">
+    <section>
+        <h2>@Texts.Categories</h2>
+        <form class="panel formulario" @onsubmit="AddCategory">
+            <label class="campo">
+                <span>@Texts.Name</span>
+                <input @bind="categoryName" required maxlength="55" autocomplete="off" placeholder="@Texts.CategoryNameExample" />
+            </label>
+            <div class="acciones">
+                <button class="boton" disabled="@busy">@Texts.AddCategory</button>
+            </div>
+            <p class="error" role="alert">@categoryError</p>
+        </form>
+        <ul class="usuarios">
+            @foreach (var x in Store.Categories)
+            {
+                var name = Labels.Category(x.Name);
+                <li @key="x.ID" class="usuario">
+                    <span class="ficha"><Icon Name="@x.Name" /></span>
+                    <p class="usuario-nombre">@name</p>
+                    @* los formularios proponen siempre una: no puede quedarse vacío *@
+                    @if (Store.Categories.Count > 1)
+                    {
+                        <div class="usuario-acciones" role="group" aria-label="@name">
+                            <ConfirmDelete Question="@(string.Format(Texts.DeleteQuestion, name))" OnConfirm="() => RemoveCategory(x.ID)" />
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section>
+        <h2>@Texts.PaymentMethods</h2>
+        <form class="panel formulario" @onsubmit="AddMethod">
+            <div class="campos tres">
+                <label class="campo">
+                    <span>@Texts.MethodType</span>
+                    <select @bind="methodType">
+                        @foreach (var x in MethodTypes)
+                        {
+                            <option value="@x">@TypeName(x)</option>
+                        }
+                    </select>
+                </label>
+                <label class="campo">
+                    <span>@Texts.Name</span>
+                    <input @bind="methodName" required maxlength="255" autocomplete="off" placeholder="@Texts.MethodNameExample" />
+                </label>
+            </div>
+            <div class="acciones">
+                <button class="boton" disabled="@busy">@Texts.AddMethod</button>
+            </div>
+            <p class="error" role="alert">@methodError</p>
+        </form>
+        <ul class="usuarios">
+            @foreach (var x in Store.PaymentMethods)
+            {
+                var name = Labels.PaymentMethod(x);
+                <li @key="x.ID" class="usuario">
+                    <span class="ficha"><Icon Name="cuentas" /></span>
+                    <div>
+                        <p class="usuario-nombre">@(x.MethodType == "Cash" ? TypeName(x.MethodType) : x.ProviderName)</p>
+                        @if (x.MethodType != "Cash")
+                        {
+                            <p class="usuario-correo">@TypeName(x.MethodType)</p>
+                        }
+                    </div>
+                    @if (Store.PaymentMethods.Count > 1)
+                    {
+                        <div class="usuario-acciones" role="group" aria-label="@name">
+                            <ConfirmDelete Question="@(string.Format(Texts.DeleteQuestion, name))" OnConfirm="() => RemoveMethod(x.ID)" />
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+</div>

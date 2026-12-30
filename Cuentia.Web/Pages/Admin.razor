@@ -61,4 +61,9 @@
     }
 
     <p class="error" role="alert">@error</p>
+
+    @if (Session.User is UserWithRoleReadDto { IsAdmin: true })
+    {
+        <CatalogPanel />
+    }
 </div>

@@ -374,6 +374,39 @@
   <data name="SearchUsersHint" xml:space="preserve">
     <value>Enter an email to search for users.</value>
   </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="CategoryNameExample" xml:space="preserve">
+    <value>Pets</value>
+  </data>
+  <data name="AddCategory" xml:space="preserve">
+    <value>Add category</value>
+  </data>
+  <data name="PaymentMethods" xml:space="preserve">
+    <value>Payment methods</value>
+  </data>
+  <data name="MethodType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="MethodNameExample" xml:space="preserve">
+    <value>PayPal</value>
+  </data>
+  <data name="AddMethod" xml:space="preserve">
+    <value>Add method</value>
+  </data>
+  <data name="MethodTypeCash" xml:space="preserve">
+    <value>Cash</value>
+  </data>
+  <data name="MethodTypeCard" xml:space="preserve">
+    <value>Card</value>
+  </data>
+  <data name="MethodTypeTransfer" xml:space="preserve">
+    <value>Bank transfer</value>
+  </data>
+  <data name="MethodTypeOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
 
   <!-- Hoja de apuntar -->
   <data name="MovementType" xml:space="preserve">

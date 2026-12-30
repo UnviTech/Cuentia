@@ -45,6 +45,7 @@ public class CategoriesController : ControllerBase
     /// - Valida DTO y delega la creación a ICategoryService.
     /// - Responde 201 con el recurso creado.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost]
     public async Task<ActionResult<CategoryReadDto>> Create([FromBody] CategoryCreateDto dto)
     {

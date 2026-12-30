@@ -42,6 +42,7 @@ public class PaymentMethodsController : ControllerBase
     /// <summary>
     /// Crea un nuevo método de pago.
     /// </summary>
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost]
     public async Task<ActionResult<PaymentMethodReadDto>> Create([FromBody] PaymentMethodCreateDto dto)
     {

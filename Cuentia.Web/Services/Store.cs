@@ -27,16 +27,16 @@ public class Store(ApiClient api, Session session)
     public async Task Load()
     {
         var user = api.Get<UserWithRoleReadDto>("users/current");
-        var categories = api.Get<List<CategoryReadDto>>("categories");
-        var methods = api.Get<List<PaymentMethodReadDto>>("payment-methods");
         var currencies = api.Get<List<CurrencyReadDto>>("currencies");
-        await Task.WhenAll(user, categories, methods, currencies, LoadAccounts(), LoadGroups());
+        await Task.WhenAll(user, currencies, LoadCategories(), LoadPaymentMethods(), LoadAccounts(), LoadGroups());
 
         session.User = await user;
-        Categories = await categories;
-        PaymentMethods = await methods;
         Currencies = await currencies;
     }
+
+    public async Task LoadCategories() => Categories = await api.Get<List<CategoryReadDto>>("categories");
+
+    public async Task LoadPaymentMethods() => PaymentMethods = await api.Get<List<PaymentMethodReadDto>>("payment-methods");
 
     public async Task LoadAccounts() => Accounts = await api.Get<List<AccountReadDto>>("accounts");
 

@@ -21,7 +21,7 @@ public static class Labels
     public static string PaymentMethod(PaymentMethodReadDto method) => method.MethodType switch
     {
         "Cash" => Texts.MethodCash,
-        "Card" => method.ProviderName,
+        "Card" or "Other" => method.ProviderName,
         "BankTransfer" => string.Format(Texts.MethodBankTransfer, method.ProviderName),
         _ => $"{method.MethodType} {method.ProviderName}"
     };

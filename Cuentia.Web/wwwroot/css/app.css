@@ -439,6 +439,14 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 /* mismo ancho diga lo que diga: los botones quedan en columna */
 .usuario .cambiar-rol { min-width: 8.5rem; background: var(--fondo); }
 
+.catalogos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 3rem 1.5rem; margin-top: 3rem; }
+.catalogos .formulario { margin-top: 1rem; }
+.catalogos .formulario :is(.boton, .error) { margin-top: 0; }
+/* «Eliminar» cabe junto al nombre también en el móvil; la pregunta, no */
+.catalogos .usuario { grid-template-columns: auto minmax(0, 1fr) auto; }
+.catalogos .usuario-acciones { grid-column: auto; }
+.catalogos .usuario-acciones:has(.confirmar) { grid-column: 2 / -1; }
+
 /* Carga y fallos */
 
 .cargando { display: grid; place-content: center; justify-items: center; gap: 1rem; min-height: 60dvh; text-align: center; font-weight: 600; }
