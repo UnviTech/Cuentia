@@ -14,7 +14,7 @@ Web y API para llevar las cuentas personales y compartidas entre dos personas.
   <a href="https://www.microsoft.com/sql-server"><img alt="SQL Server" src="https://img.shields.io/badge/BD-SQL_Server-CC2927?style=flat-square&labelColor=1e1e2e"></a>
   <a href="https://jwt.io"><img alt="Autenticación con JWT" src="https://img.shields.io/badge/Auth-JWT-F9E2AF?style=flat-square&labelColor=1e1e2e"></a>
   <a href="#arrancar"><img alt="Documentación con Swagger" src="https://img.shields.io/badge/Docs-Swagger-85EA2D?style=flat-square&labelColor=1e1e2e&logo=swagger&logoColor=white"></a>
-  <a href="LICENSE.txt"><img alt="Licencia AGPL 3.0" src="https://img.shields.io/badge/Licencia-AGPL_3.0-94E2D5?style=flat-square&labelColor=1e1e2e"></a>
+  <a href="LICENSE.txt"><img alt="Todos los derechos reservados" src="https://img.shields.io/badge/Licencia-Todos_los_derechos_reservados-94E2D5?style=flat-square&labelColor=1e1e2e"></a>
 </p>
 
 [Qué hace](#qué-hace) · [Arrancar](#arrancar) · [Permisos](#quién-puede-hacer-qué) · [Saldos](#cómo-se-calcula-el-saldo) · [Endpoints](#endpoints) · [Arquitectura](#arquitectura)
@@ -255,7 +255,7 @@ Categorías, métodos de pago y monedas se relacionan también con cada movimien
 
 <img src="cuentia.svg" alt="" width="32">
 
-**Cuentia** · Hecho por Unai con .NET · [AGPL 3.0](LICENSE.txt)
+**Cuentia** · Hecho por Unai con .NET · [Todos los derechos reservados](LICENSE.txt)
 
 [Volver arriba](#cuentia)
 
