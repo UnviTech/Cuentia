@@ -153,8 +153,4 @@ public class ExpenseService : IExpenseService
         _logger.LogInformation("Deleted Expense with ID {Id}", ID);
     }
     #endregion
-
-    #region Private Methods & Helpers
-
-    #endregion
 }
