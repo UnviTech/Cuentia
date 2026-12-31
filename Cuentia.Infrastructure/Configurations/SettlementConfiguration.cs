@@ -17,6 +17,9 @@ public class SettlementConfiguration : IEntityTypeConfiguration<Settlement>
             .HasPrecision(18, 2)
             .IsRequired();
 
+        builder.Property(x => x.ReceiptContentType)
+            .HasMaxLength(20);
+
         builder.HasOne(x => x.ExpensesGroup)
             .WithMany(x => x.Settlements)
             .HasForeignKey(x => x.ExpensesGroupID)

@@ -1,0 +1,9 @@
+<button type="button" class="enlace" aria-expanded="@(source is null ? "false" : "true")" disabled="@busy" @onclick="Toggle">@(source is null ? Texts.SeeReceipt : Texts.HideReceipt)</button>
+@if (source is not null)
+{
+    <img class="comprobante" src="@source" alt="@Texts.Receipt" />
+}
+@if (error is not null)
+{
+    <span class="reparto" role="alert">@error</span>
+}

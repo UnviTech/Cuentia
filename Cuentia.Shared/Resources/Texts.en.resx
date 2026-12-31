@@ -155,6 +155,18 @@
   <data name="SettlementAlreadyConfirmed" xml:space="preserve">
     <value>You had already confirmed this payment. Reload the page.</value>
   </data>
+  <data name="ReceiptRequired" xml:space="preserve">
+    <value>Attach a receipt: it's required for remote payments.</value>
+  </data>
+  <data name="ReceiptTooLarge" xml:space="preserve">
+    <value>The image is too large. Choose one under 5 MB.</value>
+  </data>
+  <data name="ReceiptInvalid" xml:space="preserve">
+    <value>The image couldn't be read. Choose a JPEG, PNG or WebP screenshot or photo.</value>
+  </data>
+  <data name="ReceiptNotFound" xml:space="preserve">
+    <value>This payment has no receipt. Reload the page.</value>
+  </data>
 
   <!-- Validación de los DTOs. {0} es el nombre del campo -->
   <data name="ValidationRequired" xml:space="preserve">
@@ -877,6 +889,30 @@
   </data>
   <data name="UndoQuestion" xml:space="preserve">
     <value>Undo this payment? The debt and balances will go back to what they were.</value>
+  </data>
+  <data name="HowPaid" xml:space="preserve">
+    <value>How was it paid?</value>
+  </data>
+  <data name="PaidRemotely" xml:space="preserve">
+    <value>Remotely</value>
+  </data>
+  <data name="PaidInPerson" xml:space="preserve">
+    <value>In person</value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>Receipt</value>
+  </data>
+  <data name="ReceiptOptional" xml:space="preserve">
+    <value>Receipt (optional)</value>
+  </data>
+  <data name="ReceiptHint" xml:space="preserve">
+    <value>A bank screenshot or a photo of the receipt will do. {0} will see it, so hide your IBAN and balance.</value>
+  </data>
+  <data name="SeeReceipt" xml:space="preserve">
+    <value>See receipt</value>
+  </data>
+  <data name="HideReceipt" xml:space="preserve">
+    <value>Hide receipt</value>
   </data>
 
   <!-- Entrar y registro -->

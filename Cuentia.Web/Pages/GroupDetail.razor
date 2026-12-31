@@ -50,6 +50,10 @@ else
         {
             <div class="por-saldar" @key="x.ID">
                 <p>@(x.PayerID == Me ? string.Format(Texts.PartnerSaysYouPaid, partner, Store.Money(x.Amount, x.CurrencyID)) : string.Format(Texts.PartnerPaidYou, partner, Store.Money(x.Amount, x.CurrencyID)))</p>
+                @if (x.HasReceipt)
+                {
+                    <ReceiptView Settlement="x" />
+                }
                 @if (confirming == x.ID)
                 {
                     <SettleForm GroupID="ID" PartnerID="PartnerID" Partner="@partner" Pending="x" OnSaved="CloseSettle" OnCancel="CloseSettle" />
@@ -80,6 +84,14 @@ else
                             <div class="globo">
                                 <span class="concepto">@(settlement.PayerID == Me ? string.Format(Texts.YouSettledWith, partner) : string.Format(Texts.PartnerSettledWithYou, partner))</span>
                                 <strong>@Store.Money(settlement.Amount, settlement.CurrencyID)</strong>
+                                @if (settlement.InPerson is { } inPerson)
+                                {
+                                    <span class="reparto">@(inPerson ? Texts.PaidInPerson : Texts.PaidRemotely)</span>
+                                }
+                                @if (settlement.HasReceipt)
+                                {
+                                    <ReceiptView Settlement="settlement" />
+                                }
                                 @if (WaitingText(settlement) is { } waiting)
                                 {
                                     <span class="reparto">@waiting</span>

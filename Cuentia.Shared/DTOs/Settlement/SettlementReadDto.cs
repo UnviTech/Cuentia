@@ -25,4 +25,14 @@ public class SettlementReadDto : ReadDtoBase
     /// Verdadero si quien cobra ya ha indicado su cuenta.
     /// </summary>
     public bool PayeeConfirmed { get; set; }
+
+    /// <summary>
+    /// Null en los pagos anteriores a que se preguntara.
+    /// </summary>
+    public bool? InPerson { get; set; }
+
+    /// <summary>
+    /// Verdadero si hay comprobante. La imagen se pide aparte.
+    /// </summary>
+    public bool HasReceipt { get; set; }
 }

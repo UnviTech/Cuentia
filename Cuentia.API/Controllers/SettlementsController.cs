@@ -31,6 +31,12 @@ public class SettlementsController : ControllerBase
     }
 
     /// <summary>
+    /// Obtiene la imagen del comprobante de un pago.
+    /// </summary>
+    [HttpGet("{id}/receipt")]
+    public async Task<ActionResult<SettlementReceiptReadDto>> GetReceipt(int groupID, int id) => Ok(await _service.GetReceipt(groupID, id));
+
+    /// <summary>
     /// Confirma el pago que registró la otra persona y ajusta el saldo propio.
     /// </summary>
     [HttpPost("{id}/confirm")]

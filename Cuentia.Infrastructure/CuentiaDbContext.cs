@@ -24,6 +24,7 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<ExpensesGroup> ExpensesGroups => Set<ExpensesGroup>();
     public DbSet<Settlement> Settlements => Set<Settlement>();
+    public DbSet<SettlementReceipt> SettlementReceipts => Set<SettlementReceipt>();
     #endregion
 
     #region Public Methods

@@ -11,6 +11,16 @@ public class Settlement : BaseModel
     #region Properties
     public decimal Amount { get; set; }
     public DateTime MovementDate { get; set; }
+
+    /// <summary>
+    /// Falso si se pagó a distancia, que exige comprobante. Null en los pagos anteriores a que se preguntara.
+    /// </summary>
+    public bool? InPerson { get; set; }
+
+    /// <summary>
+    /// Tipo de la imagen del comprobante. Null si no lo hay.
+    /// </summary>
+    public string? ReceiptContentType { get; set; }
     #endregion
 
     #region Related Properties
@@ -33,5 +43,7 @@ public class Settlement : BaseModel
     /// Una por persona. Falta la de quien todavía no ha dicho qué cuenta usa.
     /// </summary>
     public List<Transfer> Transfers { get; set; } = new List<Transfer>();
+
+    public SettlementReceipt? Receipt { get; set; }
     #endregion
 }

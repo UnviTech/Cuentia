@@ -1,9 +1,12 @@
+using Cuentia.Shared;
 using Cuentia.Shared.DTOs.Account;
 using Cuentia.Shared.DTOs.Settlement;
 using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 
 namespace Cuentia.Web.Components;
 
@@ -38,11 +41,18 @@ public partial class SettleForm
     private string amount = "";
     private DateTime date = DateTime.Today;
     private int accountID, methodID;
-    private bool busy;
+    private string place = "distancia";
+    private bool busy, reading;
+    private byte[]? receipt;
     private string? error;
 
     private int CurrencyID => Pending?.CurrencyID ?? Balance!.CurrencyID;
     private bool IPay => Pending is null ? Balance!.Owed < 0 : Pending.PayerID == Session.User!.ID;
+
+    // @bind no convierte el valor de un <select> en bool
+    private bool InPerson => place == "persona";
+
+    private string Preview => $"data:image/jpeg;base64,{Convert.ToBase64String(receipt!)}";
 
     private string Explanation => (IPay, Pending) switch
     {
@@ -62,6 +72,54 @@ public partial class SettleForm
             amount = Labels.Editable(Math.Abs(Balance!.Owed));
     }
 
+    /// <summary>
+    /// El navegador reduce la imagen y la vuelve a guardar como JPEG: pesa menos y pierde datos ocultos, como dónde se hizo la foto.
+    /// </summary>
+    private async Task Attach(InputFileChangeEventArgs e)
+    {
+        error = null;
+        receipt = null;
+        if (e.FileCount == 0)
+            return;
+
+        reading = true;
+        try
+        {
+            if (!await IsImage(e.File))
+            {
+                error = Texts.ReceiptInvalid;
+                reading = false;
+                return;
+            }
+
+            // si la imagen está dañada, el navegador no responde nunca
+            var image = await e.File.RequestImageFileAsync("image/jpeg", 2000, 2000).AsTask().WaitAsync(TimeSpan.FromSeconds(15));
+            using var content = new MemoryStream();
+            await using var stream = image.OpenReadStream(ReceiptImage.MaxBytes);
+            await stream.CopyToAsync(content);
+            receipt = ReceiptImage.ContentTypeOf(content.ToArray()) is null ? null : content.ToArray();
+            if (receipt is null)
+                error = Texts.ReceiptInvalid;
+        }
+        catch (Exception ex) when (ex is TimeoutException or JSException or InvalidOperationException)
+        {
+            error = Texts.ReceiptInvalid;
+        }
+        catch (IOException)
+        {
+            error = Texts.ReceiptTooLarge;
+        }
+        reading = false;
+    }
+
+    private static async Task<bool> IsImage(IBrowserFile file)
+    {
+        var start = new byte[12];
+        await using var stream = file.OpenReadStream(file.Size);
+        var read = await stream.ReadAtLeastAsync(start, start.Length, throwOnEndOfStream: false);
+        return ReceiptImage.ContentTypeOf(start.AsSpan(0, read)) is not null;
+    }
+
     private async Task Submit()
     {
         error = null;
@@ -69,6 +127,12 @@ public partial class SettleForm
         if (Pending is null && (!Labels.TryParseMoney(amount, out value) || value <= 0))
         {
             error = Texts.AmountInvalid;
+            return;
+        }
+
+        if (Pending is null && !InPerson && receipt is null)
+        {
+            error = Texts.ReceiptRequired;
             return;
         }
 
@@ -83,7 +147,9 @@ public partial class SettleForm
                     CurrencyID = CurrencyID,
                     MovementDate = date,
                     AccountID = accountID,
-                    PaymentMethodID = methodID
+                    PaymentMethodID = methodID,
+                    InPerson = InPerson,
+                    Receipt = receipt
                 });
             else
                 await Api.Post<SettlementReadDto>($"expenses-groups/{GroupID}/settlements/{Pending.ID}/confirm", new SettlementConfirmDto { AccountID = accountID, PaymentMethodID = methodID });

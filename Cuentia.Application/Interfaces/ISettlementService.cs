@@ -13,6 +13,11 @@ public interface ISettlementService
     Task<SettlementReadDto> Create(int groupID, SettlementCreateDto dto);
 
     /// <summary>
+    /// Comprobante del pago. Lo pueden ver los dos miembros.
+    /// </summary>
+    Task<SettlementReceiptReadDto> GetReceipt(int groupID, int ID);
+
+    /// <summary>
     /// Añade la cuenta de la persona que faltaba y ajusta su saldo.
     /// </summary>
     Task<SettlementReadDto> Confirm(int groupID, int ID, SettlementConfirmDto dto);

@@ -155,6 +155,18 @@
   <data name="SettlementAlreadyConfirmed" xml:space="preserve">
     <value>Ja havies confirmat aquest pagament. Torna a carregar la pàgina.</value>
   </data>
+  <data name="ReceiptRequired" xml:space="preserve">
+    <value>Adjunta un comprovant: és obligatori si es va pagar a distància.</value>
+  </data>
+  <data name="ReceiptTooLarge" xml:space="preserve">
+    <value>La imatge pesa massa. Tria'n una de menys de 5 MB.</value>
+  </data>
+  <data name="ReceiptInvalid" xml:space="preserve">
+    <value>No s'ha pogut llegir la imatge. Tria una captura o foto en JPEG, PNG o WebP.</value>
+  </data>
+  <data name="ReceiptNotFound" xml:space="preserve">
+    <value>Aquest pagament no té comprovant. Torna a carregar la pàgina.</value>
+  </data>
 
   <!-- Validación de los DTOs. {0} es el nombre del campo -->
   <data name="ValidationRequired" xml:space="preserve">
@@ -877,6 +889,30 @@
   </data>
   <data name="UndoQuestion" xml:space="preserve">
     <value>Vols desfer aquest pagament? Tornaran el deute i els saldos.</value>
+  </data>
+  <data name="HowPaid" xml:space="preserve">
+    <value>Com es va pagar?</value>
+  </data>
+  <data name="PaidRemotely" xml:space="preserve">
+    <value>A distància</value>
+  </data>
+  <data name="PaidInPerson" xml:space="preserve">
+    <value>En persona</value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>Comprovant</value>
+  </data>
+  <data name="ReceiptOptional" xml:space="preserve">
+    <value>Comprovant (opcional)</value>
+  </data>
+  <data name="ReceiptHint" xml:space="preserve">
+    <value>Serveix una captura del banc o una foto del tiquet. {0} la veurà: tapa el teu IBAN i el teu saldo.</value>
+  </data>
+  <data name="SeeReceipt" xml:space="preserve">
+    <value>Veure el comprovant</value>
+  </data>
+  <data name="HideReceipt" xml:space="preserve">
+    <value>Amaga el comprovant</value>
   </data>
 
   <!-- Entrar y registro -->

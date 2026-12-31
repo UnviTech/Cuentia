@@ -21,4 +21,14 @@ public class SettlementCreateDto : SettlementConfirmDto
     public int CurrencyID { get; set; }
 
     public DateTime MovementDate { get; set; }
+
+    /// <summary>
+    /// Falso si se pagó a distancia: entonces el comprobante es obligatorio.
+    /// </summary>
+    public bool InPerson { get; set; }
+
+    /// <summary>
+    /// Imagen JPEG, PNG o WebP del extracto, el movimiento o el tique. En JSON, en Base64.
+    /// </summary>
+    public byte[]? Receipt { get; set; }
 }

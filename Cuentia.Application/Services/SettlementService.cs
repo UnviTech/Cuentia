@@ -4,6 +4,7 @@ using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
+using Cuentia.Shared;
 using Cuentia.Shared.DTOs.Settlement;
 using Cuentia.Shared.Enums;
 using Cuentia.Shared.Resources;
@@ -37,12 +38,26 @@ public class SettlementService : ISettlementService
     #endregion
 
     #region Public Methods
+    public async Task<SettlementReceiptReadDto> GetReceipt(int groupID, int ID)
+    {
+        await FindGroup(groupID);
+
+        return await _context.SettlementReceipts
+            .AsNoTracking()
+            .Where(x => x.SettlementID == ID && x.Settlement!.ExpensesGroupID == groupID)
+            .Select(x => new SettlementReceiptReadDto { ContentType = x.Settlement!.ReceiptContentType!, Content = x.Content })
+            .FirstOrDefaultAsync()
+            ?? throw new NotFoundException($"Receipt of settlement with ID {ID} not found.", Texts.ReceiptNotFound);
+    }
+
     public async Task<SettlementReadDto> Create(int groupID, SettlementCreateDto dto)
     {
         var group = await FindGroup(groupID);
 
         if (dto.PayerID != group.OwnerID && dto.PayerID != group.GuestID)
             throw new BadRequestException("The payer is not a member of this group.", Texts.SettlementPayerNotMember);
+
+        var receiptType = ValidateReceipt(dto);
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -55,6 +70,9 @@ public class SettlementService : ISettlementService
         {
             Amount = BalanceService.RoundToCents(dto.Amount),
             MovementDate = dto.MovementDate,
+            InPerson = dto.InPerson,
+            ReceiptContentType = receiptType,
+            Receipt = receiptType is null ? null : new SettlementReceipt { Content = dto.Receipt! },
             CurrencyID = dto.CurrencyID,
             ExpensesGroupID = groupID,
             PayerID = dto.PayerID,
@@ -110,6 +128,8 @@ public class SettlementService : ISettlementService
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
+        // sin cargar la imagen para borrarla
+        await _context.SettlementReceipts.Where(x => x.SettlementID == ID).ExecuteDeleteAsync();
         _context.Transfers.RemoveRange(transfers);
         _context.Settlements.Remove(settlement);
         await _context.SaveChangesAsync();
@@ -138,6 +158,21 @@ public class SettlementService : ISettlementService
             throw new ForbiddenException("You are not a member of this group.", Texts.GroupNotMember);
 
         return group;
+    }
+
+    /// <summary>
+    /// Comprueba el comprobante, obligatorio si se pagó a distancia, y devuelve su tipo. Null si no lo hay.
+    /// </summary>
+    private static string? ValidateReceipt(SettlementCreateDto dto)
+    {
+        if (dto.Receipt is not { Length: > 0 } content)
+            return dto.InPerson ? null : throw new BadRequestException("A remote settlement requires a receipt.", Texts.ReceiptRequired);
+
+        if (content.Length > ReceiptImage.MaxBytes)
+            throw new BadRequestException("The receipt is too large.", Texts.ReceiptTooLarge);
+
+        return ReceiptImage.ContentTypeOf(content)
+            ?? throw new BadRequestException("The receipt is not a JPEG, PNG or WebP image.", Texts.ReceiptInvalid);
     }
 
     private async Task<Settlement> Find(int groupID, int ID)

@@ -36,11 +36,33 @@
                     }
                 </select>
             </label>
+            @if (Pending is null)
+            {
+                <label class="campo entero">
+                    <span>@Texts.HowPaid</span>
+                    <select @bind="place">
+                        <option value="distancia">@Texts.PaidRemotely</option>
+                        <option value="persona">@Texts.PaidInPerson</option>
+                    </select>
+                </label>
+                <label class="campo entero">
+                    <span>@(InPerson ? Texts.ReceiptOptional : Texts.Receipt)</span>
+                    <InputFile OnChange="Attach" accept="image/*" required="@(!InPerson)" aria-describedby="ayuda-comprobante" />
+                </label>
+            }
         </div>
+        @if (Pending is null)
+        {
+            <p id="ayuda-comprobante">@string.Format(Texts.ReceiptHint, Partner)</p>
+            @if (receipt is not null)
+            {
+                <img class="comprobante" src="@Preview" alt="@Texts.Receipt" />
+            }
+        }
         <p>@Explanation</p>
         <p class="error" role="alert">@error</p>
         <div class="acciones">
-            <button class="boton" disabled="@busy">@(busy ? Texts.Saving : Pending is null ? Texts.SettleUp : Texts.Confirm)</button>
+            <button class="boton" disabled="@(busy || reading)">@(busy ? Texts.Saving : Pending is null ? Texts.SettleUp : Texts.Confirm)</button>
             <button type="button" class="enlace" @onclick="OnCancel">@Texts.Cancel</button>
         </div>
     }

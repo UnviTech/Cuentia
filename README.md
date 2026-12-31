@@ -150,6 +150,8 @@ flowchart LR
 
 ### Saldar
 
+- Al apuntarlo se indica si se pagó en persona o a distancia. A distancia hay que adjuntar un comprobante; en persona es opcional.
+- El comprobante es una imagen JPEG, PNG o WebP de hasta 5 MB, en `receipt` y en Base64. Lo ven los dos miembros y se borra al deshacer el pago.
 - Lo apunta cualquiera de los dos con su propia cuenta y la deuda baja en ese momento. La otra persona confirma después la suya: nadie ve las cuentas del otro.
 - Cada saldo cambia con una transferencia personal, al apuntar el pago o al confirmarlo. Cuentia no mueve dinero real.
 - No se puede saldar más de lo que se debe. Si los dos lo apuntan a la vez, el segundo recibe un error.
@@ -180,7 +182,8 @@ Los pagos que saldan un grupo se consultan con `/api/expenses-groups/{id}/relati
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| `POST` | `/api/expenses-groups/{id}/settlements` | Apuntar un pago. En `payerID` va quien debe |
+| `POST` | `/api/expenses-groups/{id}/settlements` | Apuntar un pago. En `payerID` va quien debe. Si `inPerson` es falso, `receipt` es obligatorio |
+| `GET` | `/api/expenses-groups/{id}/settlements/{id}/receipt` | Ver el comprobante |
 | `POST` | `/api/expenses-groups/{id}/settlements/{id}/confirm` | Confirmar, con tu cuenta, el que apuntó la otra persona |
 | `DELETE` | `/api/expenses-groups/{id}/settlements/{id}` | Deshacerlo |
 
@@ -243,6 +246,7 @@ erDiagram
     ExpensesGroups |o--o{ PlannedExpenses : agrupa
     ExpensesGroups ||--o{ Settlements : salda
     Settlements |o--o{ Transfers : "una por persona"
+    Settlements ||--o| SettlementReceipts : justifica
 ```
 
 Categorías, métodos de pago y monedas se relacionan también con cada movimiento. Las tablas de Identity no aparecen.

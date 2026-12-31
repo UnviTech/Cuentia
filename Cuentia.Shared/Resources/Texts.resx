@@ -155,6 +155,18 @@
   <data name="SettlementAlreadyConfirmed" xml:space="preserve">
     <value>Ya habías confirmado este pago. Vuelve a cargar la página.</value>
   </data>
+  <data name="ReceiptRequired" xml:space="preserve">
+    <value>Adjunta un comprobante: es obligatorio si se pagó a distancia.</value>
+  </data>
+  <data name="ReceiptTooLarge" xml:space="preserve">
+    <value>La imagen pesa demasiado. Elige una de menos de 5 MB.</value>
+  </data>
+  <data name="ReceiptInvalid" xml:space="preserve">
+    <value>No se ha podido leer la imagen. Elige una captura o foto en JPEG, PNG o WebP.</value>
+  </data>
+  <data name="ReceiptNotFound" xml:space="preserve">
+    <value>Este pago no tiene comprobante. Vuelve a cargar la página.</value>
+  </data>
 
   <!-- Validación de los DTOs. {0} es el nombre del campo -->
   <data name="ValidationRequired" xml:space="preserve">
@@ -877,6 +889,30 @@
   </data>
   <data name="UndoQuestion" xml:space="preserve">
     <value>¿Deshacer este pago? Volverán la deuda y los saldos.</value>
+  </data>
+  <data name="HowPaid" xml:space="preserve">
+    <value>¿Cómo se pagó?</value>
+  </data>
+  <data name="PaidRemotely" xml:space="preserve">
+    <value>A distancia</value>
+  </data>
+  <data name="PaidInPerson" xml:space="preserve">
+    <value>En persona</value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>Comprobante</value>
+  </data>
+  <data name="ReceiptOptional" xml:space="preserve">
+    <value>Comprobante (opcional)</value>
+  </data>
+  <data name="ReceiptHint" xml:space="preserve">
+    <value>Sirve una captura del banco o una foto del tique. {0} la verá: tapa tu IBAN y tu saldo.</value>
+  </data>
+  <data name="SeeReceipt" xml:space="preserve">
+    <value>Ver comprobante</value>
+  </data>
+  <data name="HideReceipt" xml:space="preserve">
+    <value>Ocultar comprobante</value>
   </data>
 
   <!-- Entrar y registro -->

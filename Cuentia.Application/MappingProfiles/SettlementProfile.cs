@@ -11,6 +11,7 @@ public class SettlementProfile : Profile
     {
         CreateMap<Settlement, SettlementReadDto>()
             .ForMember(x => x.PayerConfirmed, x => x.MapFrom(s => s.Transfers.Any(t => t.UserID == s.PayerID)))
-            .ForMember(x => x.PayeeConfirmed, x => x.MapFrom(s => s.Transfers.Any(t => t.UserID == s.PayeeID)));
+            .ForMember(x => x.PayeeConfirmed, x => x.MapFrom(s => s.Transfers.Any(t => t.UserID == s.PayeeID)))
+            .ForMember(x => x.HasReceipt, x => x.MapFrom(s => s.ReceiptContentType != null));
     }
 }
