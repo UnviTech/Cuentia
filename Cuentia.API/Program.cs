@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
@@ -158,10 +157,11 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
     {
         OnTokenValidated = async context =>
         {
-            var jwt = context.SecurityToken as JwtSecurityToken;
-            var sub = jwt?.Payload["sub"]?.ToString();
-            if (string.IsNullOrWhiteSpace(sub) || !int.TryParse(sub, out var userID))
+            if (!int.TryParse(context.Principal!.FindFirst("sub")?.Value, out var userID))
+            {
+                context.Fail("The token does not identify a user.");
                 return;
+            }
 
             using var scope = context.HttpContext.RequestServices.CreateScope();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
@@ -174,9 +174,10 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
             }
 
             var roles = await userManager.GetRolesAsync(user);
-            var claims = context.Principal!.Claims.Where(c => c.Type != "role")
+            var claims = context.Principal.Claims.Where(c => c.Type != "role")
                 .Concat(roles.Select(r => new Claim("role", r)));
-            var identity = new ClaimsIdentity(claims, "Bearer");
+            // sin indicar el claim del rol, [Authorize(Roles = ...)] e IsInRole no lo encuentran
+            var identity = new ClaimsIdentity(claims, "Bearer", nameType: null, roleType: "role");
             context.Principal = new ClaimsPrincipal(identity);
         }
     };
