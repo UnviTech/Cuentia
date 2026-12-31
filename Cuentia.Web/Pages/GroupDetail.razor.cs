@@ -23,13 +23,19 @@ public partial class GroupDetail : IDisposable
 
     private ExpensesGroupReadWithRelationsDto? group;
     private List<GroupBalance> balances = [];
-    private string partner = "", name = "";
+    private List<GroupMemberReadDto> others = [];
+    private string name = "";
     private bool renaming;
-    private int settling, confirming;
+    private (int CurrencyID, SuggestedPayment Payment)? settling;
+    private int confirming;
     private string? error;
 
     private int Me => Session.User!.ID;
-    private int PartnerID => group!.OwnerID == Me ? group.GuestID : group.OwnerID;
+
+    /// <summary>
+    /// Entre dos basta con un nombre y un importe. Con más personas, o con el saldo de alguien que ya se fue, hace falta el detalle.
+    /// </summary>
+    private bool IsPair => others.Count == 1 && group!.Members.Count(x => x.Status != GroupMemberStatus.Invited) == 2;
 
     private IEnumerable<(DateTime Date, ReadDtoBase Item)> Timeline => group!.Expenses.Concat<MovementReadDto>(group.Transfers)
         .Select(x => (x.MovementDate, (ReadDtoBase)x))
@@ -45,7 +51,7 @@ public partial class GroupDetail : IDisposable
         try
         {
             group = await Api.Get<ExpensesGroupReadWithRelationsDto>($"expenses-groups/{ID}/relations");
-            partner = GroupBalance.PartnerOf(group, Me);
+            others = GroupBalance.OthersOf(group, Me);
             balances = GroupBalance.Of(group, Me);
             error = null;
         }
@@ -71,7 +77,17 @@ public partial class GroupDetail : IDisposable
         return active.Except(shares.Keys).Any() ? string.Format(Texts.SharedBetween, string.Join(", ", shares.Keys.Select(NameOf))) : null;
     }
 
-    private string NameOf(int userID) => userID == Me ? Texts.You : group!.Members.Find(x => x.UserID == userID)?.UserName ?? "";
+    private string NameOf(int userID) => userID == Me ? Texts.You : GroupBalance.NameOf(group!, userID);
+
+    private string PaymentText(SuggestedPayment x)
+        => x.PayerID == Me ? string.Format(Texts.YouPayPerson, NameOf(x.PayeeID))
+            : x.PayeeID == Me ? string.Format(Texts.PersonPaysYou, NameOf(x.PayerID))
+            : string.Format(Texts.PersonPaysPerson, NameOf(x.PayerID), NameOf(x.PayeeID));
+
+    private string SettledText(SettlementReadDto x)
+        => x.PayerID == Me ? string.Format(Texts.YouSettledWith, NameOf(x.PayeeID))
+            : x.PayeeID == Me ? string.Format(Texts.PartnerSettledWithYou, NameOf(x.PayerID))
+            : string.Format(Texts.PersonSettledWithPerson, NameOf(x.PayerID), NameOf(x.PayeeID));
 
     /// <summary>
     /// La deuda ya ha bajado, pero falta la cuenta de una de las dos personas.
@@ -81,11 +97,11 @@ public partial class GroupDetail : IDisposable
         if (x.PayerConfirmed && x.PayeeConfirmed)
             return null;
 
-        var mine = x.PayerID == Me ? x.PayerConfirmed : x.PayeeConfirmed;
-        return mine ? string.Format(Texts.WaitingForPartner, partner) : Texts.WaitingForYou;
+        var missing = x.PayerConfirmed ? x.PayeeID : x.PayerID;
+        return missing == Me ? Texts.WaitingForYou : string.Format(Texts.WaitingForPartner, NameOf(missing));
     }
 
-    private void CloseSettle() => settling = confirming = 0;
+    private void CloseSettle() => (settling, confirming) = (null, 0);
 
     private async Task Undo(SettlementReadDto x)
     {

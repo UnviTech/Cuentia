@@ -11,7 +11,7 @@ using Microsoft.JSInterop;
 namespace Cuentia.Web.Components;
 
 /// <summary>
-/// Salda una deuda de grupo o, si el pago ya lo apuntó la otra persona, confirma en qué cuenta tuya se nota.
+/// Apunta un pago que salda una deuda de grupo o, si el pago ya lo apuntó la otra persona, confirma en qué cuenta tuya se nota.
 /// </summary>
 public partial class SettleForm
 {
@@ -21,13 +21,16 @@ public partial class SettleForm
     [Inject] private Composer Composer { get; set; } = null!;
 
     [Parameter, EditorRequired] public int GroupID { get; set; }
-    [Parameter, EditorRequired] public int PartnerID { get; set; }
+    /// <summary>
+    /// Nombre de la persona a la que pagas o que te paga.
+    /// </summary>
     [Parameter, EditorRequired] public string Partner { get; set; } = "";
 
+    [Parameter, EditorRequired] public int CurrencyID { get; set; }
     /// <summary>
-    /// Deuda que se salda. No hace falta al confirmar.
+    /// Pago propuesto. No hace falta al confirmar.
     /// </summary>
-    [Parameter] public GroupBalance? Balance { get; set; }
+    [Parameter] public SuggestedPayment? Payment { get; set; }
 
     /// <summary>
     /// Pago que apuntó la otra persona. Sin él se apunta uno nuevo.
@@ -46,8 +49,7 @@ public partial class SettleForm
     private byte[]? receipt;
     private string? error;
 
-    private int CurrencyID => Pending?.CurrencyID ?? Balance!.CurrencyID;
-    private bool IPay => Pending is null ? Balance!.Owed < 0 : Pending.PayerID == Session.User!.ID;
+    private bool IPay => (Pending?.PayerID ?? Payment!.PayerID) == Session.User!.ID;
 
     // @bind no convierte el valor de un <select> en bool
     private bool InPerson => place == "persona";
@@ -69,7 +71,7 @@ public partial class SettleForm
         accountID = accounts.FirstOrDefault()?.ID ?? 0;
         methodID = (Store.PaymentMethods.Find(x => x.MethodType == "BankTransfer") ?? Store.PaymentMethods[0]).ID;
         if (Pending is null)
-            amount = Labels.Editable(Math.Abs(Balance!.Owed));
+            amount = Labels.Editable(Payment!.Amount);
     }
 
     /// <summary>
@@ -142,7 +144,8 @@ public partial class SettleForm
             if (Pending is null)
                 await Api.Post<SettlementReadDto>($"expenses-groups/{GroupID}/settlements", new SettlementCreateDto
                 {
-                    PayerID = IPay ? Session.User!.ID : PartnerID,
+                    PayerID = Payment!.PayerID,
+                    PayeeID = Payment.PayeeID,
                     Amount = value,
                     CurrencyID = CurrencyID,
                     MovementDate = date,

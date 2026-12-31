@@ -3,7 +3,7 @@ using Cuentia.Shared.DTOs.Settlement;
 namespace Cuentia.Application.Interfaces;
 
 /// <summary>
-/// Pagos entre los dos miembros de un grupo para saldar lo que se deben.
+/// Pagos entre dos miembros de un grupo para saldar lo que se debe. Solo los apuntan, confirman y deshacen quien paga y quien cobra.
 /// </summary>
 public interface ISettlementService
 {
@@ -13,7 +13,7 @@ public interface ISettlementService
     Task<SettlementReadDto> Create(int groupID, SettlementCreateDto dto);
 
     /// <summary>
-    /// Comprobante del pago. Lo pueden ver los dos miembros.
+    /// Comprobante del pago. Lo ven quien paga y quien cobra, no el resto del grupo.
     /// </summary>
     Task<SettlementReceiptReadDto> GetReceipt(int groupID, int ID);
 

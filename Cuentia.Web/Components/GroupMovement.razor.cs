@@ -22,7 +22,12 @@ public partial class GroupMovement
     [Parameter, EditorRequired] public string PaidBy { get; set; } = "";
 
     /// <summary>
-    /// Lo que pone quien no ha pagado, si el gasto no va a medias.
+    /// Con más de dos personas el color no basta para saber quién ha pagado.
+    /// </summary>
+    [Parameter] public bool ShowPaidBy { get; set; }
+
+    /// <summary>
+    /// Lo que pone cada persona, si el gasto no va a partes iguales entre todas.
     /// </summary>
     [Parameter] public string? Split { get; set; }
 

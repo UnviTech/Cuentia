@@ -149,8 +149,11 @@
   <data name="SettlementNotFound" xml:space="preserve">
     <value>That payment no longer exists: someone undid it. Reload the page.</value>
   </data>
-  <data name="SettlementPayerNotMember" xml:space="preserve">
-    <value>The payer isn't a member of this group.</value>
+  <data name="SettlementPersonNotMember" xml:space="preserve">
+    <value>The payer or the payee is no longer in the group. Reload the page.</value>
+  </data>
+  <data name="SettlementNotYours" xml:space="preserve">
+    <value>Only the payer and the payee can add, confirm or undo a payment.</value>
   </data>
   <data name="SettlementExceedsDebt" xml:space="preserve">
     <value>The debt has changed or is lower than that amount. Reload the page.</value>
@@ -789,6 +792,36 @@
   <data name="YouOwePartner" xml:space="preserve">
     <value>You owe {0} to {1}</value>
   </data>
+  <data name="YouAreOwed" xml:space="preserve">
+    <value>You are owed {0}</value>
+  </data>
+  <data name="YouOwe" xml:space="preserve">
+    <value>You owe {0}</value>
+  </data>
+  <data name="YouAreEven" xml:space="preserve">
+    <value>You are settled up</value>
+  </data>
+  <data name="Others" xml:space="preserve">
+    <value>The others</value>
+  </data>
+  <data name="WithPeopleNoExpenses" xml:space="preserve">
+    <value>{0} people, no expenses yet</value>
+  </data>
+  <data name="BalanceOfEach" xml:space="preserve">
+    <value>Everyone’s balance</value>
+  </data>
+  <data name="HowToSettle" xml:space="preserve">
+    <value>To settle up</value>
+  </data>
+  <data name="PersonPaysPerson" xml:space="preserve">
+    <value>{0} pays {1}</value>
+  </data>
+  <data name="YouPayPerson" xml:space="preserve">
+    <value>You pay {0}</value>
+  </data>
+  <data name="PersonPaysYou" xml:space="preserve">
+    <value>{0} pays you</value>
+  </data>
   <data name="OpeningGroup" xml:space="preserve">
     <value>Opening the group…</value>
   </data>
@@ -881,6 +914,9 @@
   <data name="PartnerSettledWithYou" xml:space="preserve">
     <value>{0} settled up with you</value>
   </data>
+  <data name="PersonSettledWithPerson" xml:space="preserve">
+    <value>{0} settled with {1}</value>
+  </data>
   <data name="WaitingForPartner" xml:space="preserve">
     <value>Waiting for {0} to confirm</value>
   </data>
@@ -912,7 +948,7 @@
     <value>Receipt (optional)</value>
   </data>
   <data name="ReceiptHint" xml:space="preserve">
-    <value>A bank screenshot or a photo of the receipt will do. {0} will see it, so hide your IBAN and balance.</value>
+    <value>A bank screenshot or a photo of the receipt will do. Only {0} will see it: hide your IBAN and balance.</value>
   </data>
   <data name="SeeReceipt" xml:space="preserve">
     <value>See receipt</value>

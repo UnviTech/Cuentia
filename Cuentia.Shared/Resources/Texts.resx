@@ -149,8 +149,11 @@
   <data name="SettlementNotFound" xml:space="preserve">
     <value>Ese pago ya no existe: alguien lo ha deshecho. Vuelve a cargar la página.</value>
   </data>
-  <data name="SettlementPayerNotMember" xml:space="preserve">
-    <value>Quien paga no participa en este grupo.</value>
+  <data name="SettlementPersonNotMember" xml:space="preserve">
+    <value>Quien paga o quien cobra ya no está en el grupo. Vuelve a cargar la página.</value>
+  </data>
+  <data name="SettlementNotYours" xml:space="preserve">
+    <value>Un pago solo lo pueden apuntar, confirmar o deshacer quien paga y quien cobra.</value>
   </data>
   <data name="SettlementExceedsDebt" xml:space="preserve">
     <value>La deuda ha cambiado o es menor que ese importe. Vuelve a cargar la página.</value>
@@ -789,6 +792,36 @@
   <data name="YouOwePartner" xml:space="preserve">
     <value>Le debes {0} a {1}</value>
   </data>
+  <data name="YouAreOwed" xml:space="preserve">
+    <value>Te deben {0}</value>
+  </data>
+  <data name="YouOwe" xml:space="preserve">
+    <value>Debes {0}</value>
+  </data>
+  <data name="YouAreEven" xml:space="preserve">
+    <value>Tú estás en paz</value>
+  </data>
+  <data name="Others" xml:space="preserve">
+    <value>Los demás</value>
+  </data>
+  <data name="WithPeopleNoExpenses" xml:space="preserve">
+    <value>Sois {0}, sin gastos todavía</value>
+  </data>
+  <data name="BalanceOfEach" xml:space="preserve">
+    <value>Saldo de cada uno</value>
+  </data>
+  <data name="HowToSettle" xml:space="preserve">
+    <value>Para quedar en paz</value>
+  </data>
+  <data name="PersonPaysPerson" xml:space="preserve">
+    <value>{0} paga a {1}</value>
+  </data>
+  <data name="YouPayPerson" xml:space="preserve">
+    <value>Pagas a {0}</value>
+  </data>
+  <data name="PersonPaysYou" xml:space="preserve">
+    <value>{0} te paga</value>
+  </data>
   <data name="OpeningGroup" xml:space="preserve">
     <value>Abriendo el grupo…</value>
   </data>
@@ -881,6 +914,9 @@
   <data name="PartnerSettledWithYou" xml:space="preserve">
     <value>{0} saldó contigo</value>
   </data>
+  <data name="PersonSettledWithPerson" xml:space="preserve">
+    <value>{0} saldó con {1}</value>
+  </data>
   <data name="WaitingForPartner" xml:space="preserve">
     <value>Falta que {0} lo confirme</value>
   </data>
@@ -912,7 +948,7 @@
     <value>Comprobante (opcional)</value>
   </data>
   <data name="ReceiptHint" xml:space="preserve">
-    <value>Sirve una captura del banco o una foto del tique. {0} la verá: tapa tu IBAN y tu saldo.</value>
+    <value>Sirve una captura del banco o una foto del tique. Solo la verá {0}: tapa tu IBAN y tu saldo.</value>
   </data>
   <data name="SeeReceipt" xml:space="preserve">
     <value>Ver comprobante</value>

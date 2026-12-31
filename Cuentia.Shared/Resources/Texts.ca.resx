@@ -149,8 +149,11 @@
   <data name="SettlementNotFound" xml:space="preserve">
     <value>Aquest pagament ja no existeix: algú l'ha desfet. Torna a carregar la pàgina.</value>
   </data>
-  <data name="SettlementPayerNotMember" xml:space="preserve">
-    <value>Qui paga no participa en aquest grup.</value>
+  <data name="SettlementPersonNotMember" xml:space="preserve">
+    <value>Qui paga o qui cobra ja no és al grup. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="SettlementNotYours" xml:space="preserve">
+    <value>Un pagament només el poden apuntar, confirmar o desfer qui paga i qui cobra.</value>
   </data>
   <data name="SettlementExceedsDebt" xml:space="preserve">
     <value>El deute ha canviat o és més petit que aquest import. Torna a carregar la pàgina.</value>
@@ -789,6 +792,36 @@
   <data name="YouOwePartner" xml:space="preserve">
     <value>Deus {0} a {1}</value>
   </data>
+  <data name="YouAreOwed" xml:space="preserve">
+    <value>Et deuen {0}</value>
+  </data>
+  <data name="YouOwe" xml:space="preserve">
+    <value>Deus {0}</value>
+  </data>
+  <data name="YouAreEven" xml:space="preserve">
+    <value>Tu estàs en paus</value>
+  </data>
+  <data name="Others" xml:space="preserve">
+    <value>Els altres</value>
+  </data>
+  <data name="WithPeopleNoExpenses" xml:space="preserve">
+    <value>Sou {0}, encara sense despeses</value>
+  </data>
+  <data name="BalanceOfEach" xml:space="preserve">
+    <value>Saldo de cadascú</value>
+  </data>
+  <data name="HowToSettle" xml:space="preserve">
+    <value>Per quedar en paus</value>
+  </data>
+  <data name="PersonPaysPerson" xml:space="preserve">
+    <value>{0} paga a {1}</value>
+  </data>
+  <data name="YouPayPerson" xml:space="preserve">
+    <value>Pagues a {0}</value>
+  </data>
+  <data name="PersonPaysYou" xml:space="preserve">
+    <value>{0} et paga</value>
+  </data>
   <data name="OpeningGroup" xml:space="preserve">
     <value>S'està obrint el grup…</value>
   </data>
@@ -881,6 +914,9 @@
   <data name="PartnerSettledWithYou" xml:space="preserve">
     <value>{0} va liquidar amb tu</value>
   </data>
+  <data name="PersonSettledWithPerson" xml:space="preserve">
+    <value>{0} va saldar amb {1}</value>
+  </data>
   <data name="WaitingForPartner" xml:space="preserve">
     <value>Falta que {0} ho confirmi</value>
   </data>
@@ -912,7 +948,7 @@
     <value>Comprovant (opcional)</value>
   </data>
   <data name="ReceiptHint" xml:space="preserve">
-    <value>Serveix una captura del banc o una foto del tiquet. {0} la veurà: tapa el teu IBAN i el teu saldo.</value>
+    <value>Serveix una captura del banc o una foto del tiquet. Només la veurà {0}: tapa el teu IBAN i el teu saldo.</value>
   </data>
   <data name="SeeReceipt" xml:space="preserve">
     <value>Veure el comprovant</value>

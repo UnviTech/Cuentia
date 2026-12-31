@@ -29,42 +29,67 @@ else
             <h1>@group.Name</h1>
         }
 
-        @foreach (var x in balances.DefaultIfEmpty(new GroupBalance(0, 0, 0, 0)))
+        @foreach (var x in balances.DefaultIfEmpty(new GroupBalance(0, 0, 0, [], [])))
         {
             <div class="balance">
                 <p class="parte tuyo">@Texts.You <strong>@(balances.Count == 0 ? Texts.Nothing : Store.Money(x.Mine, x.CurrencyID))</strong></p>
                 <GroupRing Mine="x.Mine" Theirs="x.Theirs" />
-                <p class="parte suyo">@partner <strong>@(balances.Count == 0 ? Texts.Nothing : Store.Money(x.Theirs, x.CurrencyID))</strong></p>
-                <p class="balance-frase">@(balances.Count == 0 ? Texts.NoGroupExpenses : x.Describe(Store, partner))</p>
+                <p class="parte suyo">@(IsPair ? others[0].UserName : Texts.Others) <strong>@(balances.Count == 0 ? Texts.Nothing : Store.Money(x.Theirs, x.CurrencyID))</strong></p>
+                <p class="balance-frase">@(balances.Count == 0 ? Texts.NoGroupExpenses : x.Describe(Store, group, Me))</p>
             </div>
-            @if (settling == x.CurrencyID && x.Owed != 0)
+            @if (IsPair && x.Payments.Count == 1)
             {
-                <SettleForm GroupID="ID" PartnerID="PartnerID" Partner="@partner" Balance="x" OnSaved="CloseSettle" OnCancel="CloseSettle" />
+                @SettleButton(x, x.Payments[0])
             }
-            else if (x.Owed != 0)
+            else if (x.Payments.Count > 0)
             {
-                <button type="button" class="boton" @onclick="() => (settling, confirming) = (x.CurrencyID, 0)">@Texts.SettleUp</button>
+                <div class="cuentas-grupo">
+                    <section>
+                        <h2>@Texts.BalanceOfEach</h2>
+                        <ul>
+                            @foreach (var (userID, amount) in x.Net.OrderByDescending(n => n.Value))
+                            {
+                                <li @key="userID"><span>@NameOf(userID)</span> <strong>@Store.Money(amount, x.CurrencyID, sign: amount != 0)</strong></li>
+                            }
+                        </ul>
+                    </section>
+                    <section>
+                        <h2>@Texts.HowToSettle</h2>
+                        <ul>
+                            @foreach (var payment in x.Payments.OrderBy(p => p.PayerID != Me && p.PayeeID != Me))
+                            {
+                                <li @key="payment">
+                                    <span>@PaymentText(payment)</span> <strong>@Store.Money(payment.Amount, x.CurrencyID)</strong>
+                                    @if (payment.PayerID == Me || payment.PayeeID == Me)
+                                    {
+                                        @SettleButton(x, payment)
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                </div>
             }
         }
         @foreach (var x in GroupBalance.PendingOf(group, Me))
         {
             <div class="por-saldar" @key="x.ID">
-                <p>@(x.PayerID == Me ? string.Format(Texts.PartnerSaysYouPaid, partner, Store.Money(x.Amount, x.CurrencyID)) : string.Format(Texts.PartnerPaidYou, partner, Store.Money(x.Amount, x.CurrencyID)))</p>
+                <p>@(x.PayerID == Me ? string.Format(Texts.PartnerSaysYouPaid, NameOf(x.PayeeID), Store.Money(x.Amount, x.CurrencyID)) : string.Format(Texts.PartnerPaidYou, NameOf(x.PayerID), Store.Money(x.Amount, x.CurrencyID)))</p>
                 @if (x.HasReceipt)
                 {
                     <ReceiptView Settlement="x" />
                 }
                 @if (confirming == x.ID)
                 {
-                    <SettleForm GroupID="ID" PartnerID="PartnerID" Partner="@partner" Pending="x" OnSaved="CloseSettle" OnCancel="CloseSettle" />
+                    <SettleForm GroupID="ID" Partner="@NameOf(x.PayerID == Me ? x.PayeeID : x.PayerID)" CurrencyID="x.CurrencyID" Pending="x" OnSaved="CloseSettle" OnCancel="CloseSettle" />
                 }
                 else
                 {
-                    <button type="button" class="boton" @onclick="() => (settling, confirming) = (0, x.ID)">@Texts.ConfirmPayment</button>
+                    <button type="button" class="boton" @onclick="() => (settling, confirming) = (null, x.ID)">@Texts.ConfirmPayment</button>
                 }
             </div>
         }
-        <button type="button" class="@(balances.Exists(x => x.Owed != 0) ? "enlace" : "boton")" @onclick="() => Composer.Open(groupID: ID)">@string.Format(Texts.AddToGroup, group.Name)</button>
+        <button type="button" class="@(balances.Exists(x => x.Payments.Count > 0) ? "enlace" : "boton")" @onclick="() => Composer.Open(groupID: ID)">@string.Format(Texts.AddToGroup, group.Name)</button>
     </section>
 
     <div class="pagina charla">
@@ -80,15 +105,16 @@ else
                 {
                     if (item is SettlementReadDto settlement)
                     {
+                        var isMine = settlement.PayerID == Me || settlement.PayeeID == Me;
                         <li @key="@((typeof(SettlementReadDto), settlement.ID))" class="pago">
                             <div class="globo">
-                                <span class="concepto">@(settlement.PayerID == Me ? string.Format(Texts.YouSettledWith, partner) : string.Format(Texts.PartnerSettledWithYou, partner))</span>
+                                <span class="concepto">@SettledText(settlement)</span>
                                 <strong>@Store.Money(settlement.Amount, settlement.CurrencyID)</strong>
                                 @if (settlement.InPerson is { } inPerson)
                                 {
                                     <span class="reparto">@(inPerson ? Texts.PaidInPerson : Texts.PaidRemotely)</span>
                                 }
-                                @if (settlement.HasReceipt)
+                                @if (isMine && settlement.HasReceipt)
                                 {
                                     <ReceiptView Settlement="settlement" />
                                 }
@@ -96,7 +122,10 @@ else
                                 {
                                     <span class="reparto">@waiting</span>
                                 }
-                                <ConfirmDelete Label="@Texts.Undo" ConfirmLabel="@Texts.YesUndo" Question="@Texts.UndoQuestion" OnConfirm="() => Undo(settlement)" />
+                                @if (isMine)
+                                {
+                                    <ConfirmDelete Label="@Texts.Undo" ConfirmLabel="@Texts.YesUndo" Question="@Texts.UndoQuestion" OnConfirm="() => Undo(settlement)" />
+                                }
                             </div>
                         </li>
                         continue;
@@ -110,7 +139,7 @@ else
                         }
                         else
                         {
-                            <div class="globo"><GroupMovement Movement="x" PaidBy="@(string.Format(Texts.PartnerPaid, partner))" Split="@SplitText(x)" /></div>
+                            <div class="globo"><GroupMovement Movement="x" PaidBy="@(string.Format(Texts.PartnerPaid, NameOf(x.UserID)))" ShowPaidBy="@(!IsPair)" Split="@SplitText(x)" /></div>
                         }
                     </li>
                 }
@@ -126,4 +155,19 @@ else
         }
         <p class="error" role="alert">@error</p>
     </div>
+}
+
+@code {
+    // en .razor porque es marcado: el botón es el mismo entre dos y en un grupo mayor
+    private RenderFragment SettleButton(GroupBalance balance, SuggestedPayment payment) =>
+        @<text>
+            @if (settling == (balance.CurrencyID, payment))
+            {
+                <SettleForm GroupID="ID" Partner="@NameOf(payment.PayerID == Me ? payment.PayeeID : payment.PayerID)" CurrencyID="balance.CurrencyID" Payment="payment" OnSaved="CloseSettle" OnCancel="CloseSettle" />
+            }
+            else
+            {
+                <button type="button" class="boton" @onclick="() => (settling, confirming) = ((balance.CurrencyID, payment), 0)">@Texts.SettleUp</button>
+            }
+        </text>;
 }

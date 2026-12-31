@@ -5,6 +5,7 @@ using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
 using Cuentia.Shared;
+using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.Settlement;
 using Cuentia.Shared.Enums;
 using Cuentia.Shared.Resources;
@@ -42,29 +43,41 @@ public class SettlementService : ISettlementService
     #region Public Methods
     public async Task<SettlementReceiptReadDto> GetReceipt(int groupID, int ID)
     {
-        await FindGroup(groupID);
+        await _groups.EnsureMember(groupID);
 
-        return await _context.SettlementReceipts
+        var receipt = await _context.SettlementReceipts
             .AsNoTracking()
-            .Where(x => x.SettlementID == ID && x.Settlement!.ExpensesGroupID == groupID)
-            .Select(x => new SettlementReceiptReadDto { ContentType = x.Settlement!.ReceiptContentType!, Content = x.Content })
-            .FirstOrDefaultAsync()
+            .Include(x => x.Settlement)
+            .FirstOrDefaultAsync(x => x.SettlementID == ID && x.Settlement!.ExpensesGroupID == groupID)
             ?? throw new NotFoundException($"Receipt of settlement with ID {ID} not found.", Texts.ReceiptNotFound);
+
+        // puede enseñar datos del banco: solo es para las dos personas del pago
+        EnsureParty(receipt.Settlement!.PayerID, receipt.Settlement.PayeeID);
+
+        return new SettlementReceiptReadDto { ContentType = receipt.Settlement.ReceiptContentType!, Content = receipt.Content };
     }
 
     public async Task<SettlementReadDto> Create(int groupID, SettlementCreateDto dto)
     {
         var group = await FindGroup(groupID);
 
-        if (dto.PayerID != group.OwnerID && dto.PayerID != group.GuestID)
-            throw new BadRequestException("The payer is not a member of this group.", Texts.SettlementPayerNotMember);
+        if (dto.PayerID == dto.PayeeID)
+            throw new BadRequestException("The payer and the payee are the same user.", Texts.SettlementNotYours);
+        EnsureParty(dto.PayerID, dto.PayeeID);
 
         var receiptType = ValidateReceipt(dto);
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
-        // bloquea el grupo hasta el final: si los dos saldan a la vez, el segundo ya ve la deuda pagada
+        // bloquea el grupo hasta el final: si dos saldan a la vez, el segundo ya ve la deuda pagada
         await _groups.Lock(groupID);
+
+        var parties = await _context.GroupMembers
+            .Include(x => x.User)
+            .Where(x => x.ExpensesGroupID == groupID && x.Status == GroupMemberStatus.Active && (x.UserID == dto.PayerID || x.UserID == dto.PayeeID))
+            .ToListAsync();
+        if (parties.Count != 2)
+            throw new BadRequestException("The payer or the payee is not a member of this group.", Texts.SettlementPersonNotMember);
 
         var settlement = new Settlement
         {
@@ -76,12 +89,12 @@ public class SettlementService : ISettlementService
             CurrencyID = dto.CurrencyID,
             ExpensesGroupID = groupID,
             PayerID = dto.PayerID,
-            Payer = dto.PayerID == group.OwnerID ? group.Owner : group.Guest,
-            PayeeID = dto.PayerID == group.OwnerID ? group.GuestID : group.OwnerID,
-            Payee = dto.PayerID == group.OwnerID ? group.Guest : group.Owner
+            Payer = parties.Find(x => x.UserID == dto.PayerID)!.User,
+            PayeeID = dto.PayeeID,
+            Payee = parties.Find(x => x.UserID == dto.PayeeID)!.User
         };
 
-        if (settlement.Amount > await DebtOf(settlement))
+        if (settlement.Amount > await Limit(settlement))
             throw new BadRequestException("The settlement exceeds the current debt.", Texts.SettlementExceedsDebt);
 
         var transfer = await AddTransfer(settlement, group, dto);
@@ -101,6 +114,7 @@ public class SettlementService : ISettlementService
     {
         var group = await FindGroup(groupID);
         var settlement = await Find(groupID, ID);
+        EnsureParty(settlement.PayerID, settlement.PayeeID);
 
         if (settlement.Transfers.Exists(x => x.UserID == _currentUser.ID))
             throw new BadRequestException("You have already confirmed this settlement.", Texts.SettlementAlreadyConfirmed);
@@ -124,6 +138,7 @@ public class SettlementService : ISettlementService
     {
         await FindGroup(groupID);
         var settlement = await Find(groupID, ID);
+        EnsureParty(settlement.PayerID, settlement.PayeeID);
         var transfers = settlement.Transfers.ToList();
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -150,10 +165,16 @@ public class SettlementService : ISettlementService
     {
         await _groups.EnsureMember(groupID);
 
-        return await _context.ExpensesGroups
-            .Include(x => x.Owner)
-            .Include(x => x.Guest)
-            .FirstAsync(x => x.ID == groupID);
+        return await _context.ExpensesGroups.FirstAsync(x => x.ID == groupID);
+    }
+
+    /// <summary>
+    /// Un pago es cosa de quien paga y de quien cobra: el resto del grupo lo ve, pero no lo apunta, lo confirma ni lo deshace.
+    /// </summary>
+    private void EnsureParty(int payerID, int payeeID)
+    {
+        if (_currentUser.ID != payerID && _currentUser.ID != payeeID)
+            throw new ForbiddenException("You are neither the payer nor the payee of this settlement.", Texts.SettlementNotYours);
     }
 
     /// <summary>
@@ -174,21 +195,28 @@ public class SettlementService : ISettlementService
     private async Task<Settlement> Find(int groupID, int ID)
         => await _context.Settlements
             .Include(x => x.Transfers)
+            .Include(x => x.Payer)
+            .Include(x => x.Payee)
             .FirstOrDefaultAsync(x => x.ID == ID && x.ExpensesGroupID == groupID)
             ?? throw new NotFoundException($"Settlement with ID {ID} not found.", Texts.SettlementNotFound);
 
     /// <summary>
-    /// Lo que debe quien paga a quien cobra en la moneda del pago. Negativo si es al revés.
+    /// Lo máximo que se puede pagar: ni más de lo que debe quien paga ni más de lo que se le debe a quien cobra.
     /// </summary>
-    private async Task<decimal> DebtOf(Settlement settlement)
+    private async Task<decimal> Limit(Settlement settlement)
     {
-        var expenses = _context.Expenses.Where(x => x.ExpensesGroupID == settlement.ExpensesGroupID && x.CurrencyID == settlement.CurrencyID);
-        var settlements = _context.Settlements.Where(x => x.ExpensesGroupID == settlement.ExpensesGroupID && x.CurrencyID == settlement.CurrencyID);
+        var expenses = await _context.Expenses
+            .AsNoTracking()
+            .Include(x => x.Shares)
+            .Where(x => x.ExpensesGroupID == settlement.ExpensesGroupID && x.CurrencyID == settlement.CurrencyID)
+            .ToListAsync();
+        var settlements = await _context.Settlements
+            .AsNoTracking()
+            .Where(x => x.ExpensesGroupID == settlement.ExpensesGroupID && x.CurrencyID == settlement.CurrencyID)
+            .ToListAsync();
 
-        return await expenses.Where(x => x.UserID == settlement.PayeeID).SelectMany(x => x.Shares).Where(x => x.UserID == settlement.PayerID).SumAsync(x => x.Amount)
-            - await expenses.Where(x => x.UserID == settlement.PayerID).SelectMany(x => x.Shares).Where(x => x.UserID == settlement.PayeeID).SumAsync(x => x.Amount)
-            - await settlements.Where(x => x.PayerID == settlement.PayerID).SumAsync(x => x.Amount)
-            + await settlements.Where(x => x.PayeeID == settlement.PayerID).SumAsync(x => x.Amount);
+        var net = NetBalance.Of(_mapper.Map<List<ExpenseReadDto>>(expenses), _mapper.Map<List<SettlementReadDto>>(settlements));
+        return Math.Min(-net.GetValueOrDefault(settlement.PayerID), net.GetValueOrDefault(settlement.PayeeID));
     }
 
     /// <summary>

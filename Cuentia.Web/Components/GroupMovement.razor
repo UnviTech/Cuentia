@@ -1,4 +1,4 @@
-<span class="oculto">@(Movement is TransferReadDto ? "" : PaidBy)</span>
+<span class="@(ShowPaidBy ? "reparto" : "oculto")">@(Movement is TransferReadDto ? "" : PaidBy)</span>
 <span class="concepto">@Text</span>
 <strong>@Store.Money(Movement.Amount, Movement.CurrencyID)</strong>
 @if (Split is not null)

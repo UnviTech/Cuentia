@@ -10,12 +10,12 @@
         @foreach (var x in groups)
         {
             var balance = GroupBalance.Of(x, Session.User!.ID).FirstOrDefault();
-            var partner = GroupBalance.PartnerOf(x, Session.User!.ID);
+            var others = GroupBalance.OthersOf(x, Session.User!.ID);
             <li @key="x.ID">
                 <a href="grupos/@x.ID">
                     <GroupRing Mine="@(balance?.Mine ?? 0)" Theirs="@(balance?.Theirs ?? 0)" />
                     <strong>@x.Name</strong>
-                    <span>@(balance?.Describe(Store, partner) ?? string.Format(Texts.WithPartnerNoExpenses, partner))@(GroupBalance.PendingOf(x, Session.User!.ID).Count > 0 ? $". {Texts.DueOne}" : null)</span>
+                    <span>@(balance?.Describe(Store, x, Session.User!.ID) ?? (others.Count == 1 ? string.Format(Texts.WithPartnerNoExpenses, others[0].UserName) : string.Format(Texts.WithPeopleNoExpenses, others.Count + 1)))@(GroupBalance.PendingOf(x, Session.User!.ID).Count > 0 ? $". {Texts.DueOne}" : null)</span>
                 </a>
             </li>
         }

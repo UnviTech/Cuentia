@@ -3,17 +3,22 @@ using System.ComponentModel.DataAnnotations;
 namespace Cuentia.Shared.DTOs.Settlement;
 
 /// <summary>
-/// Pago de una deuda. Lo registra cualquiera de los dos, con su propia cuenta.
+/// Pago de una deuda entre dos miembros de un grupo. Lo registra quien paga o quien cobra, con su propia cuenta.
 /// </summary>
 public class SettlementCreateDto : SettlementConfirmDto
 {
     /// <summary>
-    /// Quien debe, según lo ve la persona que lo registra. Si la deuda ha cambiado de sentido, se rechaza.
+    /// Quien paga. Su saldo en el grupo tiene que ser negativo.
     /// </summary>
     public int PayerID { get; set; }
 
     /// <summary>
-    /// Toda la deuda o una parte.
+    /// Quien cobra. Su saldo en el grupo tiene que ser positivo.
+    /// </summary>
+    public int PayeeID { get; set; }
+
+    /// <summary>
+    /// Como mucho, lo que debe quien paga y lo que se le debe a quien cobra. Puede ser una parte.
     /// </summary>
     [Range(typeof(decimal), "0", "9999999999999999")]
     public decimal Amount { get; set; }
