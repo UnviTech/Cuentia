@@ -4,8 +4,8 @@
 
 # Cuentia
 
-**Los gastos de cada uno y los de los dos, en un mismo sitio.**<br>
-Web y API para llevar las cuentas personales y compartidas entre dos personas.
+**Los gastos de cada uno y los del grupo, en un mismo sitio.**<br>
+Web y API para llevar las cuentas personales y compartidas en grupos de hasta diez personas.
 
 <p>
   <a href="https://dotnet.microsoft.com"><img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=1e1e2e&logo=dotnet&logoColor=white"></a>
@@ -32,7 +32,7 @@ Web y API para llevar las cuentas personales y compartidas entre dos personas.
   <img src="docs/previstos.png" alt="Pantalla de gastos previstos: lo que queda libre este mes y los próximos pagos" width="70%">
 </div>
 
-Hay un color para lo tuyo, otro para lo de la otra persona y otro para lo que compartís. La misma web se adapta al móvil.
+Hay un color para lo tuyo, otro para lo de los demás y otro para lo que compartís. La misma web se adapta al móvil.
 
 <div align="center">
   <img src="docs/temas.png" alt="El selector de temas: Original, Verbena, Sandía, Piscina, Naranjada y Bosque" width="70%">
@@ -45,9 +45,9 @@ Hay seis temas para elegir, desde los tres círculos de la barra. Cada dispositi
 | | Función | Qué permite |
 |:---:|---|---|
 | 👤 | **Gastos personales** | Sin grupo, un gasto solo lo ve quien lo crea. |
-| 👥 | **Grupos de dos** | Propietario e invitado ven los movimientos del grupo, pero no la cuenta del otro. |
-| ➗ | **Reparto** | Cada gasto de grupo va a medias, por porcentaje o entero a cargo de la otra persona, y el grupo dice quién debe a quién. |
-| 🤝 | **Saldar** | Un botón deja la deuda a cero, o en parte, y ajusta el saldo de los dos. |
+| 👥 | **Grupos** | Hasta diez personas, que entran al aceptar una invitación. Ven los movimientos del grupo, pero no las cuentas de los demás. |
+| ➗ | **Reparto** | Cada gasto de grupo va a partes iguales o por porcentaje, entre todos o solo entre algunos, y el grupo dice el saldo de cada uno. |
+| 🤝 | **Saldar** | El grupo propone los pagos que dejan a todos en paz. Se apuntan enteros o en parte y ajustan el saldo de quien paga y de quien cobra. |
 | 💶 | **Saldo al día** | Gastos y transferencias ajustan el saldo al crearse, editarse y eliminarse. |
 | 📅 | **Gastos previstos** | Apuntas lo que vas a pagar, una vez o cada semana, mes o año, y ves cuánto te queda libre. |
 | 🔁 | **Transferencias** | Cada una indica si el dinero entra o sale. |
@@ -111,11 +111,12 @@ La contraseña necesita seis caracteres o más, con mayúscula, minúscula, núm
 |---|---|---|---|
 | 🏦 Cuentas | Su dueño | Cualquiera, para sí mismo | Su dueño |
 | 👤 Movimientos personales | Su autor | Cualquiera, con una cuenta propia | Su autor |
-| 👥 Movimientos de un grupo | Los dos miembros | Los dos miembros | Su autor |
+| 👥 Movimientos de un grupo | Sus miembros | Sus miembros | Su autor |
 | 📅 Previstos personales | Su autor | Cualquiera, con una cuenta propia | Su autor |
-| 📅 Previstos de un grupo | Los dos miembros | Los dos miembros | Su autor; pagarlos, los dos |
-| 🤝 Pagos que saldan un grupo | Los dos miembros | Los dos miembros, con una cuenta propia | Los dos miembros pueden deshacerlos |
-| 🏠 Grupos | Propietario e invitado | Cualquiera | Propietario |
+| 📅 Previstos de un grupo | Sus miembros | Sus miembros | Su autor; pagarlos, cualquier miembro |
+| 🤝 Pagos que saldan un grupo | Sus miembros; el comprobante, solo quien paga y quien cobra | Quien paga o quien cobra, con una cuenta propia | Quien paga o quien cobra puede deshacerlos |
+| 🏠 Grupos | Sus miembros | Cualquiera | Propietario |
+| ✉️ Invitaciones | La persona invitada; en el grupo, sus miembros | Propietario | Aceptarla o rechazarla, la persona invitada; retirarla, el propietario |
 | 🏷️ Categorías y métodos de pago | Todos | `Admin` | `Admin` (solo eliminar) |
 | 🌍 Monedas | Todos | `Admin` | `Admin` (solo eliminar) |
 | 🙋 Usuarios | Uno mismo o `Admin`; por email exacto, todos | Registro libre | Uno mismo; `Admin` puede eliminar |
@@ -140,22 +141,32 @@ flowchart LR
 - Una compra en otra moneda se registra con el importe que cobró el banco. Cuentia no convierte divisas.
 - La moneda de una cuenta solo se puede cambiar mientras no tenga movimientos ni gastos previstos.
 
+## Cómo funciona un grupo
+
+- Quien lo crea es el propietario e invita por correo a personas que ya tienen cuenta. Caben diez, contando las invitaciones sin responder.
+- Nadie entra sin aceptar. Hasta entonces solo ve el nombre del grupo y quién le invita.
+- Los gastos anteriores no afectan a quien entra: cada uno guarda entre quiénes va.
+- Para salir hay que tener el saldo a cero en todas las monedas, todos los pagos confirmados y ningún gasto previsto propio en el grupo. Nadie puede sacar a otra persona.
+- Quien sale deja de ver el grupo, pero sigue en los movimientos anteriores. Desde entonces no se puede cambiar lo que le toca ni deshacer sus pagos: volvería a quedar una deuda.
+- Si sale el propietario, el grupo pasa a quien más tiempo lleva en él.
+
 ## Cómo se calcula la deuda
 
-- Cada gasto de grupo guarda en `partnerShare` lo que le toca a la otra persona. Si no se envía, es la mitad.
-- A medias, si sobra un céntimo, lo asume quien paga.
-- La deuda es la diferencia entre lo que le toca a cada uno de lo que pagó el otro, por separado en cada moneda.
+- Cada gasto de grupo guarda en `shares` lo que le toca a cada persona, incluida la que paga. Tiene que sumar el importe. Si no se envía, va a partes iguales entre todos.
+- Los céntimos que sobran los asume quien paga.
+- El saldo de cada persona es lo que ha pagado menos lo que le toca, contando los pagos ya apuntados. Hay uno por moneda. En positivo, le deben; en negativo, debe. Entre todos suman cero.
+- El grupo propone los pagos: quien más debe paga a quien más se le debe, y así hasta que todos quedan a cero.
 - El reparto no toca el saldo: de la cuenta de quien paga se resta el gasto entero.
-- Un previsto también guarda su reparto. Al pagarlo se aplica según quién paga y, si el importe cambia, en la misma proporción.
+- Un previsto también guarda su reparto. Al pagarlo a cada uno le toca lo previsto, pague quien pague, y si el importe cambia, en la misma proporción. A quien ya no está en el grupo no le toca nada.
 
 ### Saldar
 
 - Al apuntarlo se indica si se pagó en persona o a distancia. A distancia hay que adjuntar un comprobante; en persona es opcional.
-- El comprobante es una imagen JPEG, PNG o WebP de hasta 5 MB, en `receipt` y en Base64. Lo ven los dos miembros y se borra al deshacer el pago.
-- Lo apunta cualquiera de los dos con su propia cuenta y la deuda baja en ese momento. La otra persona confirma después la suya: nadie ve las cuentas del otro.
+- El comprobante es una imagen JPEG, PNG o WebP de hasta 5 MB, en `receipt` y en Base64. Solo lo ven quien paga y quien cobra, y se borra al deshacer el pago.
+- Lo apunta quien paga o quien cobra, con su propia cuenta, y la deuda baja en ese momento. La otra persona confirma después la suya: nadie ve las cuentas de los demás.
 - Cada saldo cambia con una transferencia personal, al apuntar el pago o al confirmarlo. Cuentia no mueve dinero real.
-- No se puede saldar más de lo que se debe. Si los dos lo apuntan a la vez, el segundo recibe un error.
-- Esas transferencias no se corrigen por separado. Al deshacer el pago vuelven la deuda y los saldos de los dos.
+- No se puede pagar más de lo que debe quien paga ni más de lo que se le debe a quien cobra. Si dos personas lo apuntan a la vez, la segunda recibe un error.
+- Esas transferencias no se corrigen por separado. Al deshacer el pago vuelven la deuda y los saldos.
 
 ## Endpoints
 
@@ -178,11 +189,20 @@ Cada recurso se consulta también con `/{id}` y con `/{id}/relations`, que inclu
 
 `POST /api/planned-expenses/{id}/pay` confirma un pago. En `dueDate` va la fecha prevista que se paga: si alguien la ha pagado antes, responde con un error en vez de cobrarla dos veces.
 
+Las personas de un grupo se consultan con el propio grupo, en `members`:
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `GET` | `/api/expenses-groups/invitations` | Tus invitaciones sin responder |
+| `POST` | `/api/expenses-groups/{id}/members` | Invitar a alguien por su `email` |
+| `POST` | `/api/expenses-groups/{id}/join` | Aceptar la invitación |
+| `DELETE` | `/api/expenses-groups/{id}/members/{id}` | Salir del grupo, rechazar tu invitación o retirar la de otra persona |
+
 Los pagos que saldan un grupo se consultan con `/api/expenses-groups/{id}/relations`:
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| `POST` | `/api/expenses-groups/{id}/settlements` | Apuntar un pago. En `payerID` va quien debe. Si `inPerson` es falso, `receipt` es obligatorio |
+| `POST` | `/api/expenses-groups/{id}/settlements` | Apuntar un pago. En `payerID` va quien paga y en `payeeID`, quien cobra. Si `inPerson` es falso, `receipt` es obligatorio |
 | `GET` | `/api/expenses-groups/{id}/settlements/{id}/receipt` | Ver el comprobante |
 | `POST` | `/api/expenses-groups/{id}/settlements/{id}/confirm` | Confirmar, con tu cuenta, el que apuntó la otra persona |
 | `DELETE` | `/api/expenses-groups/{id}/settlements/{id}` | Deshacerlo |
@@ -197,7 +217,7 @@ Los pagos que saldan un grupo se consultan con `/api/expenses-groups/{id}/relati
 | `POST` | `/api/auth/register` | Crear una cuenta de usuario |
 | `POST` | `/api/auth/login` | Obtener el token, válido durante dos horas |
 | `GET` | `/api/users/current` | Tus datos |
-| `GET` | `/api/users/search?email=` | Buscar a alguien por su email exacto para invitarlo a un grupo |
+| `GET` | `/api/users/search?email=` | Buscar a alguien por su email exacto |
 | `GET` | `/api/users/{id}` | Datos de un usuario: uno mismo o `Admin` |
 | `GET` | `/api/users/{id}/relations` | Tu usuario con sus cuentas y gastos |
 | `DELETE` | `/api/users/{id}` | Eliminar un usuario sin datos asociados: uno mismo o `Admin` |
@@ -233,10 +253,16 @@ Los textos también son comunes y están en `Cuentia.Shared/Resources`: `Texts.r
 ```mermaid
 erDiagram
     Users ||--o{ Accounts : tiene
-    Users ||--o{ ExpensesGroups : "propietario o invitado"
+    Users ||--o{ ExpensesGroups : lleva
+    Users ||--o{ GroupMembers : participa
+    ExpensesGroups ||--o{ GroupMembers : "miembros e invitaciones"
     Users ||--o{ Expenses : registra
     Users ||--o{ Transfers : registra
     Users ||--o{ PlannedExpenses : prevé
+    Expenses ||--o{ ExpenseShares : "se reparte"
+    PlannedExpenses ||--o{ PlannedExpenseShares : "se reparte"
+    Users ||--o{ ExpenseShares : "le toca"
+    Users ||--o{ PlannedExpenseShares : "le toca"
     Currencies ||--o{ Accounts : "moneda del saldo"
     Accounts ||--o{ Expenses : paga
     Accounts ||--o{ Transfers : mueve
