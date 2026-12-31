@@ -332,6 +332,43 @@ namespace Cuentia.Infrastructure.Migrations
                     b.ToTable("ExpensesGroups", (string)null);
                 });
 
+            modelBuilder.Entity("Cuentia.Domain.Models.GroupMember", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ExpensesGroupID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("JoinedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("ExpensesGroupID", "UserID")
+                        .IsUnique();
+
+                    b.ToTable("GroupMembers", (string)null);
+                });
+
             modelBuilder.Entity("Cuentia.Domain.Models.PaymentMethod", b =>
                 {
                     b.Property<int>("ID")
@@ -946,6 +983,25 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("Cuentia.Domain.Models.GroupMember", b =>
+                {
+                    b.HasOne("Cuentia.Domain.Models.ExpensesGroup", "ExpensesGroup")
+                        .WithMany("Members")
+                        .HasForeignKey("ExpensesGroupID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cuentia.Domain.Models.User", "User")
+                        .WithMany("GroupMemberships")
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ExpensesGroup");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Cuentia.Domain.Models.PlannedExpense", b =>
                 {
                     b.HasOne("Cuentia.Domain.Models.Account", "Account")
@@ -1179,6 +1235,8 @@ namespace Cuentia.Infrastructure.Migrations
                 {
                     b.Navigation("Expenses");
 
+                    b.Navigation("Members");
+
                     b.Navigation("Settlements");
 
                     b.Navigation("Transfers");
@@ -1203,6 +1261,8 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("Accounts");
 
                     b.Navigation("Expenses");
+
+                    b.Navigation("GroupMemberships");
 
                     b.Navigation("GuestGroups");
 

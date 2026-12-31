@@ -1,6 +1,5 @@
 using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
-using Cuentia.Domain.Models;
 using Cuentia.Domain.Models.Common;
 using Cuentia.Infrastructure;
 using Cuentia.Shared;
@@ -15,13 +14,15 @@ public class MovementValidator : IMovementValidator
     #region Fields & Dependencies
     private readonly CuentiaDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly IGroupAccessService _groups;
     #endregion
 
     #region Constructors
-    public MovementValidator(CuentiaDbContext context, ICurrentUserService currentUser)
+    public MovementValidator(CuentiaDbContext context, ICurrentUserService currentUser, IGroupAccessService groups)
     {
         _context = context;
         _currentUser = currentUser;
+        _groups = groups;
     }
     #endregion
 
@@ -56,10 +57,7 @@ public class MovementValidator : IMovementValidator
         if (expensesGroupID is null)
             return;
 
-        var group = await _context.ExpensesGroups.AsNoTracking().FirstOrDefaultAsync(x => x.ID == expensesGroupID)
-            ?? throw new NotFoundException($"Expenses group with ID {expensesGroupID} not found.", Texts.GroupNotFound);
-        if (group.OwnerID != movement.UserID && group.GuestID != movement.UserID)
-            throw new ForbiddenException("You are not a member of this group.", Texts.GroupNotMember);
+        await _groups.EnsureMember(expensesGroupID.Value);
     }
 
     public decimal? ResolvePartnerShare(decimal? partnerShare, decimal amount, int? expensesGroupID)
@@ -74,11 +72,9 @@ public class MovementValidator : IMovementValidator
         return share;
     }
 
-    public void EnsureCanRead(Movement movement, ExpensesGroup? group)
+    public async Task EnsureCanRead(Movement movement, int? expensesGroupID)
     {
-        var userID = _currentUser.ID;
-
-        if (movement.UserID != userID && group?.OwnerID != userID && group?.GuestID != userID)
+        if (movement.UserID != _currentUser.ID && (expensesGroupID is null || !await _groups.IsMember(expensesGroupID.Value)))
             throw new ForbiddenException("The movement belongs to another user.", Texts.MovementOfAnotherUser);
     }
 

@@ -66,7 +66,7 @@ public class TransferService : ITransferService
             .FirstOrDefaultAsync(t => t.ID == ID)
             ?? throw new NotFoundException($"Transfer with ID {ID} not found.", Texts.TransferNotFound);
 
-        _validator.EnsureCanRead(transfer, transfer.ExpensesGroup);
+        await _validator.EnsureCanRead(transfer, transfer.ExpensesGroupID);
 
         var dto = _mapper.Map<TransferReadWithRelationsDto>(transfer);
 
@@ -86,7 +86,7 @@ public class TransferService : ITransferService
             .FirstOrDefaultAsync(t => t.ID == ID)
             ?? throw new NotFoundException($"Transfer with ID {ID} not found.", Texts.TransferNotFound);
 
-        _validator.EnsureCanRead(transfer, transfer.ExpensesGroup);
+        await _validator.EnsureCanRead(transfer, transfer.ExpensesGroupID);
 
         return _mapper.Map<TransferReadDto>(transfer);
     }

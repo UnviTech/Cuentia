@@ -52,7 +52,7 @@ public class ExpenseService : IExpenseService
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
 
-        _validator.EnsureCanRead(expense, expense.ExpensesGroup);
+        await _validator.EnsureCanRead(expense, expense.ExpensesGroupID);
 
         var dto = _mapper.Map<ExpenseReadWithRelationsDto>(expense);
 
@@ -71,7 +71,7 @@ public class ExpenseService : IExpenseService
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
 
-        _validator.EnsureCanRead(expense, expense.ExpensesGroup);
+        await _validator.EnsureCanRead(expense, expense.ExpensesGroupID);
 
         return _mapper.Map<ExpenseReadDto>(expense);
     }

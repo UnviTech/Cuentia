@@ -20,17 +20,19 @@ public class SettlementService : ISettlementService
     private readonly CuentiaDbContext _context;
     private readonly IMapper _mapper;
     private readonly ICurrentUserService _currentUser;
+    private readonly IGroupAccessService _groups;
     private readonly IMovementValidator _validator;
     private readonly IBalanceService _balance;
     private readonly ILogger<SettlementService> _logger;
     #endregion
 
     #region Constructors
-    public SettlementService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IBalanceService balance, ILogger<SettlementService> logger)
+    public SettlementService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IGroupAccessService groups, IMovementValidator validator, IBalanceService balance, ILogger<SettlementService> logger)
     {
         _context = context;
         _mapper = mapper;
         _currentUser = currentUser;
+        _groups = groups;
         _validator = validator;
         _balance = balance;
         _logger = logger;
@@ -62,9 +64,7 @@ public class SettlementService : ISettlementService
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         // bloquea el grupo hasta el final: si los dos saldan a la vez, el segundo ya ve la deuda pagada
-        await _context.ExpensesGroups
-            .Where(x => x.ID == groupID)
-            .ExecuteUpdateAsync(set => set.SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
+        await _groups.Lock(groupID);
 
         var settlement = new Settlement
         {
@@ -144,20 +144,16 @@ public class SettlementService : ISettlementService
 
     #region Private Methods & Helpers
     /// <summary>
-    /// Busca el grupo y comprueba que el usuario autenticado es uno de sus dos miembros.
+    /// Busca el grupo y comprueba que el usuario autenticado es miembro.
     /// </summary>
     private async Task<ExpensesGroup> FindGroup(int groupID)
     {
-        var group = await _context.ExpensesGroups
+        await _groups.EnsureMember(groupID);
+
+        return await _context.ExpensesGroups
             .Include(x => x.Owner)
             .Include(x => x.Guest)
-            .FirstOrDefaultAsync(x => x.ID == groupID)
-            ?? throw new NotFoundException($"Group with ID {groupID} not found.", Texts.GroupNotFound);
-
-        if (group.OwnerID != _currentUser.ID && group.GuestID != _currentUser.ID)
-            throw new ForbiddenException("You are not a member of this group.", Texts.GroupNotMember);
-
-        return group;
+            .FirstAsync(x => x.ID == groupID);
     }
 
     /// <summary>

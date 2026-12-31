@@ -19,6 +19,7 @@ public class ExpensesGroup : BaseModel
     public int CategoryID { get; set; }
     public Category? Category { get; set; }
 
+    public List<GroupMember> Members { get; set; } = new List<GroupMember>();
     public List<Expense> Expenses { get; set; } = new List<Expense>();
     public List<Transfer> Transfers { get; set; } = new List<Transfer>();
     public List<Settlement> Settlements { get; set; } = new List<Settlement>();

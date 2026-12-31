@@ -43,7 +43,7 @@ public class PlannedExpenseService : IPlannedExpenseService
     {
         var userID = _currentUser.ID;
         var planned = await _context.PlannedExpenses
-            .Where(x => x.UserID == userID || x.ExpensesGroup!.OwnerID == userID || x.ExpensesGroup.GuestID == userID)
+            .Where(x => x.UserID == userID || x.ExpensesGroup!.Members.Any(m => m.UserID == userID && m.Status == GroupMemberStatus.Active))
             .OrderBy(x => x.MovementDate).ThenBy(x => x.ID)
             .AsNoTracking()
             .ToListAsync();
@@ -55,7 +55,7 @@ public class PlannedExpenseService : IPlannedExpenseService
     {
         var planned = await Find(ID);
 
-        _validator.EnsureCanRead(planned, planned.ExpensesGroup);
+        await _validator.EnsureCanRead(planned, planned.ExpensesGroupID);
 
         return _mapper.Map<PlannedExpenseReadDto>(planned);
     }
@@ -125,7 +125,7 @@ public class PlannedExpenseService : IPlannedExpenseService
         var planned = await Find(ID);
 
         // en un grupo paga cualquiera de los dos, aunque el previsto lo creara la otra persona
-        _validator.EnsureCanRead(planned, planned.ExpensesGroup);
+        await _validator.EnsureCanRead(planned, planned.ExpensesGroupID);
 
         if (dto.DueDate!.Value.Date != planned.MovementDate)
             throw new BadRequestException("This date has already been paid or rescheduled.", Texts.PlannedAlreadyPaid);

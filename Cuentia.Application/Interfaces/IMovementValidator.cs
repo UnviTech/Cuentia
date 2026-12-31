@@ -1,4 +1,3 @@
-using Cuentia.Domain.Models;
 using Cuentia.Domain.Models.Common;
 
 namespace Cuentia.Application.Interfaces;
@@ -22,7 +21,7 @@ public interface IMovementValidator
     /// <summary>
     /// Comprueba que el usuario autenticado puede consultar el movimiento: es suyo o de un grupo en el que participa.
     /// </summary>
-    void EnsureCanRead(Movement movement, ExpensesGroup? group);
+    Task EnsureCanRead(Movement movement, int? expensesGroupID);
 
     /// <summary>
     /// Comprueba que el movimiento es del usuario autenticado, el único que puede modificarlo.
