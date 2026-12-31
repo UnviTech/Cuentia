@@ -12,6 +12,8 @@ public interface IGroupAccessService
     /// </summary>
     Task EnsureMember(int groupID);
 
+    Task<List<int>> ActiveMembers(int groupID);
+
     /// <summary>
     /// Bloquea el grupo hasta el final de la transacción: quien llegue a la vez espera y ve ya el resultado.
     /// </summary>

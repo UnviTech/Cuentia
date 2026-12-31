@@ -5,11 +5,6 @@ namespace Cuentia.Domain.Models;
 public class Expense : Movement
 {
     #region Properties
-    /// <summary>
-    /// Lo que le toca pagar a la otra persona del grupo. Nulo en un gasto personal.
-    /// </summary>
-    public decimal? PartnerShare { get; set; }
-
     public override decimal BalanceEffect => -Amount;
     #endregion
 
@@ -19,5 +14,10 @@ public class Expense : Movement
     /// </summary>
     public ExpensesGroup? ExpensesGroup { get; set; }
     public int? ExpensesGroupID { get; set; }
+
+    /// <summary>
+    /// Lo que le toca a cada uno, incluido el autor. Vacío en un gasto personal.
+    /// </summary>
+    public List<ExpenseShare> Shares { get; set; } = new List<ExpenseShare>();
     #endregion
 }

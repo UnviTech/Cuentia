@@ -40,6 +40,7 @@ public class ExpensesGroupService : IExpensesGroupService
     #region Public Methods
     public async Task<IEnumerable<ExpensesGroupReadDto>> GetAll()
         => _mapper.Map<IEnumerable<ExpensesGroupReadDto>>(await _context.ExpensesGroups
+            .Include(x => x.Members).ThenInclude(x => x.User)
             .Where(x => x.Members.Any(m => m.UserID == _currentUser.ID && m.Status == GroupMemberStatus.Active))
             .AsNoTracking()
             .ToListAsync());
@@ -49,6 +50,7 @@ public class ExpensesGroupService : IExpensesGroupService
         await _groups.EnsureMember(ID);
 
         var group = await _context.ExpensesGroups
+            .Include(x => x.Members).ThenInclude(x => x.User)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Group with ID {ID} not found.", Texts.GroupNotFound);
@@ -64,7 +66,8 @@ public class ExpensesGroupService : IExpensesGroupService
             .Include(x => x.Owner)
             .Include(x => x.Guest)
             .Include(x => x.Category)
-            .Include(x => x.Expenses)
+            .Include(x => x.Members).ThenInclude(x => x.User)
+            .Include(x => x.Expenses).ThenInclude(x => x.Shares)
             .Include(x => x.Transfers)
             .Include(x => x.Settlements).ThenInclude(x => x.Transfers)
             .AsSplitQuery()
@@ -100,7 +103,7 @@ public class ExpensesGroupService : IExpensesGroupService
 
         _logger.LogInformation("Created ExpensesGroup with ID {Id} owner {OwnerId}", group.ID, group.OwnerID);
 
-        return _mapper.Map<ExpensesGroupReadDto>(group);
+        return await GetOne(group.ID);
     }
 
     public async Task<ExpensesGroupReadDto> Update(int ID, ExpensesGroupUpdateDto dto)
@@ -123,7 +126,7 @@ public class ExpensesGroupService : IExpensesGroupService
 
         _logger.LogInformation("Updated ExpensesGroup with ID {Id}", ID);
 
-        return _mapper.Map<ExpensesGroupReadDto>(group);
+        return await GetOne(ID);
     }
 
     public async Task Delete(int ID)

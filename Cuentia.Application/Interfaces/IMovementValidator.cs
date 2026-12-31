@@ -14,11 +14,6 @@ public interface IMovementValidator
     Task Validate(Movement movement, int? expensesGroupID);
 
     /// <summary>
-    /// Devuelve la parte de la otra persona que hay que guardar: la indicada o, si falta, la mitad. Sin grupo no hay reparto.
-    /// </summary>
-    decimal? ResolvePartnerShare(decimal? partnerShare, decimal amount, int? expensesGroupID);
-
-    /// <summary>
     /// Comprueba que el usuario autenticado puede consultar el movimiento: es suyo o de un grupo en el que participa.
     /// </summary>
     Task EnsureCanRead(Movement movement, int? expensesGroupID);

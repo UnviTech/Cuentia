@@ -293,6 +293,9 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 .opciones span:has(.icono) { padding-left: .75rem; }
 .opciones label:hover input:not(:checked) + span { background: #fff; }
 
+/* en un grupo grande, una casilla por fila alargaría mucho la hoja */
+.campos.porcentajes { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+
 .que-se-paga { text-align: center; }
 .que-se-paga strong { display: block; font-size: 1.25rem; overflow-wrap: anywhere; }
 

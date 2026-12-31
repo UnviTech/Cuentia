@@ -5,6 +5,7 @@ using Cuentia.Shared.DTOs.ExpensesGroup;
 using Cuentia.Shared.DTOs.PaymentMethod;
 using Cuentia.Shared.DTOs.PlannedExpense;
 using Cuentia.Shared.DTOs.User;
+using Cuentia.Shared.Enums;
 
 namespace Cuentia.Web.Services;
 
@@ -47,6 +48,11 @@ public class Store(ApiClient api, Session session)
     public CurrencyReadDto? CurrencyOf(int id) => Currencies.Find(x => x.ID == id);
 
     public string CategoryName(int id) => Labels.Category(Categories.Find(x => x.ID == id)?.Name);
+
+    public IEnumerable<GroupMemberReadDto> ActiveMembers(int groupID)
+        => Groups.Find(x => x.ID == groupID)?.Members.Where(x => x.Status == GroupMemberStatus.Active) ?? [];
+
+    public string? MemberName(int? groupID, int userID) => Groups.Find(x => x.ID == groupID)?.Members.Find(x => x.UserID == userID)?.UserName;
 
     public string? GroupName(int? id) => Groups.Find(x => x.ID == id)?.Name;
 

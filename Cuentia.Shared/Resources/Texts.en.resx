@@ -119,9 +119,6 @@
   <data name="DateRequired" xml:space="preserve">
     <value>Choose a date.</value>
   </data>
-  <data name="PartnerShareTooHigh" xml:space="preserve">
-    <value>The other person's share can't be greater than the amount.</value>
-  </data>
   <data name="PlannedNotFound" xml:space="preserve">
     <value>That expense is no longer planned. It may already be paid: reload the page.</value>
   </data>
@@ -136,6 +133,12 @@
   </data>
   <data name="GroupNotMember" xml:space="preserve">
     <value>You're not a member of this group.</value>
+  </data>
+  <data name="SharesInvalid" xml:space="preserve">
+    <value>What each person puts in must add up to the amount.</value>
+  </data>
+  <data name="SharesNotMember" xml:space="preserve">
+    <value>The split includes someone who isn’t in the group. Reload the page.</value>
   </data>
   <data name="GroupOnlyOwner" xml:space="preserve">
     <value>Only the person who created the group can change it.</value>
@@ -460,20 +463,23 @@
   <data name="HowToSplit" xml:space="preserve">
     <value>How it's split</value>
   </data>
-  <data name="SplitHalf" xml:space="preserve">
-    <value>Half each</value>
-  </data>
   <data name="SplitPercent" xml:space="preserve">
     <value>By percentage</value>
   </data>
-  <data name="SplitTheirs" xml:space="preserve">
-    <value>All on the other person</value>
+  <data name="SplitEqual" xml:space="preserve">
+    <value>Equally</value>
   </data>
-  <data name="PartnerPercent" xml:space="preserve">
-    <value>Percentage the other person pays</value>
+  <data name="SplitAmong" xml:space="preserve">
+    <value>Between whom</value>
   </data>
-  <data name="PartnerWillOwe" xml:space="preserve">
-    <value>You pay and the other person will owe you {0}.</value>
+  <data name="YouPutAndAreOwed" xml:space="preserve">
+    <value>You put in {0} and will be owed {1}.</value>
+  </data>
+  <data name="PercentsMustAdd" xml:space="preserve">
+    <value>The percentages must add up to 100. They now add up to {0}.</value>
+  </data>
+  <data name="ChooseWhoShares" xml:space="preserve">
+    <value>Choose at least one person.</value>
   </data>
   <data name="Repeats" xml:space="preserve">
     <value>Repeats</value>
@@ -718,11 +724,11 @@
   <data name="PlannedEmptyDetail" xml:space="preserve">
     <value>Rent, electricity, insurance… Cuentia will tell you how much you have left. When you pay it, confirm it and it becomes an expense.</value>
   </data>
-  <data name="PlannedByPartner" xml:space="preserve">
-    <value>Planned by the other person</value>
-  </data>
   <data name="Paid" xml:space="preserve">
     <value>Paid</value>
+  </data>
+  <data name="PlannedByMember" xml:space="preserve">
+    <value>Planned by {0}</value>
   </data>
   <data name="ToConfirm" xml:space="preserve">
     <value>To confirm</value>
@@ -810,17 +816,17 @@
   <data name="YouPaid" xml:space="preserve">
     <value>You paid</value>
   </data>
+  <data name="SharedBetween" xml:space="preserve">
+    <value>Shared by: {0}</value>
+  </data>
+  <data name="MemberPuts" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
   <data name="PartnerPaid" xml:space="preserve">
     <value>{0} paid</value>
   </data>
   <data name="SentTo" xml:space="preserve">
     <value>{0} sent to {1}, {2}</value>
-  </data>
-  <data name="PartnerPuts" xml:space="preserve">
-    <value>{0} pays {1}</value>
-  </data>
-  <data name="YouPut" xml:space="preserve">
-    <value>You pay {0}</value>
   </data>
   <data name="Rename" xml:space="preserve">
     <value>Rename</value>

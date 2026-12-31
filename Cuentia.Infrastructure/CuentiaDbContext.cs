@@ -18,6 +18,8 @@ public class CuentiaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Transfer> Transfers => Set<Transfer>();
     public DbSet<PlannedExpense> PlannedExpenses => Set<PlannedExpense>();
+    public DbSet<ExpenseShare> ExpenseShares => Set<ExpenseShare>();
+    public DbSet<PlannedExpenseShare> PlannedExpenseShares => Set<PlannedExpenseShare>();
     public DbSet<Currency> Currencies => Set<Currency>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();

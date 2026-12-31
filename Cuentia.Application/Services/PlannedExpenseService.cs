@@ -5,6 +5,7 @@ using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
 using Cuentia.Infrastructure;
 using Cuentia.Shared;
+using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.PlannedExpense;
 using Cuentia.Shared.Enums;
@@ -22,17 +23,19 @@ public class PlannedExpenseService : IPlannedExpenseService
     private readonly IMapper _mapper;
     private readonly ICurrentUserService _currentUser;
     private readonly IMovementValidator _validator;
+    private readonly IShareService _shares;
     private readonly IExpenseService _expenses;
     private readonly ILogger<PlannedExpenseService> _logger;
     #endregion
 
     #region Constructors
-    public PlannedExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IExpenseService expenses, ILogger<PlannedExpenseService> logger)
+    public PlannedExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IShareService shares, IExpenseService expenses, ILogger<PlannedExpenseService> logger)
     {
         _context = context;
         _mapper = mapper;
         _currentUser = currentUser;
         _validator = validator;
+        _shares = shares;
         _expenses = expenses;
         _logger = logger;
     }
@@ -44,6 +47,7 @@ public class PlannedExpenseService : IPlannedExpenseService
         var userID = _currentUser.ID;
         var planned = await _context.PlannedExpenses
             .Where(x => x.UserID == userID || x.ExpensesGroup!.Members.Any(m => m.UserID == userID && m.Status == GroupMemberStatus.Active))
+            .Include(x => x.Shares)
             .OrderBy(x => x.MovementDate).ThenBy(x => x.ID)
             .AsNoTracking()
             .ToListAsync();
@@ -68,7 +72,7 @@ public class PlannedExpenseService : IPlannedExpenseService
         SetDate(planned, planned.MovementDate);
 
         await _validator.Validate(planned, planned.ExpensesGroupID);
-        planned.PartnerShare = _validator.ResolvePartnerShare(planned.PartnerShare, planned.Amount, planned.ExpensesGroupID);
+        _shares.Apply(planned.Shares, await _shares.Resolve(dto.Shares, planned.Amount, planned.UserID, planned.ExpensesGroupID));
 
         _context.PlannedExpenses.Add(planned);
         await _context.SaveChangesAsync();
@@ -83,6 +87,8 @@ public class PlannedExpenseService : IPlannedExpenseService
         var planned = await Find(ID);
 
         _validator.EnsureOwner(planned);
+
+        var previousGroupID = planned.ExpensesGroupID;
 
         // los campos que no se envían conservan su valor
         planned.Amount = BalanceService.RoundToCents(dto.Amount ?? planned.Amount);
@@ -99,7 +105,8 @@ public class PlannedExpenseService : IPlannedExpenseService
             SetDate(planned, date);
 
         await _validator.Validate(planned, planned.ExpensesGroupID);
-        planned.PartnerShare = _validator.ResolvePartnerShare(dto.PartnerShare ?? planned.PartnerShare, planned.Amount, planned.ExpensesGroupID);
+        var previousShares = planned.ExpensesGroupID == previousGroupID ? planned.Shares.ToDictionary(x => x.UserID, x => x.Amount) : null;
+        _shares.Apply(planned.Shares, await _shares.Resolve(dto.Shares, planned.Amount, planned.UserID, planned.ExpensesGroupID, previousShares));
 
         await _context.SaveChangesAsync();
 
@@ -114,7 +121,7 @@ public class PlannedExpenseService : IPlannedExpenseService
 
         _validator.EnsureOwner(planned);
 
-        _context.PlannedExpenses.Remove(planned);
+        Remove(planned);
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Deleted PlannedExpense with ID {Id}", ID);
@@ -124,7 +131,7 @@ public class PlannedExpenseService : IPlannedExpenseService
     {
         var planned = await Find(ID);
 
-        // en un grupo paga cualquiera de los dos, aunque el previsto lo creara la otra persona
+        // en un grupo paga cualquiera, aunque el previsto lo creara otro miembro
         await _validator.EnsureCanRead(planned, planned.ExpensesGroupID);
 
         if (dto.DueDate!.Value.Date != planned.MovementDate)
@@ -137,7 +144,7 @@ public class PlannedExpenseService : IPlannedExpenseService
         var expense = new ExpenseCreateDto
         {
             Amount = amount,
-            PartnerShare = ShareToPay(planned, amount),
+            Shares = SharesToPay(planned, amount),
             Description = planned.Description,
             MovementDate = dto.MovementDate ?? planned.MovementDate,
             CurrencyID = planned.CurrencyID,
@@ -150,7 +157,7 @@ public class PlannedExpenseService : IPlannedExpenseService
         if (planned.Frequency.Next(planned.MovementDate, planned.DayOfMonth) is { } next)
             planned.MovementDate = next;
         else
-            _context.PlannedExpenses.Remove(planned);
+            Remove(planned);
 
         // comparten contexto: el cambio del previsto se guarda en la misma transacción que el gasto y el saldo
         var paid = await _expenses.Create(expense);
@@ -164,25 +171,28 @@ public class PlannedExpenseService : IPlannedExpenseService
     #region Private Methods & Helpers
     private async Task<PlannedExpense> Find(int ID)
         => await _context.PlannedExpenses
-            .Include(x => x.ExpensesGroup)
+            .Include(x => x.Shares)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Planned expense with ID {ID} not found.", Texts.PlannedNotFound);
 
-    /// <summary>
-    /// Lo que deberá la otra persona según quién paga: el reparto se previó desde el punto de vista del autor.
-    /// Si se paga otro importe, se mantiene la proporción.
-    /// </summary>
-    private decimal? ShareToPay(PlannedExpense planned, decimal amount)
+    private void Remove(PlannedExpense planned)
     {
-        if (planned.PartnerShare is not { } share)
+        _context.PlannedExpenseShares.RemoveRange(planned.Shares);
+        _context.PlannedExpenses.Remove(planned);
+    }
+
+    /// <summary>
+    /// A cada uno le toca lo previsto, pague quien pague. Si se paga otro importe, se mantiene la proporción.
+    /// </summary>
+    private List<ShareDto>? SharesToPay(PlannedExpense planned, decimal amount)
+    {
+        if (planned.ExpensesGroupID is null)
             return null;
 
-        // sin pasar por la proporción: a medias, el céntimo que sobra lo asume quien paga
-        if (share == ExpenseSplit.Half(planned.Amount))
-            return ExpenseSplit.Half(amount);
-
-        var partnerShare = BalanceService.RoundToCents(amount * share / planned.Amount);
-        return planned.UserID == _currentUser.ID ? partnerShare : amount - partnerShare;
+        var shares = planned.Shares.ToDictionary(x => x.UserID, x => x.Amount);
+        return ExpenseSplit.Rescale(shares, planned.UserID, amount, _currentUser.ID)
+            .Select(x => new ShareDto { UserID = x.Key, Amount = x.Value })
+            .ToList();
     }
 
     /// <summary>

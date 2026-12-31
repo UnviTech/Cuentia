@@ -5,7 +5,7 @@ namespace Cuentia.Shared.DTOs.Expense;
 public class ExpenseReadDto : MovementReadDto
 {
     /// <summary>
-    /// Lo que le toca pagar a la persona del grupo que no es el autor. Nulo en un gasto personal.
+    /// Lo que le toca a cada miembro del grupo, incluido el autor. Vacío en un gasto personal.
     /// </summary>
-    public decimal? PartnerShare { get; set; }
+    public List<ShareDto> Shares { get; set; } = new List<ShareDto>();
 }

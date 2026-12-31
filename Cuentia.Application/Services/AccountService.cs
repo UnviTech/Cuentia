@@ -40,7 +40,7 @@ public class AccountService : IAccountService
         var account = await _context.Accounts
             .Include(x => x.User)
             .Include(x => x.Currency)
-            .Include(x => x.Expenses)
+            .Include(x => x.Expenses).ThenInclude(e => e.Shares)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Account with ID {ID} not found.", Texts.AccountNotFound);

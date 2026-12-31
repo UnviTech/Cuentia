@@ -119,9 +119,6 @@
   <data name="DateRequired" xml:space="preserve">
     <value>Tria una data.</value>
   </data>
-  <data name="PartnerShareTooHigh" xml:space="preserve">
-    <value>La part de l'altra persona no pot ser més gran que l'import.</value>
-  </data>
   <data name="PlannedNotFound" xml:space="preserve">
     <value>Aquesta despesa ja no està prevista. Potser ja s'ha pagat: torna a carregar la pàgina.</value>
   </data>
@@ -136,6 +133,12 @@
   </data>
   <data name="GroupNotMember" xml:space="preserve">
     <value>No participes en aquest grup.</value>
+  </data>
+  <data name="SharesInvalid" xml:space="preserve">
+    <value>El que posa cada persona ha de sumar l’import.</value>
+  </data>
+  <data name="SharesNotMember" xml:space="preserve">
+    <value>El repartiment inclou algú que no és al grup. Torna a carregar la pàgina.</value>
   </data>
   <data name="GroupOnlyOwner" xml:space="preserve">
     <value>Només qui va crear el grup el pot canviar.</value>
@@ -460,20 +463,23 @@
   <data name="HowToSplit" xml:space="preserve">
     <value>Com es reparteix</value>
   </data>
-  <data name="SplitHalf" xml:space="preserve">
-    <value>A mitges</value>
-  </data>
   <data name="SplitPercent" xml:space="preserve">
     <value>Per percentatge</value>
   </data>
-  <data name="SplitTheirs" xml:space="preserve">
-    <value>Tot de l'altra persona</value>
+  <data name="SplitEqual" xml:space="preserve">
+    <value>A parts iguals</value>
   </data>
-  <data name="PartnerPercent" xml:space="preserve">
-    <value>Percentatge que posa l'altra persona</value>
+  <data name="SplitAmong" xml:space="preserve">
+    <value>Entre qui</value>
   </data>
-  <data name="PartnerWillOwe" xml:space="preserve">
-    <value>Pagues tu i l'altra persona et deurà {0}.</value>
+  <data name="YouPutAndAreOwed" xml:space="preserve">
+    <value>Tu poses {0} i et deuran {1}.</value>
+  </data>
+  <data name="PercentsMustAdd" xml:space="preserve">
+    <value>Els percentatges han de sumar 100. Ara sumen {0}.</value>
+  </data>
+  <data name="ChooseWhoShares" xml:space="preserve">
+    <value>Tria almenys una persona.</value>
   </data>
   <data name="Repeats" xml:space="preserve">
     <value>Es repeteix</value>
@@ -718,11 +724,11 @@
   <data name="PlannedEmptyDetail" xml:space="preserve">
     <value>El lloguer, la llum, una assegurança… Cuentia et dirà quant et queda lliure. Quan ho paguis, ho confirmes i es converteix en una despesa.</value>
   </data>
-  <data name="PlannedByPartner" xml:space="preserve">
-    <value>Ho ha previst l'altra persona</value>
-  </data>
   <data name="Paid" xml:space="preserve">
     <value>Pagat</value>
+  </data>
+  <data name="PlannedByMember" xml:space="preserve">
+    <value>Ho ha previst {0}</value>
   </data>
   <data name="ToConfirm" xml:space="preserve">
     <value>Per confirmar</value>
@@ -810,17 +816,17 @@
   <data name="YouPaid" xml:space="preserve">
     <value>Vas pagar tu</value>
   </data>
+  <data name="SharedBetween" xml:space="preserve">
+    <value>Hi participen: {0}</value>
+  </data>
+  <data name="MemberPuts" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
   <data name="PartnerPaid" xml:space="preserve">
     <value>{0} va pagar</value>
   </data>
   <data name="SentTo" xml:space="preserve">
     <value>{0} va enviar a {1}, {2}</value>
-  </data>
-  <data name="PartnerPuts" xml:space="preserve">
-    <value>{0} posa {1}</value>
-  </data>
-  <data name="YouPut" xml:space="preserve">
-    <value>Tu poses {0}</value>
   </data>
   <data name="Rename" xml:space="preserve">
     <value>Canvia el nom</value>

@@ -41,6 +41,12 @@ public class GroupAccessService : IGroupAccessService
         throw new ForbiddenException("You are not a member of this group.", Texts.GroupNotMember);
     }
 
+    public async Task<List<int>> ActiveMembers(int groupID)
+        => await _context.GroupMembers
+            .Where(x => x.ExpensesGroupID == groupID && x.Status == GroupMemberStatus.Active)
+            .Select(x => x.UserID)
+            .ToListAsync();
+
     public async Task Lock(int groupID)
         => await _context.ExpensesGroups
             .Where(x => x.ID == groupID)

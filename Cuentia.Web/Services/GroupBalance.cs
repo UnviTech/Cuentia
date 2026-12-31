@@ -44,5 +44,5 @@ public record GroupBalance(int CurrencyID, decimal Mine, decimal Theirs, decimal
         _ => string.Format(Texts.YouOwePartner, store.Money(-Owed, CurrencyID), partner)
     };
 
-    private static decimal Share(List<ExpenseReadDto> expenses) => expenses.Sum(x => x.PartnerShare ?? 0);
+    private static decimal Share(List<ExpenseReadDto> expenses) => expenses.Sum(x => x.Shares.Where(s => s.UserID != x.UserID).Sum(s => s.Amount));
 }

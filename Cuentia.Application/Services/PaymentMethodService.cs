@@ -38,7 +38,7 @@ public class PaymentMethodService : IPaymentMethodService
     public async Task<PaymentMethodReadWithRelationsDto> GetOneWithRelations(int ID)
     {
         var pm = await _context.PaymentMethods
-            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
+            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID)).ThenInclude(e => e.Shares)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"PaymentMethod with ID {ID} not found.", Texts.PaymentMethodNotFound);

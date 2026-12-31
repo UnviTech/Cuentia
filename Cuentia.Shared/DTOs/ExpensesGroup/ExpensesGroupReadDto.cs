@@ -13,4 +13,6 @@ public class ExpensesGroupReadDto : ReadDtoBase
     public int GuestID { get; set; }
 
     public int CategoryID { get; set; }
+
+    public List<GroupMemberReadDto> Members { get; set; } = new List<GroupMemberReadDto>();
 }

@@ -50,30 +50,45 @@
                 @* la API no permite sacar un movimiento de su grupo, solo cambiarlo a otro *@
                 @if (Editing?.ExpensesGroupID is null)
                 {
-                    <label><input type="radio" name="grupo" checked="@(groupID == 0)" @onchange="() => groupID = 0" /><span>@Texts.JustMe</span></label>
+                    <label><input type="radio" name="grupo" checked="@(groupID == 0)" @onchange="() => ChooseGroup(0)" /><span>@Texts.JustMe</span></label>
                 }
                 @foreach (var x in Store.Groups)
                 {
-                    <label><input type="radio" name="grupo" checked="@(groupID == x.ID)" @onchange="() => groupID = x.ID" /><span>@x.Name</span></label>
+                    <label><input type="radio" name="grupo" checked="@(groupID == x.ID)" @onchange="() => ChooseGroup(x.ID)" /><span>@x.Name</span></label>
                 }
             </fieldset>
         }
 
-        @if (groupID != 0 && kind == "gasto")
+        @if (Members.Count > 1 && kind == "gasto")
         {
             <fieldset class="opciones">
                 <legend>@Texts.HowToSplit</legend>
                 @foreach (var (value, text) in Splits)
                 {
-                    <label><input type="radio" name="reparto" checked="@(split == value)" @onchange="() => split = value" /><span>@text</span></label>
+                    <label><input type="radio" name="reparto" checked="@(split == value)" @onchange="() => ChooseSplit(value)" /><span>@text</span></label>
                 }
             </fieldset>
             @if (split == SplitMode.Percent)
             {
-                <label class="campo">
-                    <span>@Texts.PartnerPercent</span>
-                    <input type="number" @bind="percent" @bind:event="oninput" required min="1" max="99" step="1" inputmode="numeric" />
-                </label>
+                <div class="campos porcentajes">
+                    @foreach (var x in Members)
+                    {
+                        <label class="campo" @key="x.UserID">
+                            <span>@NameOf(x) (%)</span>
+                            <input type="number" value="@percents[x.UserID]" @oninput="e => ChangePercent(x.UserID, e)" required min="0" max="100" step="1" inputmode="numeric" />
+                        </label>
+                    }
+                </div>
+            }
+            else
+            {
+                <fieldset class="opciones">
+                    <legend>@Texts.SplitAmong</legend>
+                    @foreach (var x in Members)
+                    {
+                        <label @key="x.UserID"><input type="checkbox" checked="@sharing.Contains(x.UserID)" @onchange="() => Toggle(x.UserID)" /><span>@NameOf(x)</span></label>
+                    }
+                </fieldset>
             }
             @if (ShareText is not null)
             {

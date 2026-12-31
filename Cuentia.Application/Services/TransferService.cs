@@ -60,8 +60,9 @@ public class TransferService : ITransferService
             .Include(t => t.Category)
             .Include(t => t.PaymentMethod)
             .Include(t => t.Account)
-            .Include(t => t.ExpensesGroup)
+            .Include(t => t.ExpensesGroup!.Members).ThenInclude(m => m.User)
             .Include(t => t.Settlement)
+            .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.ID == ID)
             ?? throw new NotFoundException($"Transfer with ID {ID} not found.", Texts.TransferNotFound);
@@ -70,9 +71,9 @@ public class TransferService : ITransferService
 
         var dto = _mapper.Map<TransferReadWithRelationsDto>(transfer);
 
-        // el IBAN y el saldo son privados aunque el movimiento se comparta en un grupo
+        // el IBAN, el saldo y el correo son privados aunque el movimiento se comparta en un grupo
         if (transfer.UserID != _currentUser.ID)
-            dto.Account = null;
+            (dto.Account, dto.User) = (null, null);
 
         return dto;
     }
@@ -80,7 +81,6 @@ public class TransferService : ITransferService
     public async Task<TransferReadDto> GetOne(int ID)
     {
         var transfer = await _context.Transfers
-            .Include(t => t.ExpensesGroup)
             .Include(t => t.Settlement)
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.ID == ID)

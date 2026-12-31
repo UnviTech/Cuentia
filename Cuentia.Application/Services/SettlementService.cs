@@ -185,8 +185,8 @@ public class SettlementService : ISettlementService
         var expenses = _context.Expenses.Where(x => x.ExpensesGroupID == settlement.ExpensesGroupID && x.CurrencyID == settlement.CurrencyID);
         var settlements = _context.Settlements.Where(x => x.ExpensesGroupID == settlement.ExpensesGroupID && x.CurrencyID == settlement.CurrencyID);
 
-        return await expenses.Where(x => x.UserID == settlement.PayeeID).SumAsync(x => x.PartnerShare ?? 0)
-            - await expenses.Where(x => x.UserID == settlement.PayerID).SumAsync(x => x.PartnerShare ?? 0)
+        return await expenses.Where(x => x.UserID == settlement.PayeeID).SelectMany(x => x.Shares).Where(x => x.UserID == settlement.PayerID).SumAsync(x => x.Amount)
+            - await expenses.Where(x => x.UserID == settlement.PayerID).SelectMany(x => x.Shares).Where(x => x.UserID == settlement.PayeeID).SumAsync(x => x.Amount)
             - await settlements.Where(x => x.PayerID == settlement.PayerID).SumAsync(x => x.Amount)
             + await settlements.Where(x => x.PayeeID == settlement.PayerID).SumAsync(x => x.Amount);
     }

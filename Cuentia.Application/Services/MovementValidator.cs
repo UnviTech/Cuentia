@@ -2,7 +2,6 @@ using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models.Common;
 using Cuentia.Infrastructure;
-using Cuentia.Shared;
 using Cuentia.Shared.Resources;
 
 using Microsoft.EntityFrameworkCore;
@@ -58,18 +57,6 @@ public class MovementValidator : IMovementValidator
             return;
 
         await _groups.EnsureMember(expensesGroupID.Value);
-    }
-
-    public decimal? ResolvePartnerShare(decimal? partnerShare, decimal amount, int? expensesGroupID)
-    {
-        if (expensesGroupID is null)
-            return null;
-
-        var share = partnerShare is { } value ? BalanceService.RoundToCents(value) : ExpenseSplit.Half(amount);
-        if (share > amount)
-            throw new BadRequestException("PartnerShare cannot be greater than the amount.", Texts.PartnerShareTooHigh);
-
-        return share;
     }
 
     public async Task EnsureCanRead(Movement movement, int? expensesGroupID)

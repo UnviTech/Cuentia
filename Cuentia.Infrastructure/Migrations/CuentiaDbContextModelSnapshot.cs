@@ -258,10 +258,6 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Property<DateTime>("MovementDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("PartnerShare")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<int>("PaymentMethodID")
                         .HasColumnType("int");
 
@@ -286,6 +282,41 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasIndex("UserID");
 
                     b.ToTable("Expenses", (string)null);
+                });
+
+            modelBuilder.Entity("Cuentia.Domain.Models.ExpenseShare", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<decimal>("Amount")
+                        .IsConcurrencyToken()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ExpenseID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("ExpenseID", "UserID")
+                        .IsUnique();
+
+                    b.ToTable("ExpenseShares", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.ExpensesGroup", b =>
@@ -473,10 +504,6 @@ namespace Cuentia.Infrastructure.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("PartnerShare")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<int>("PaymentMethodID")
                         .HasColumnType("int");
 
@@ -501,6 +528,41 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasIndex("UserID");
 
                     b.ToTable("PlannedExpenses", (string)null);
+                });
+
+            modelBuilder.Entity("Cuentia.Domain.Models.PlannedExpenseShare", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<decimal>("Amount")
+                        .IsConcurrencyToken()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PlannedExpenseID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("PlannedExpenseID", "UserID")
+                        .IsUnique();
+
+                    b.ToTable("PlannedExpenseShares", (string)null);
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.Settlement", b =>
@@ -956,6 +1018,25 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Cuentia.Domain.Models.ExpenseShare", b =>
+                {
+                    b.HasOne("Cuentia.Domain.Models.Expense", "Expense")
+                        .WithMany("Shares")
+                        .HasForeignKey("ExpenseID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cuentia.Domain.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Expense");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Cuentia.Domain.Models.ExpensesGroup", b =>
                 {
                     b.HasOne("Cuentia.Domain.Models.Category", "Category")
@@ -1048,6 +1129,25 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("ExpensesGroup");
 
                     b.Navigation("PaymentMethod");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Cuentia.Domain.Models.PlannedExpenseShare", b =>
+                {
+                    b.HasOne("Cuentia.Domain.Models.PlannedExpense", "PlannedExpense")
+                        .WithMany("Shares")
+                        .HasForeignKey("PlannedExpenseID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cuentia.Domain.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PlannedExpense");
 
                     b.Navigation("User");
                 });
@@ -1231,6 +1331,11 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("Transfers");
                 });
 
+            modelBuilder.Entity("Cuentia.Domain.Models.Expense", b =>
+                {
+                    b.Navigation("Shares");
+                });
+
             modelBuilder.Entity("Cuentia.Domain.Models.ExpensesGroup", b =>
                 {
                     b.Navigation("Expenses");
@@ -1247,6 +1352,11 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("Expenses");
 
                     b.Navigation("Transfers");
+                });
+
+            modelBuilder.Entity("Cuentia.Domain.Models.PlannedExpense", b =>
+                {
+                    b.Navigation("Shares");
                 });
 
             modelBuilder.Entity("Cuentia.Domain.Models.Settlement", b =>

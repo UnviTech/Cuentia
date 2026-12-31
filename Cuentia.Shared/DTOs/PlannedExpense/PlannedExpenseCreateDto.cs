@@ -15,8 +15,7 @@ public class PlannedExpenseCreateDto : MovementCreateDto
     public ExpenseFrequency? Frequency { get; set; }
 
     /// <summary>
-    /// Lo que le toca pagar a la otra persona del grupo. Si no se envía, la mitad. Sin grupo no se tiene en cuenta.
+    /// Lo que le toca a cada miembro del grupo, incluido quien paga. Suma el importe. Si no se envía, a partes iguales entre todos. Sin grupo no se tiene en cuenta.
     /// </summary>
-    [Range(typeof(decimal), "0", "9999999999999999")]
-    public decimal? PartnerShare { get; set; }
+    public List<ShareDto>? Shares { get; set; }
 }

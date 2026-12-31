@@ -38,7 +38,7 @@ public class CurrencyService : ICurrencyService
     public async Task<CurrencyReadWithRelationsDto> GetOneWithRelations(int ID)
     {
         var currency = await _context.Currencies
-            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
+            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID)).ThenInclude(e => e.Shares)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Currency with ID {ID} not found.", Texts.CurrencyNotFound);

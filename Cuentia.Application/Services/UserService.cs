@@ -61,7 +61,7 @@ public class UserService : IUserService
 
         var user = await _userManager.Users
             .Include(x => x.Accounts)
-            .Include(x => x.Expenses)
+            .Include(x => x.Expenses).ThenInclude(e => e.Shares)
             .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == ID)

@@ -19,17 +19,19 @@ public class ExpenseService : IExpenseService
     private readonly IMapper _mapper;
     private readonly ICurrentUserService _currentUser;
     private readonly IMovementValidator _validator;
+    private readonly IShareService _shares;
     private readonly IBalanceService _balance;
     private readonly ILogger<ExpenseService> _logger;
     #endregion
 
     #region Constructors
-    public ExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IBalanceService balance, ILogger<ExpenseService> logger)
+    public ExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IShareService shares, IBalanceService balance, ILogger<ExpenseService> logger)
     {
         _context = context;
         _mapper = mapper;
         _currentUser = currentUser;
         _validator = validator;
+        _shares = shares;
         _balance = balance;
         _logger = logger;
     }
@@ -37,7 +39,7 @@ public class ExpenseService : IExpenseService
 
     #region Public Methods
     public async Task<IEnumerable<ExpenseReadDto>> GetAll()
-        => _mapper.Map<IEnumerable<ExpenseReadDto>>(await _context.Expenses.Where(x => x.UserID == _currentUser.ID).AsNoTracking().ToListAsync());
+        => _mapper.Map<IEnumerable<ExpenseReadDto>>(await _context.Expenses.Include(x => x.Shares).Where(x => x.UserID == _currentUser.ID).AsNoTracking().ToListAsync());
 
     public async Task<ExpenseReadWithRelationsDto> GetOneWithRelations(int ID)
     {
@@ -47,7 +49,9 @@ public class ExpenseService : IExpenseService
             .Include(x => x.Category)
             .Include(x => x.PaymentMethod)
             .Include(x => x.Account)
-            .Include(x => x.ExpensesGroup)
+            .Include(x => x.ExpensesGroup!.Members).ThenInclude(x => x.User)
+            .Include(x => x.Shares)
+            .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
@@ -56,9 +60,9 @@ public class ExpenseService : IExpenseService
 
         var dto = _mapper.Map<ExpenseReadWithRelationsDto>(expense);
 
-        // el IBAN y el saldo son privados aunque el movimiento se comparta en un grupo
+        // el IBAN, el saldo y el correo son privados aunque el movimiento se comparta en un grupo
         if (expense.UserID != _currentUser.ID)
-            dto.Account = null;
+            (dto.Account, dto.User) = (null, null);
 
         return dto;
     }
@@ -66,7 +70,7 @@ public class ExpenseService : IExpenseService
     public async Task<ExpenseReadDto> GetOne(int ID)
     {
         var expense = await _context.Expenses
-            .Include(x => x.ExpensesGroup)
+            .Include(x => x.Shares)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
@@ -83,7 +87,7 @@ public class ExpenseService : IExpenseService
         expense.Amount = BalanceService.RoundToCents(expense.Amount);
 
         await _validator.Validate(expense, expense.ExpensesGroupID);
-        expense.PartnerShare = _validator.ResolvePartnerShare(expense.PartnerShare, expense.Amount, expense.ExpensesGroupID);
+        _shares.Apply(expense.Shares, await _shares.Resolve(dto.Shares, expense.Amount, expense.UserID, expense.ExpensesGroupID));
 
         // gasto y saldo se guardan juntos: si algo falla, no se aplica ninguno
         await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -102,6 +106,7 @@ public class ExpenseService : IExpenseService
     public async Task<ExpenseReadDto> Update(int ID, ExpenseUpdateDto dto)
     {
         var expense = await _context.Expenses
+            .Include(x => x.Shares)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
 
@@ -109,6 +114,7 @@ public class ExpenseService : IExpenseService
 
         var previousEffect = expense.BalanceEffect;
         var previousAccountID = expense.AccountID;
+        var previousGroupID = expense.ExpensesGroupID;
 
         // los campos que no se envían conservan su valor
         expense.Amount = BalanceService.RoundToCents(dto.Amount ?? expense.Amount);
@@ -121,7 +127,8 @@ public class ExpenseService : IExpenseService
         expense.ExpensesGroupID = dto.ExpensesGroupID ?? expense.ExpensesGroupID;
 
         await _validator.Validate(expense, expense.ExpensesGroupID);
-        expense.PartnerShare = _validator.ResolvePartnerShare(dto.PartnerShare ?? expense.PartnerShare, expense.Amount, expense.ExpensesGroupID);
+        var previousShares = expense.ExpensesGroupID == previousGroupID ? expense.Shares.ToDictionary(x => x.UserID, x => x.Amount) : null;
+        _shares.Apply(expense.Shares, await _shares.Resolve(dto.Shares, expense.Amount, expense.UserID, expense.ExpensesGroupID, previousShares));
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -138,6 +145,7 @@ public class ExpenseService : IExpenseService
     public async Task Delete(int ID)
     {
         var expense = await _context.Expenses
+            .Include(x => x.Shares)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Expense with ID {ID} not found.", Texts.ExpenseNotFound);
 
@@ -145,6 +153,7 @@ public class ExpenseService : IExpenseService
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
+        _context.ExpenseShares.RemoveRange(expense.Shares);
         _context.Expenses.Remove(expense);
         await _context.SaveChangesAsync();
         await _balance.Add(expense.AccountID, -expense.BalanceEffect);

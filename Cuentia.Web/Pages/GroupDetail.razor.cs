@@ -3,6 +3,7 @@ using Cuentia.Shared.DTOs.Common;
 using Cuentia.Shared.DTOs.Expense;
 using Cuentia.Shared.DTOs.ExpensesGroup;
 using Cuentia.Shared.DTOs.Settlement;
+using Cuentia.Shared.Enums;
 using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
@@ -55,16 +56,22 @@ public partial class GroupDetail : IDisposable
     }
 
     /// <summary>
-    /// Solo se explica si no va a medias, que es lo habitual.
+    /// Solo se explica si no va a partes iguales entre todos, que es lo habitual.
     /// </summary>
     private string? SplitText(MovementReadDto x)
     {
-        if (x is not ExpenseReadDto { PartnerShare: { } share } || share == ExpenseSplit.Half(x.Amount))
+        if (x is not ExpenseReadDto expense)
             return null;
 
-        var part = Store.Money(share, x.CurrencyID);
-        return x.UserID == Me ? string.Format(Texts.PartnerPuts, partner, part) : string.Format(Texts.YouPut, part);
+        var shares = expense.Shares.Where(s => s.Amount > 0).OrderBy(s => s.UserID != Me).ToDictionary(s => s.UserID, s => s.Amount);
+        if (shares.Count == 1 || !ExpenseSplit.IsEqual(shares, x.UserID))
+            return string.Join(", ", shares.Select(s => string.Format(Texts.MemberPuts, NameOf(s.Key), Store.Money(s.Value, x.CurrencyID))));
+
+        var active = group!.Members.Where(m => m.Status == GroupMemberStatus.Active).Select(m => m.UserID);
+        return active.Except(shares.Keys).Any() ? string.Format(Texts.SharedBetween, string.Join(", ", shares.Keys.Select(NameOf))) : null;
     }
+
+    private string NameOf(int userID) => userID == Me ? Texts.You : group!.Members.Find(x => x.UserID == userID)?.UserName ?? "";
 
     /// <summary>
     /// La deuda ya ha bajado, pero falta la cuenta de una de las dos personas.

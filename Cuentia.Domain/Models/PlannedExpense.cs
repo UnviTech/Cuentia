@@ -17,11 +17,6 @@ public class PlannedExpense : Movement
     public int DayOfMonth { get; set; }
 
     /// <summary>
-    /// Lo que le toca pagar a la otra persona del grupo. Nulo en un gasto personal.
-    /// </summary>
-    public decimal? PartnerShare { get; set; }
-
-    /// <summary>
     /// Un previsto no toca el saldo: lo hace el gasto que se crea al pagarlo.
     /// </summary>
     public override decimal BalanceEffect => 0;
@@ -33,5 +28,10 @@ public class PlannedExpense : Movement
     /// </summary>
     public ExpensesGroup? ExpensesGroup { get; set; }
     public int? ExpensesGroupID { get; set; }
+
+    /// <summary>
+    /// Lo que le toca a cada uno, incluido el autor. Vacío en un gasto personal.
+    /// </summary>
+    public List<PlannedExpenseShare> Shares { get; set; } = new List<PlannedExpenseShare>();
     #endregion
 }

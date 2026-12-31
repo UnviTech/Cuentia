@@ -9,8 +9,10 @@ public class ExpensesGroupProfile : Profile
 {
     public ExpensesGroupProfile()
     {
-        CreateMap<ExpensesGroup, ExpensesGroupReadDto>().ReverseMap();
-        CreateMap<ExpensesGroup, ExpensesGroupReadWithRelationsDto>().ReverseMap();
+        CreateMap<ExpensesGroup, ExpensesGroupReadDto>();
+        CreateMap<ExpensesGroup, ExpensesGroupReadWithRelationsDto>();
         CreateMap<ExpensesGroupCreateDto, ExpensesGroup>().ReverseMap();
+        CreateMap<GroupMember, GroupMemberReadDto>()
+            .ForMember(x => x.UserName, x => x.MapFrom(m => m.User!.UserName));
     }
 }

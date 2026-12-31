@@ -41,7 +41,7 @@ public class CategoryService : ICategoryService
     public async Task<CategoryReadWithRelationsDto> GetOneWithRelations(int ID)
     {
         var category = await _context.Categories
-            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID))
+            .Include(x => x.Expenses.Where(e => e.UserID == _currentUser.ID)).ThenInclude(e => e.Shares)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Category with ID {ID} not found.", Texts.CategoryNotFound);

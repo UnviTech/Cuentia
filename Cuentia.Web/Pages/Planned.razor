@@ -50,7 +50,7 @@
                             }
                             else
                             {
-                                <div class="movimiento"><PlannedItem Planned="x" Detail="@Texts.PlannedByPartner" /></div>
+                                <div class="movimiento"><PlannedItem Planned="x" Detail="@string.Format(Texts.PlannedByMember, Store.MemberName(x.ExpensesGroupID, x.UserID))" /></div>
                             }
                             <button type="button" class="pagar" @onclick="() => Composer.Pay(x)">@Texts.Paid<span class="oculto">: @x.Description</span></button>
                         </li>
