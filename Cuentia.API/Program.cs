@@ -96,19 +96,7 @@ builder.Services.AddDbContext<CuentiaDbContext>(options =>
  |                                          AUTO MAPPER
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
  */
-builder.Services.AddAutoMapper(cfg =>
-{
-    cfg.AddProfile<CategoryProfile>();
-    cfg.AddProfile<CurrencyProfile>();
-    cfg.AddProfile<PaymentMethodProfile>();
-    cfg.AddProfile<AccountProfile>();
-    cfg.AddProfile<ExpenseProfile>();
-    cfg.AddProfile<TransferProfile>();
-    cfg.AddProfile<PlannedExpenseProfile>();
-    cfg.AddProfile<ExpensesGroupProfile>();
-    cfg.AddProfile<SettlementProfile>();
-    cfg.AddProfile<UserProfile>();
-});
+builder.Services.AddAutoMapper(cfg => { }, typeof(UserProfile).Assembly);
 
 /**
  | * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
