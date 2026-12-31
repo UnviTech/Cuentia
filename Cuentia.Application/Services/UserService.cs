@@ -144,6 +144,9 @@ public class UserService : IUserService
         var user = await _userManager.FindByIdAsync(ID.ToString())
             ?? throw new NotFoundException($"User with ID {ID} not found.", Texts.UserNotFound);
 
+        if (user.Id == _currentUser.ID && await _userManager.IsInRoleAsync(user, AppRoles.Admin))
+            throw new BadRequestException("You cannot delete your own user.", Texts.OwnUserDelete);
+
         var result = await _userManager.DeleteAsync(user);
 
         if (!result.Succeeded)

@@ -62,6 +62,9 @@
   <data name="OwnRoleChange" xml:space="preserve">
     <value>You can't change your own role. Ask another administrator.</value>
   </data>
+  <data name="OwnUserDelete" xml:space="preserve">
+    <value>You can't delete your user while you're an administrator. Ask another one to remove your role.</value>
+  </data>
   <data name="AccountNotFound" xml:space="preserve">
     <value>That account no longer exists. Reload the page.</value>
   </data>
