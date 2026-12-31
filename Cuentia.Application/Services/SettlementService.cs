@@ -41,6 +41,21 @@ public class SettlementService : ISettlementService
     #endregion
 
     #region Public Methods
+    public async Task<Dictionary<int, decimal>> GetNet(int groupID, int currencyID)
+    {
+        var expenses = await _context.Expenses
+            .AsNoTracking()
+            .Include(x => x.Shares)
+            .Where(x => x.ExpensesGroupID == groupID && x.CurrencyID == currencyID)
+            .ToListAsync();
+        var settlements = await _context.Settlements
+            .AsNoTracking()
+            .Where(x => x.ExpensesGroupID == groupID && x.CurrencyID == currencyID)
+            .ToListAsync();
+
+        return NetBalance.Of(_mapper.Map<List<ExpenseReadDto>>(expenses), _mapper.Map<List<SettlementReadDto>>(settlements));
+    }
+
     public async Task<SettlementReceiptReadDto> GetReceipt(int groupID, int ID)
     {
         await _groups.EnsureMember(groupID);
@@ -137,11 +152,18 @@ public class SettlementService : ISettlementService
     public async Task Delete(int groupID, int ID)
     {
         await FindGroup(groupID);
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await _groups.Lock(groupID);
+
         var settlement = await Find(groupID, ID);
         EnsureParty(settlement.PayerID, settlement.PayeeID);
         var transfers = settlement.Transfers.ToList();
 
-        await using var transaction = await _context.Database.BeginTransactionAsync();
+        // la deuda volvería a alguien que se fue en paz y ya no puede verla
+        var active = await _groups.ActiveMembers(groupID);
+        if (!active.Contains(settlement.PayerID) || !active.Contains(settlement.PayeeID))
+            throw new BadRequestException("The payer or the payee has left the group.", Texts.SettlementPersonNotMember);
 
         // sin cargar la imagen para borrarla
         await _context.SettlementReceipts.Where(x => x.SettlementID == ID).ExecuteDeleteAsync();
@@ -205,17 +227,7 @@ public class SettlementService : ISettlementService
     /// </summary>
     private async Task<decimal> Limit(Settlement settlement)
     {
-        var expenses = await _context.Expenses
-            .AsNoTracking()
-            .Include(x => x.Shares)
-            .Where(x => x.ExpensesGroupID == settlement.ExpensesGroupID && x.CurrencyID == settlement.CurrencyID)
-            .ToListAsync();
-        var settlements = await _context.Settlements
-            .AsNoTracking()
-            .Where(x => x.ExpensesGroupID == settlement.ExpensesGroupID && x.CurrencyID == settlement.CurrencyID)
-            .ToListAsync();
-
-        var net = NetBalance.Of(_mapper.Map<List<ExpenseReadDto>>(expenses), _mapper.Map<List<SettlementReadDto>>(settlements));
+        var net = await GetNet(settlement.ExpensesGroupID, settlement.CurrencyID);
         return Math.Min(-net.GetValueOrDefault(settlement.PayerID), net.GetValueOrDefault(settlement.PayeeID));
     }
 

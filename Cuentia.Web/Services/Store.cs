@@ -25,6 +25,11 @@ public class Store(ApiClient api, Session session)
     /// </summary>
     public List<PlannedExpenseReadDto> Planned { get; private set; } = [];
 
+    /// <summary>
+    /// Grupos a los que te han invitado y no has respondido.
+    /// </summary>
+    public List<GroupInvitationReadDto> Invitations { get; private set; } = [];
+
     public async Task Load()
     {
         var user = api.Get<UserWithRoleReadDto>("users/current");
@@ -41,7 +46,18 @@ public class Store(ApiClient api, Session session)
 
     public async Task LoadAccounts() => Accounts = await api.Get<List<AccountReadDto>>("accounts");
 
-    public async Task LoadGroups() => Groups = await api.Get<List<ExpensesGroupReadDto>>("expenses-groups");
+    /// <summary>
+    /// También las invitaciones: aceptar una cambia las dos listas.
+    /// </summary>
+    public async Task LoadGroups()
+    {
+        var groups = api.Get<List<ExpensesGroupReadDto>>("expenses-groups");
+        var invitations = api.Get<List<GroupInvitationReadDto>>("expenses-groups/invitations");
+        await Task.WhenAll(groups, invitations);
+        Groups = await groups;
+        Invitations = await invitations;
+    }
+
 
     public async Task LoadPlanned() => Planned = await api.Get<List<PlannedExpenseReadDto>>("planned-expenses");
 

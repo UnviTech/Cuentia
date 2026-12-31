@@ -13,7 +13,6 @@ public class User : IdentityUser<int>
     public List<Account> Accounts { get; set; } = new List<Account>();
     public List<Expense> Expenses { get; set; } = new List<Expense>();
     public List<ExpensesGroup> OwnedGroups { get; set; } = new List<ExpensesGroup>();
-    public List<ExpensesGroup> GuestGroups { get; set; } = new List<ExpensesGroup>();
     public List<GroupMember> GroupMemberships { get; set; } = new List<GroupMember>();
     public List<Transfer> Transfers { get; set; } = new List<Transfer>();
     #endregion

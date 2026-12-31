@@ -35,7 +35,7 @@ else
                 <p class="parte tuyo">@Texts.You <strong>@(balances.Count == 0 ? Texts.Nothing : Store.Money(x.Mine, x.CurrencyID))</strong></p>
                 <GroupRing Mine="x.Mine" Theirs="x.Theirs" />
                 <p class="parte suyo">@(IsPair ? others[0].UserName : Texts.Others) <strong>@(balances.Count == 0 ? Texts.Nothing : Store.Money(x.Theirs, x.CurrencyID))</strong></p>
-                <p class="balance-frase">@(balances.Count == 0 ? Texts.NoGroupExpenses : x.Describe(Store, group, Me))</p>
+                <p class="balance-frase">@(balances.Count > 0 ? x.Describe(Store, group, Me) : others.Count == 0 ? Texts.OnlyYouInGroup : Texts.NoGroupExpenses)</p>
             </div>
             @if (IsPair && x.Payments.Count == 1)
             {
@@ -47,7 +47,7 @@ else
                     <section>
                         <h2>@Texts.BalanceOfEach</h2>
                         <ul>
-                            @foreach (var (userID, amount) in x.Net.OrderByDescending(n => n.Value))
+                            @foreach (var (userID, amount) in x.Net.Where(n => n.Value != 0 || IsActive(n.Key)).OrderByDescending(n => n.Value))
                             {
                                 <li @key="userID"><span>@NameOf(userID)</span> <strong>@Store.Money(amount, x.CurrencyID, sign: amount != 0)</strong></li>
                             }
@@ -122,7 +122,8 @@ else
                                 {
                                     <span class="reparto">@waiting</span>
                                 }
-                                @if (isMine)
+                                @* con quien se fue ya no se puede: volvería la deuda *@
+                                @if (isMine && IsActive(settlement.PayerID) && IsActive(settlement.PayeeID))
                                 {
                                     <ConfirmDelete Label="@Texts.Undo" ConfirmLabel="@Texts.YesUndo" Question="@Texts.UndoQuestion" OnConfirm="() => Undo(settlement)" />
                                 }
@@ -146,13 +147,51 @@ else
             </ul>
         }
 
-        @if (group.OwnerID == Me)
-        {
-            <div class="pie">
+        <section class="panel personas">
+            <h2>@Texts.People</h2>
+            <ul>
+                @foreach (var x in group.Members.Where(x => x.Status != GroupMemberStatus.Left).OrderBy(x => x.Status == GroupMemberStatus.Invited).ThenBy(x => x.UserID != Me).ThenBy(x => x.UserName))
+                {
+                    <li @key="x.UserID">
+                        <span>
+                            @NameOf(x.UserID)
+                            @if (x.Status == GroupMemberStatus.Invited || x.UserID == group.OwnerID)
+                            {
+                                <small>@(x.Status == GroupMemberStatus.Invited ? Texts.InvitedPending : Texts.RunsGroup)</small>
+                            }
+                        </span>
+                        @if (x.Status == GroupMemberStatus.Invited && group.OwnerID == Me)
+                        {
+                            <ConfirmDelete Label="@Texts.WithdrawInvitation" ConfirmLabel="@Texts.YesWithdraw" Question="@Texts.WithdrawQuestion" OnConfirm="() => Withdraw(x)" />
+                        }
+                    </li>
+                }
+            </ul>
+            @if (group.OwnerID == Me && group.Members.Count(x => x.Status != GroupMemberStatus.Left) < GroupLimits.MaxMembers)
+            {
+                <form class="invitar" @onsubmit="Invite">
+                    <label class="campo">
+                        <span>@Texts.InviteEmail</span>
+                        <input type="email" @bind="email" required maxlength="256" autocomplete="off" aria-describedby="ayuda-invitar" />
+                    </label>
+                    <button class="boton" disabled="@inviting">@Texts.Invite</button>
+                    <p id="ayuda-invitar" class="nota">@Texts.InviteHint</p>
+                    <p class="error" role="alert">@inviteError</p>
+                </form>
+            }
+        </section>
+
+        <div class="pie">
+            @if (group.OwnerID == Me)
+            {
                 <button type="button" class="enlace" @onclick="() => { name = group.Name; renaming = true; }">@Texts.Rename</button>
+            }
+            <ConfirmDelete Label="@Texts.LeaveGroup" ConfirmLabel="@Texts.YesLeave" Question="@(string.Format(Texts.LeaveGroupQuestion, group.Name))" OnConfirm="Leave" />
+            @if (group.OwnerID == Me)
+            {
                 <ConfirmDelete Label="@Texts.DeleteGroup" Question="@(string.Format(Texts.DeleteGroupQuestion, group.Name))" OnConfirm="Remove" />
-            </div>
-        }
+            }
+        </div>
         <p class="error" role="alert">@error</p>
     </div>
 }

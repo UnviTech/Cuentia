@@ -1,5 +1,4 @@
 using Cuentia.Shared.DTOs.ExpensesGroup;
-using Cuentia.Shared.DTOs.User;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -15,7 +14,7 @@ public partial class Groups : IDisposable
     [Inject] private NavigationManager Nav { get; set; } = null!;
 
     private ExpensesGroupReadWithRelationsDto[] groups = [];
-    private string name = "", email = "";
+    private string name = "";
     private int categoryID;
     private bool busy;
     private string? error, listError;
@@ -32,6 +31,7 @@ public partial class Groups : IDisposable
         listError = null;
         try
         {
+            await Store.LoadGroups();
             groups = await Task.WhenAll(Store.Groups.Select(x => Api.Get<ExpensesGroupReadWithRelationsDto>($"expenses-groups/{x.ID}/relations")));
         }
         catch (ApiException ex)
@@ -52,9 +52,8 @@ public partial class Groups : IDisposable
         error = null;
         try
         {
-            var guest = await Api.Get<UserReadDto>($"users/search?email={Uri.EscapeDataString(email.Trim())}");
             var group = await Api.Post<ExpensesGroupReadDto>("expenses-groups",
-                new ExpensesGroupCreateDto { Name = name, Description = name, GuestID = guest.ID, CategoryID = categoryID });
+                new ExpensesGroupCreateDto { Name = name, Description = name, CategoryID = categoryID });
             await Store.LoadGroups();
             Nav.NavigateTo($"grupos/{group.ID}");
         }
@@ -63,6 +62,37 @@ public partial class Groups : IDisposable
             error = ex.Message;
         }
         busy = false;
+    }
+
+    private async Task Accept(GroupInvitationReadDto x)
+    {
+        busy = true;
+        listError = null;
+        try
+        {
+            await Api.Post<ExpensesGroupReadDto>($"expenses-groups/{x.ExpensesGroupID}/join", new { });
+            await Store.LoadGroups();
+            Nav.NavigateTo($"grupos/{x.ExpensesGroupID}");
+        }
+        catch (ApiException ex)
+        {
+            listError = ex.Message;
+        }
+        busy = false;
+    }
+
+    private async Task Reject(GroupInvitationReadDto x)
+    {
+        listError = null;
+        try
+        {
+            await Api.Delete($"expenses-groups/{x.ExpensesGroupID}/members/{Session.User!.ID}");
+            await Store.LoadGroups();
+        }
+        catch (ApiException ex)
+        {
+            listError = ex.Message;
+        }
     }
 
     public void Dispose() => Composer.Saved -= Refresh;

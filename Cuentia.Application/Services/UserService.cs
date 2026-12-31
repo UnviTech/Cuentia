@@ -4,6 +4,7 @@ using Cuentia.Application.Interfaces;
 using Cuentia.Domain.Constants;
 using Cuentia.Domain.Exceptions;
 using Cuentia.Domain.Models;
+using Cuentia.Infrastructure;
 using Cuentia.Shared.DTOs.User;
 using Cuentia.Shared.Resources;
 
@@ -16,6 +17,7 @@ namespace Cuentia.Application.Services;
 public class UserService : IUserService
 {
     #region Fields & Dependencies
+    private readonly CuentiaDbContext _context;
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
     private readonly ICurrentUserService _currentUser;
@@ -23,8 +25,9 @@ public class UserService : IUserService
     #endregion
 
     #region Constructors
-    public UserService(IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, ILogger<UserService> logger)
+    public UserService(CuentiaDbContext context, IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, ILogger<UserService> logger)
     {
+        _context = context;
         _mapper = mapper;
         _userManager = userManager;
         _currentUser = currentUser;
@@ -147,6 +150,10 @@ public class UserService : IUserService
         if (user.Id == _currentUser.ID && await _userManager.IsInRoleAsync(user, AppRoles.Admin))
             throw new BadRequestException("You cannot delete your own user.", Texts.OwnUserDelete);
 
+        // una invitación que nunca aceptó no puede impedir que se elimine
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await _context.GroupMembers.Where(x => x.UserID == ID && x.JoinedAt == null).ExecuteDeleteAsync();
+
         var result = await _userManager.DeleteAsync(user);
 
         if (!result.Succeeded)
@@ -154,6 +161,8 @@ public class UserService : IUserService
             _logger.LogError("Failed to delete user with ID {Id}: {Errors}", ID, result.Errors);
             throw new BadRequestException("Failed to delete user", Texts.UserDeleteFailed);
         }
+
+        await transaction.CommitAsync();
 
         _logger.LogInformation("Deleted user with ID {Id}", ID);
     }

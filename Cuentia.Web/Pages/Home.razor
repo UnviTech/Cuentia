@@ -8,6 +8,10 @@
         <h1>@Texts.WelcomeTitle</h1>
         <p>@Texts.WelcomeDetail</p>
         <a class="boton" href="cuentas">@Texts.AddAnAccount</a>
+        @if (InvitationText is not null)
+        {
+            <p><a href="grupos">@InvitationText</a></p>
+        }
     </section>
 }
 else
@@ -60,6 +64,10 @@ else
 
     <div class="columnas">
         <section aria-label="@Texts.MovementsOfMonth">
+            @if (InvitationText is not null)
+            {
+                <a class="por-confirmar" href="grupos"><Icon Name="grupos" />@InvitationText</a>
+            }
             @if (DueText is not null)
             {
                 <a class="por-confirmar" href="previstos"><Icon Name="previstos" />@DueText</a>

@@ -26,11 +26,6 @@ public class ExpensesGroupConfiguration : IEntityTypeConfiguration<ExpensesGroup
             .HasForeignKey(x => x.OwnerID)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Guest)
-            .WithMany(u => u.GuestGroups)
-            .HasForeignKey(x => x.GuestID)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasOne(x => x.Category)
             .WithMany(c => c.ExpensesGroups)
             .HasForeignKey(x => x.CategoryID)

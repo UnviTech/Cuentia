@@ -181,7 +181,7 @@ public partial class MovementForm
         split = SplitMode.Equal;
         sharing = Members.Select(x => x.UserID).ToHashSet();
         // al volver al grupo que tenía, también vuelve su reparto
-        original = Editing?.ExpensesGroupID == id ? SharesOf(Editing).Where(x => x.Amount > 0).ToDictionary(x => x.UserID, x => x.Amount) : [];
+        original = Editing?.ExpensesGroupID == id ? SharesOf(Editing).Where(x => x.Amount > 0 && (Editing is ExpenseReadDto || Members.Exists(m => m.UserID == x.UserID))).ToDictionary(x => x.UserID, x => x.Amount) : [];
         percents = PercentsOf(ExpenseSplit.Equal(100, sharing, Me));
         if (original.Count == 0)
             return;

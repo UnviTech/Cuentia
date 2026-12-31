@@ -415,6 +415,18 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 .pago .globo .enlace { display: block; margin-inline: auto; color: inherit; }
 .pago .globo .confirmar { justify-content: center; }
 .pago .globo .confirmar .enlace { margin: 0; }
+/* quién está en el grupo y las invitaciones pendientes */
+.personas { margin-top: 3rem; }
+.invitaciones { margin-top: 1.5rem; }
+:is(.personas, .invitaciones) ul { display: grid; gap: 0; margin-top: .75rem; }
+:is(.personas, .invitaciones) li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.25rem; min-height: 3rem; }
+:is(.personas, .invitaciones) li > span:first-child { flex: 1 1 10rem; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.personas small { display: block; color: var(--texto-suave); font-size: .9375rem; font-weight: 400; }
+.invitaciones .boton { margin-top: 0; }
+.invitar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem; margin-top: 1.25rem; }
+.invitar .boton { margin-top: 0; }
+.invitar p { grid-column: 1 / -1; }
+
 .pie { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin-top: 3rem; }
 
 /* Entrada */

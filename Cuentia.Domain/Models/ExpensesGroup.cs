@@ -13,9 +13,6 @@ public class ExpensesGroup : BaseModel
     public int OwnerID { get; set; }
     public User? Owner { get; set; }
 
-    public int GuestID { get; set; }
-    public User? Guest { get; set; }
-
     public int CategoryID { get; set; }
     public Category? Category { get; set; }
 

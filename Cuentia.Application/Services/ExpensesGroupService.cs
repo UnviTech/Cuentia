@@ -8,7 +8,6 @@ using Cuentia.Shared.DTOs.ExpensesGroup;
 using Cuentia.Shared.Enums;
 using Cuentia.Shared.Resources;
 
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -19,18 +18,16 @@ public class ExpensesGroupService : IExpensesGroupService
     #region Fields & Dependencies
     private readonly CuentiaDbContext _context;
     private readonly IMapper _mapper;
-    private readonly UserManager<User> _userManager;
     private readonly ICurrentUserService _currentUser;
     private readonly IGroupAccessService _groups;
     private readonly ILogger<ExpensesGroupService> _logger;
     #endregion
 
     #region Constructors
-    public ExpensesGroupService(CuentiaDbContext context, IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, IGroupAccessService groups, ILogger<ExpensesGroupService> logger)
+    public ExpensesGroupService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IGroupAccessService groups, ILogger<ExpensesGroupService> logger)
     {
         _context = context;
         _mapper = mapper;
-        _userManager = userManager;
         _currentUser = currentUser;
         _groups = groups;
         _logger = logger;
@@ -63,8 +60,6 @@ public class ExpensesGroupService : IExpensesGroupService
         await _groups.EnsureMember(ID);
 
         var group = await _context.ExpensesGroups
-            .Include(x => x.Owner)
-            .Include(x => x.Guest)
             .Include(x => x.Category)
             .Include(x => x.Members).ThenInclude(x => x.User)
             .Include(x => x.Expenses).ThenInclude(x => x.Shares)
@@ -80,24 +75,14 @@ public class ExpensesGroupService : IExpensesGroupService
 
     public async Task<ExpensesGroupReadDto> Create(ExpensesGroupCreateDto dto)
     {
-        if (dto.GuestID == _currentUser.ID)
-            throw new BadRequestException("The guest must be a different user than the owner.", Texts.GroupGuestIsOwner);
-
         var categoryExists = await _context.Categories.AnyAsync(x => x.ID == dto.CategoryID);
         if (!categoryExists) throw new NotFoundException($"Category with ID {dto.CategoryID} not found.", Texts.CategoryNotFound);
-
-        var guestExists = await _userManager.Users.AnyAsync(x => x.Id == dto.GuestID);
-        if (!guestExists) throw new NotFoundException($"Guest with ID {dto.GuestID} not found.", Texts.UserNotFound);
 
         var group = _mapper.Map<ExpensesGroup>(dto);
 
         group.OwnerID = _currentUser.ID;
-        var now = DateTime.UtcNow;
-        group.Members =
-        [
-            new GroupMember { UserID = group.OwnerID, Status = GroupMemberStatus.Active, JoinedAt = now },
-            new GroupMember { UserID = group.GuestID, Status = GroupMemberStatus.Active, JoinedAt = now }
-        ];
+        // el resto entra al aceptar su invitación
+        group.Members = [new GroupMember { UserID = group.OwnerID, Status = GroupMemberStatus.Active, JoinedAt = DateTime.UtcNow }];
         _context.ExpensesGroups.Add(group);
         await _context.SaveChangesAsync();
 

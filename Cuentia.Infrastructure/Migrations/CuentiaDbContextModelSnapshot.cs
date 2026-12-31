@@ -338,9 +338,6 @@ namespace Cuentia.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<int>("GuestID")
-                        .HasColumnType("int");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(55)
@@ -355,8 +352,6 @@ namespace Cuentia.Infrastructure.Migrations
                     b.HasKey("ID");
 
                     b.HasIndex("CategoryID");
-
-                    b.HasIndex("GuestID");
 
                     b.HasIndex("OwnerID");
 
@@ -1045,12 +1040,6 @@ namespace Cuentia.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Cuentia.Domain.Models.User", "Guest")
-                        .WithMany("GuestGroups")
-                        .HasForeignKey("GuestID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("Cuentia.Domain.Models.User", "Owner")
                         .WithMany("OwnedGroups")
                         .HasForeignKey("OwnerID")
@@ -1058,8 +1047,6 @@ namespace Cuentia.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
-
-                    b.Navigation("Guest");
 
                     b.Navigation("Owner");
                 });
@@ -1373,8 +1360,6 @@ namespace Cuentia.Infrastructure.Migrations
                     b.Navigation("Expenses");
 
                     b.Navigation("GroupMemberships");
-
-                    b.Navigation("GuestGroups");
 
                     b.Navigation("OwnedGroups");
 

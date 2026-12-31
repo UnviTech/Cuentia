@@ -140,11 +140,35 @@
   <data name="SharesNotMember" xml:space="preserve">
     <value>El repartiment inclou algú que no és al grup. Torna a carregar la pàgina.</value>
   </data>
+  <data name="SharesSomeoneLeft" xml:space="preserve">
+    <value>Aquesta despesa inclou algú que ja no és al grup. No pots eliminar-la ni canviar el que li toca.</value>
+  </data>
   <data name="GroupOnlyOwner" xml:space="preserve">
     <value>Només qui va crear el grup el pot canviar.</value>
   </data>
-  <data name="GroupGuestIsOwner" xml:space="preserve">
-    <value>Aquest és el teu correu. Escriu el de l'altra persona.</value>
+  <data name="GroupAlreadyMember" xml:space="preserve">
+    <value>Aquesta persona ja és al grup o té una invitació sense respondre.</value>
+  </data>
+  <data name="GroupFull" xml:space="preserve">
+    <value>Un grup pot tenir {0} persones com a màxim, comptant les invitacions.</value>
+  </data>
+  <data name="GroupInvitationNotFound" xml:space="preserve">
+    <value>Aquesta invitació ja no existeix. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="GroupPersonNotFound" xml:space="preserve">
+    <value>Aquesta persona ja no és al grup. Torna a carregar la pàgina.</value>
+  </data>
+  <data name="GroupOnlySelfLeaves" xml:space="preserve">
+    <value>Ningú pot treure una altra persona del grup: n’ha de sortir ella.</value>
+  </data>
+  <data name="GroupLeaveBalance" xml:space="preserve">
+    <value>Abans de sortir del grup, deixa el teu saldo a zero.</value>
+  </data>
+  <data name="GroupLeaveUnconfirmed" xml:space="preserve">
+    <value>Abans de sortir del grup, han d’estar confirmats tots els teus pagaments.</value>
+  </data>
+  <data name="GroupLeavePlanned" xml:space="preserve">
+    <value>Abans de sortir del grup, elimina les despeses que hi tens previstes.</value>
   </data>
   <data name="SettlementNotFound" xml:space="preserve">
     <value>Aquest pagament ja no existeix: algú l'ha desfet. Torna a carregar la pàgina.</value>
@@ -765,20 +789,80 @@
   <data name="CreateGroup" xml:space="preserve">
     <value>Crea el grup</value>
   </data>
+  <data name="GroupInviteLater" xml:space="preserve">
+    <value>Després podràs convidar qui vulguis, fins a {0} persones en total.</value>
+  </data>
+  <data name="Invitations" xml:space="preserve">
+    <value>T’han convidat</value>
+  </data>
+  <data name="InvitedToGroup" xml:space="preserve">
+    <value>{0} et convida a «{1}»</value>
+  </data>
+  <data name="AcceptInvitation" xml:space="preserve">
+    <value>Entra</value>
+  </data>
+  <data name="RejectInvitation" xml:space="preserve">
+    <value>Rebutja</value>
+  </data>
+  <data name="RejectInvitationQuestion" xml:space="preserve">
+    <value>Vols rebutjar la invitació?</value>
+  </data>
+  <data name="YesReject" xml:space="preserve">
+    <value>Sí, rebutja</value>
+  </data>
+  <data name="InvitationPendingOne" xml:space="preserve">
+    <value>Tens una invitació a un grup</value>
+  </data>
+  <data name="InvitationPendingMany" xml:space="preserve">
+    <value>Tens {0} invitacions a grups</value>
+  </data>
   <data name="Creating" xml:space="preserve">
     <value>S'està creant…</value>
-  </data>
-  <data name="GroupOfTwo" xml:space="preserve">
-    <value>Un grup és sempre de dues persones. L'altra ja ha de tenir el seu compte a Cuentia.</value>
   </data>
   <data name="GroupName" xml:space="preserve">
     <value>Nom del grup</value>
   </data>
+  <data name="People" xml:space="preserve">
+    <value>Persones</value>
+  </data>
+  <data name="InvitedPending" xml:space="preserve">
+    <value>Falta que accepti la invitació</value>
+  </data>
+  <data name="RunsGroup" xml:space="preserve">
+    <value>Porta el grup</value>
+  </data>
+  <data name="InviteEmail" xml:space="preserve">
+    <value>Correu de la persona</value>
+  </data>
+  <data name="Invite" xml:space="preserve">
+    <value>Convida</value>
+  </data>
+  <data name="InviteHint" xml:space="preserve">
+    <value>Cal que ja tingui el seu compte a Cuentia. No l’afectaran les despeses anteriors.</value>
+  </data>
+  <data name="WithdrawInvitation" xml:space="preserve">
+    <value>Retira</value>
+  </data>
+  <data name="WithdrawQuestion" xml:space="preserve">
+    <value>Vols retirar la invitació?</value>
+  </data>
+  <data name="YesWithdraw" xml:space="preserve">
+    <value>Sí, retira</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>Surt del grup</value>
+  </data>
+  <data name="LeaveGroupQuestion" xml:space="preserve">
+    <value>Vols sortir de «{0}»? Deixaràs de veure’n les despeses.</value>
+  </data>
+  <data name="YesLeave" xml:space="preserve">
+    <value>Sí, surt</value>
+  </data>
+  <data name="OnlyYouInGroup" xml:space="preserve">
+    <value>De moment només hi ets tu. Convida algú més avall.</value>
+  </data>
   <data name="GroupNameExample" xml:space="preserve">
     <value>El pis</value>
-  </data>
-  <data name="PartnerEmail" xml:space="preserve">
-    <value>Correu de l'altra persona</value>
   </data>
   <data name="MostlyExpensesOf" xml:space="preserve">
     <value>Despeses sobretot de</value>
@@ -962,7 +1046,7 @@
     <value>Entra a Cuentia</value>
   </data>
   <data name="LogInHeading" xml:space="preserve">
-    <value>Comptes clars entre dos</value>
+    <value>Comptes clars entre tots</value>
   </data>
   <data name="SessionExpiredContinue" xml:space="preserve">
     <value>La teva sessió ha caducat. Torna a entrar per continuar.</value>

@@ -50,6 +50,13 @@ public partial class Home : IDisposable
         var count => string.Format(Texts.DueMany, count)
     };
 
+    private string? InvitationText => Store.Invitations.Count switch
+    {
+        0 => null,
+        1 => Texts.InvitationPendingOne,
+        var count => string.Format(Texts.InvitationPendingMany, count)
+    };
+
     private string Summary
     {
         get
@@ -89,7 +96,8 @@ public partial class Home : IDisposable
         {
             var expenses = Api.Get<List<ExpenseReadDto>>("expenses");
             var transfers = Api.Get<List<TransferReadDto>>("transfers");
-            await Task.WhenAll(expenses, transfers, Store.LoadPlanned());
+            // los grupos también: alguien puede haber entrado en uno o haberte invitado
+            await Task.WhenAll(expenses, transfers, Store.LoadPlanned(), Store.LoadGroups());
 
             movements = (await expenses).Concat<MovementReadDto>(await transfers)
                 .OrderByDescending(x => x.MovementDate.Date).ThenByDescending(x => x.CreatedAt).ToList();

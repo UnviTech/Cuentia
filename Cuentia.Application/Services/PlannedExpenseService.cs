@@ -24,18 +24,20 @@ public class PlannedExpenseService : IPlannedExpenseService
     private readonly ICurrentUserService _currentUser;
     private readonly IMovementValidator _validator;
     private readonly IShareService _shares;
+    private readonly IGroupAccessService _groups;
     private readonly IExpenseService _expenses;
     private readonly ILogger<PlannedExpenseService> _logger;
     #endregion
 
     #region Constructors
-    public PlannedExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IShareService shares, IExpenseService expenses, ILogger<PlannedExpenseService> logger)
+    public PlannedExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IShareService shares, IGroupAccessService groups, IExpenseService expenses, ILogger<PlannedExpenseService> logger)
     {
         _context = context;
         _mapper = mapper;
         _currentUser = currentUser;
         _validator = validator;
         _shares = shares;
+        _groups = groups;
         _expenses = expenses;
         _logger = logger;
     }
@@ -105,7 +107,7 @@ public class PlannedExpenseService : IPlannedExpenseService
             SetDate(planned, date);
 
         await _validator.Validate(planned, planned.ExpensesGroupID);
-        var previousShares = planned.ExpensesGroupID == previousGroupID ? planned.Shares.ToDictionary(x => x.UserID, x => x.Amount) : null;
+        var previousShares = planned.ExpensesGroupID == previousGroupID ? await ActiveShares(planned) : null;
         _shares.Apply(planned.Shares, await _shares.Resolve(dto.Shares, planned.Amount, planned.UserID, planned.ExpensesGroupID, previousShares));
 
         await _context.SaveChangesAsync();
@@ -144,7 +146,7 @@ public class PlannedExpenseService : IPlannedExpenseService
         var expense = new ExpenseCreateDto
         {
             Amount = amount,
-            Shares = SharesToPay(planned, amount),
+            Shares = await SharesToPay(planned, amount),
             Description = planned.Description,
             MovementDate = dto.MovementDate ?? planned.MovementDate,
             CurrencyID = planned.CurrencyID,
@@ -175,6 +177,18 @@ public class PlannedExpenseService : IPlannedExpenseService
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Planned expense with ID {ID} not found.", Texts.PlannedNotFound);
 
+    /// <summary>
+    /// Lo previsto aún no se ha pagado: a quien ya se fue del grupo no le toca nada, y su parte se la reparten los demás.
+    /// </summary>
+    private async Task<Dictionary<int, decimal>> ActiveShares(PlannedExpense planned)
+    {
+        if (planned.ExpensesGroupID is null)
+            return [];
+
+        var members = await _groups.ActiveMembers(planned.ExpensesGroupID.Value);
+        return planned.Shares.Where(x => members.Contains(x.UserID) && x.Amount > 0).ToDictionary(x => x.UserID, x => x.Amount);
+    }
+
     private void Remove(PlannedExpense planned)
     {
         _context.PlannedExpenseShares.RemoveRange(planned.Shares);
@@ -184,12 +198,15 @@ public class PlannedExpenseService : IPlannedExpenseService
     /// <summary>
     /// A cada uno le toca lo previsto, pague quien pague. Si se paga otro importe, se mantiene la proporción.
     /// </summary>
-    private List<ShareDto>? SharesToPay(PlannedExpense planned, decimal amount)
+    private async Task<List<ShareDto>?> SharesToPay(PlannedExpense planned, decimal amount)
     {
         if (planned.ExpensesGroupID is null)
             return null;
 
-        var shares = planned.Shares.ToDictionary(x => x.UserID, x => x.Amount);
+        var shares = await ActiveShares(planned);
+        if (shares.Count == 0)
+            return null;
+
         return ExpenseSplit.Rescale(shares, planned.UserID, amount, _currentUser.ID)
             .Select(x => new ShareDto { UserID = x.Key, Amount = x.Value })
             .ToList();

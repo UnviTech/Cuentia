@@ -18,11 +18,16 @@ namespace Cuentia.API.Controllers;
 public class ExpensesGroupsController : ControllerBase
 {
     private readonly IExpensesGroupService _service;
+    private readonly IGroupMemberService _members;
 
-    public ExpensesGroupsController(IExpensesGroupService service) => _service = service;
+    public ExpensesGroupsController(IExpensesGroupService service, IGroupMemberService members)
+    {
+        _service = service;
+        _members = members;
+    }
 
     /// <summary>
-    /// Obtiene los grupos en los que participa el usuario autenticado, como propietario o como invitado.
+    /// Obtiene los grupos en los que participa el usuario autenticado. Los que aún no ha aceptado no salen.
     /// </summary>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ExpensesGroupReadDto>>> GetAll() => Ok(await _service.GetAll());
@@ -65,6 +70,42 @@ public class ExpensesGroupsController : ControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         await _service.Delete(id);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Obtiene las invitaciones a grupos que el usuario autenticado no ha respondido.
+    /// </summary>
+    [HttpGet("invitations")]
+    public async Task<ActionResult<IEnumerable<GroupInvitationReadDto>>> GetInvitations() => Ok(await _members.GetInvitations());
+
+    /// <summary>
+    /// Invita a una persona por su correo. Solo el propietario.
+    /// </summary>
+    [HttpPost("{id}/members")]
+    public async Task<ActionResult<GroupMemberReadDto>> Invite(int id, [FromBody] GroupInviteDto dto)
+    {
+        var invited = await _members.Invite(id, dto);
+        return CreatedAtAction(nameof(GetOne), new { id }, invited);
+    }
+
+    /// <summary>
+    /// Acepta la invitación a un grupo.
+    /// </summary>
+    [HttpPost("{id}/join")]
+    public async Task<ActionResult<ExpensesGroupReadDto>> Join(int id)
+    {
+        await _members.Join(id);
+        return Ok(await _service.GetOne(id));
+    }
+
+    /// <summary>
+    /// Sale del grupo, rechaza la invitación propia o, si es el propietario, retira la de otra persona.
+    /// </summary>
+    [HttpDelete("{id}/members/{userID}")]
+    public async Task<IActionResult> RemoveMember(int id, int userID)
+    {
+        await _members.Remove(id, userID);
         return NoContent();
     }
 }

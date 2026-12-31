@@ -22,7 +22,7 @@ public class PlannedExpenseConfiguration : IEntityTypeConfiguration<PlannedExpen
             .IsRequired();
 
         builder.Property(x => x.MovementDate)
-            // si los dos miembros de un grupo lo pagan a la vez, el segundo falla en vez de pagarlo dos veces
+            // si dos miembros de un grupo lo pagan a la vez, el segundo falla en vez de pagarlo dos veces
             .IsConcurrencyToken();
 
         builder.HasOne(x => x.ExpensesGroup)

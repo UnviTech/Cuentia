@@ -20,18 +20,20 @@ public class ExpenseService : IExpenseService
     private readonly ICurrentUserService _currentUser;
     private readonly IMovementValidator _validator;
     private readonly IShareService _shares;
+    private readonly IGroupAccessService _groups;
     private readonly IBalanceService _balance;
     private readonly ILogger<ExpenseService> _logger;
     #endregion
 
     #region Constructors
-    public ExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IShareService shares, IBalanceService balance, ILogger<ExpenseService> logger)
+    public ExpenseService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IMovementValidator validator, IShareService shares, IGroupAccessService groups, IBalanceService balance, ILogger<ExpenseService> logger)
     {
         _context = context;
         _mapper = mapper;
         _currentUser = currentUser;
         _validator = validator;
         _shares = shares;
+        _groups = groups;
         _balance = balance;
         _logger = logger;
     }
@@ -86,11 +88,12 @@ public class ExpenseService : IExpenseService
         expense.UserID = _currentUser.ID;
         expense.Amount = BalanceService.RoundToCents(expense.Amount);
 
-        await _validator.Validate(expense, expense.ExpensesGroupID);
-        _shares.Apply(expense.Shares, await _shares.Resolve(dto.Shares, expense.Amount, expense.UserID, expense.ExpensesGroupID));
-
         // gasto y saldo se guardan juntos: si algo falla, no se aplica ninguno
         await using var transaction = await _context.Database.BeginTransactionAsync();
+        await LockGroups(expense.ExpensesGroupID);
+
+        await _validator.Validate(expense, expense.ExpensesGroupID);
+        _shares.Apply(expense.Shares, await _shares.Resolve(dto.Shares, expense.Amount, expense.UserID, expense.ExpensesGroupID));
 
         _context.Expenses.Add(expense);
         await _context.SaveChangesAsync();
@@ -115,6 +118,8 @@ public class ExpenseService : IExpenseService
         var previousEffect = expense.BalanceEffect;
         var previousAccountID = expense.AccountID;
         var previousGroupID = expense.ExpensesGroupID;
+        var previousCurrencyID = expense.CurrencyID;
+        var previousShares = expense.Shares.ToDictionary(x => x.UserID, x => x.Amount);
 
         // los campos que no se envían conservan su valor
         expense.Amount = BalanceService.RoundToCents(dto.Amount ?? expense.Amount);
@@ -126,11 +131,14 @@ public class ExpenseService : IExpenseService
         expense.AccountID = dto.AccountID ?? expense.AccountID;
         expense.ExpensesGroupID = dto.ExpensesGroupID ?? expense.ExpensesGroupID;
 
-        await _validator.Validate(expense, expense.ExpensesGroupID);
-        var previousShares = expense.ExpensesGroupID == previousGroupID ? expense.Shares.ToDictionary(x => x.UserID, x => x.Amount) : null;
-        _shares.Apply(expense.Shares, await _shares.Resolve(dto.Shares, expense.Amount, expense.UserID, expense.ExpensesGroupID, previousShares));
-
         await using var transaction = await _context.Database.BeginTransactionAsync();
+        await LockGroups(previousGroupID, expense.ExpensesGroupID);
+
+        await _validator.Validate(expense, expense.ExpensesGroupID);
+        var sameGroup = expense.ExpensesGroupID == previousGroupID;
+        var shares = await _shares.Resolve(dto.Shares, expense.Amount, expense.UserID, expense.ExpensesGroupID, sameGroup ? previousShares : null);
+        await _shares.EnsureLeftUnaffected(previousGroupID, previousShares, sameGroup && expense.CurrencyID == previousCurrencyID ? shares : []);
+        _shares.Apply(expense.Shares, shares);
 
         await _context.SaveChangesAsync();
         await _balance.Replace(previousAccountID, previousEffect, expense.AccountID, expense.BalanceEffect);
@@ -152,6 +160,12 @@ public class ExpenseService : IExpenseService
         _validator.EnsureOwner(expense);
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
+        await LockGroups(expense.ExpensesGroupID);
+
+        // quien salió del grupo en paz no puede volver a dejar una deuda
+        if (expense.ExpensesGroupID is not null)
+            await _groups.EnsureMember(expense.ExpensesGroupID.Value);
+        await _shares.EnsureLeftUnaffected(expense.ExpensesGroupID, expense.Shares.ToDictionary(x => x.UserID, x => x.Amount), new Dictionary<int, decimal>());
 
         _context.ExpenseShares.RemoveRange(expense.Shares);
         _context.Expenses.Remove(expense);
@@ -161,6 +175,17 @@ public class ExpenseService : IExpenseService
         await transaction.CommitAsync();
 
         _logger.LogInformation("Deleted Expense with ID {Id}", ID);
+    }
+    #endregion
+
+    #region Private Methods & Helpers
+    /// <summary>
+    /// Mientras se guarda nadie puede salir del grupo ni saldar. Siempre en el mismo orden, para que dos cambios no se bloqueen entre sí.
+    /// </summary>
+    private async Task LockGroups(params int?[] groupIDs)
+    {
+        foreach (var groupID in groupIDs.OfType<int>().Distinct().Order())
+            await _groups.Lock(groupID);
     }
     #endregion
 }

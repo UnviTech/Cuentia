@@ -6,6 +6,25 @@
     <h1>@Texts.YourGroups</h1>
     <p class="error" role="alert">@listError</p>
 
+    @if (Store.Invitations.Count > 0)
+    {
+        <section class="panel invitaciones">
+            <h2>@Texts.Invitations</h2>
+            <ul>
+                @foreach (var x in Store.Invitations)
+                {
+                    <li @key="x.ExpensesGroupID">
+                        <span>@string.Format(Texts.InvitedToGroup, x.InvitedBy, x.GroupName)</span>
+                        <div class="acciones">
+                            <button type="button" class="boton" disabled="@busy" @onclick="() => Accept(x)">@Texts.AcceptInvitation</button>
+                            <ConfirmDelete Label="@Texts.RejectInvitation" ConfirmLabel="@Texts.YesReject" Question="@Texts.RejectInvitationQuestion" OnConfirm="() => Reject(x)" />
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
     <ul class="grupos">
         @foreach (var x in groups)
         {
@@ -15,7 +34,7 @@
                 <a href="grupos/@x.ID">
                     <GroupRing Mine="@(balance?.Mine ?? 0)" Theirs="@(balance?.Theirs ?? 0)" />
                     <strong>@x.Name</strong>
-                    <span>@(balance?.Describe(Store, x, Session.User!.ID) ?? (others.Count == 1 ? string.Format(Texts.WithPartnerNoExpenses, others[0].UserName) : string.Format(Texts.WithPeopleNoExpenses, others.Count + 1)))@(GroupBalance.PendingOf(x, Session.User!.ID).Count > 0 ? $". {Texts.DueOne}" : null)</span>
+                    <span>@(balance?.Describe(Store, x, Session.User!.ID) ?? (others.Count == 0 ? Texts.NoGroupExpenses : others.Count == 1 ? string.Format(Texts.WithPartnerNoExpenses, others[0].UserName) : string.Format(Texts.WithPeopleNoExpenses, others.Count + 1)))@(GroupBalance.PendingOf(x, Session.User!.ID).Count > 0 ? $". {Texts.DueOne}" : null)</span>
                 </a>
             </li>
         }
@@ -23,15 +42,11 @@
 
     <form class="panel" @onsubmit="Create">
         <h2>@Texts.CreateAGroup</h2>
-        <p class="nota">@Texts.GroupOfTwo</p>
+        <p class="nota">@string.Format(Texts.GroupInviteLater, GroupLimits.MaxMembers)</p>
         <div class="campos">
             <label class="campo">
                 <span>@Texts.Name</span>
                 <input @bind="name" required maxlength="55" autocomplete="off" aria-label="@Texts.GroupName" placeholder="@Texts.GroupNameExample" />
-            </label>
-            <label class="campo">
-                <span>@Texts.PartnerEmail</span>
-                <input type="email" @bind="email" required maxlength="256" autocomplete="off" aria-label="@Texts.PartnerEmail" />
             </label>
             <label class="campo">
                 <span>@Texts.MostlyExpensesOf</span>

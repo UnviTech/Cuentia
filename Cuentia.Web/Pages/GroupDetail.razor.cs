@@ -24,7 +24,9 @@ public partial class GroupDetail : IDisposable
     private ExpensesGroupReadWithRelationsDto? group;
     private List<GroupBalance> balances = [];
     private List<GroupMemberReadDto> others = [];
-    private string name = "";
+    private string name = "", email = "";
+    private bool inviting;
+    private string? inviteError;
     private bool renaming;
     private (int CurrencyID, SuggestedPayment Payment)? settling;
     private int confirming;
@@ -53,6 +55,9 @@ public partial class GroupDetail : IDisposable
             group = await Api.Get<ExpensesGroupReadWithRelationsDto>($"expenses-groups/{ID}/relations");
             others = GroupBalance.OthersOf(group, Me);
             balances = GroupBalance.Of(group, Me);
+            // el formulario de apuntar reparte entre quienes están en Store
+            if (Store.Groups.Find(x => x.ID == ID) is { } known)
+                known.Members = group.Members;
             error = null;
         }
         catch (ApiException)
@@ -78,6 +83,8 @@ public partial class GroupDetail : IDisposable
     }
 
     private string NameOf(int userID) => userID == Me ? Texts.You : GroupBalance.NameOf(group!, userID);
+
+    private bool IsActive(int userID) => userID == Me || others.Exists(x => x.UserID == userID);
 
     private string PaymentText(SuggestedPayment x)
         => x.PayerID == Me ? string.Format(Texts.YouPayPerson, NameOf(x.PayeeID))
@@ -134,6 +141,51 @@ public partial class GroupDetail : IDisposable
             group.Name = name;
             group.Description = description ?? group.Description;
             renaming = false;
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task Invite()
+    {
+        inviting = true;
+        inviteError = null;
+        try
+        {
+            await Api.Post<GroupMemberReadDto>($"expenses-groups/{ID}/members", new GroupInviteDto { Email = email.Trim() });
+            email = "";
+            await Load();
+        }
+        catch (ApiException ex)
+        {
+            inviteError = ex.Message;
+        }
+        inviting = false;
+    }
+
+    private async Task Withdraw(GroupMemberReadDto x)
+    {
+        inviteError = null;
+        try
+        {
+            await Api.Delete($"expenses-groups/{ID}/members/{x.UserID}");
+            await Load();
+        }
+        catch (ApiException ex)
+        {
+            inviteError = ex.Message;
+        }
+    }
+
+    private async Task Leave()
+    {
+        try
+        {
+            await Api.Delete($"expenses-groups/{ID}/members/{Me}");
+            await Store.LoadGroups();
+            Nav.NavigateTo("grupos");
         }
         catch (ApiException ex)
         {

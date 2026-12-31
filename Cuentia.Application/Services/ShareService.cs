@@ -40,12 +40,23 @@ public class ShareService : IShareService
             throw new BadRequestException("A member appears twice in the shares.", Texts.SharesInvalid);
 
         var shares = requested.Where(x => x.Amount > 0).ToDictionary(x => x.UserID, x => BalanceService.RoundToCents(x.Amount));
-        if (shares.Keys.Except(members).Any())
+        // quien ya se fue sigue en los gastos en los que estaba
+        if (shares.Keys.Except(members).Except(previous?.Keys ?? []).Any())
             throw new BadRequestException("The shares include someone who is not in the group.", Texts.SharesNotMember);
         if (requested.Exists(x => x.Amount < 0) || shares.Values.Sum() != amount)
             throw new BadRequestException("The shares do not add up to the amount.", Texts.SharesInvalid);
 
         return shares;
+    }
+
+    public async Task EnsureLeftUnaffected(int? expensesGroupID, IReadOnlyDictionary<int, decimal> previous, IReadOnlyDictionary<int, decimal> shares)
+    {
+        if (expensesGroupID is null)
+            return;
+
+        var members = await _groups.ActiveMembers(expensesGroupID.Value);
+        if (previous.Any(x => !members.Contains(x.Key) && x.Value != shares.GetValueOrDefault(x.Key)))
+            throw new BadRequestException("The change affects someone who has left the group.", Texts.SharesSomeoneLeft);
     }
 
     public void Apply<T>(List<T> current, IReadOnlyDictionary<int, decimal> shares) where T : Share, new()

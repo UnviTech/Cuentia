@@ -8,6 +8,11 @@ namespace Cuentia.Application.Interfaces;
 public interface ISettlementService
 {
     /// <summary>
+    /// Saldo de cada persona en una moneda, para las comprobaciones de la propia API. No mira los permisos.
+    /// </summary>
+    Task<Dictionary<int, decimal>> GetNet(int groupID, int currencyID);
+
+    /// <summary>
     /// Registra el pago con la cuenta de quien lo apunta. La deuda baja ya; la otra persona confirma después la suya.
     /// </summary>
     Task<SettlementReadDto> Create(int groupID, SettlementCreateDto dto);
