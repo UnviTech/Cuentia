@@ -502,9 +502,6 @@
   <data name="YouPutAndAreOwed" xml:space="preserve">
     <value>Tú pones {0} y te deberán {1}.</value>
   </data>
-  <data name="PercentsMustAdd" xml:space="preserve">
-    <value>Los porcentajes tienen que sumar 100. Ahora suman {0}.</value>
-  </data>
   <data name="ChooseWhoShares" xml:space="preserve">
     <value>Elige al menos a una persona.</value>
   </data>

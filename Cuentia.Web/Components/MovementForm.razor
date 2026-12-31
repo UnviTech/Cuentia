@@ -75,7 +75,7 @@
                     {
                         <label class="campo" @key="x.UserID">
                             <span>@NameOf(x) (%)</span>
-                            <input type="number" value="@percents[x.UserID]" @oninput="e => ChangePercent(x.UserID, e)" required min="0" max="100" step="1" inputmode="numeric" />
+                            <input type="number" @bind:get="PercentText(x.UserID)" @bind:set="v => ChangePercent(x.UserID, v)" @bind:event="oninput" required min="0" max="100" step="1" inputmode="numeric" />
                         </label>
                     }
                 </div>

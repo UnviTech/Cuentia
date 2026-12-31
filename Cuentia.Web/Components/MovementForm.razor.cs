@@ -46,6 +46,11 @@ public partial class MovementForm
     private HashSet<int> sharing = [];
     private Dictionary<int, int> percents = [];
     /// <summary>
+    /// Porcentajes que ha escrito el usuario, primero el más antiguo. El resto se calcula.
+    /// </summary>
+    private List<int> typed = [];
+    private int? blank;
+    /// <summary>
     /// Reparto del gasto que se corrige. Vacío en uno nuevo o en cuanto se cambia.
     /// </summary>
     private Dictionary<int, decimal> original = [];
@@ -182,13 +187,21 @@ public partial class MovementForm
         sharing = Members.Select(x => x.UserID).ToHashSet();
         // al volver al grupo que tenía, también vuelve su reparto
         original = Editing?.ExpensesGroupID == id ? SharesOf(Editing).Where(x => x.Amount > 0 && (Editing is ExpenseReadDto || Members.Exists(m => m.UserID == x.UserID))).ToDictionary(x => x.UserID, x => x.Amount) : [];
-        percents = PercentsOf(ExpenseSplit.Equal(100, sharing, Me));
+        // a partes iguales y sumando 100: entre tres, 34, 33 y 33
+        percents = Members.Select((x, i) => (x.UserID, Percent: 100 / Members.Count + (i < 100 % Members.Count ? 1 : 0))).ToDictionary(x => x.UserID, x => x.Percent);
+        typed = [];
+        blank = null;
         if (original.Count == 0)
             return;
 
         sharing = original.Keys.ToHashSet();
         percents = PercentsOf(original);
-        split = ExpenseSplit.IsEqual(original, Me) ? SplitMode.Equal : SplitMode.Percent;
+        if (ExpenseSplit.IsEqual(original, Me))
+            return;
+
+        split = SplitMode.Percent;
+        // cuentan como escritos: al corregir uno no se pierden todos los demás
+        typed = percents.Keys.ToList();
     }
 
     private Dictionary<int, int> PercentsOf(Dictionary<int, decimal> shares)
@@ -210,15 +223,32 @@ public partial class MovementForm
             sharing.Add(userID);
     }
 
-    private void ChangePercent(int userID, ChangeEventArgs e)
+    // al vaciar una casilla se deja vacía: un cero estorbaría al escribir
+    private string PercentText(int userID) => blank == userID ? "" : percents[userID].ToString();
+
+    /// <summary>
+    /// Guarda el porcentaje escrito y reparte lo que falta hasta 100 entre quienes no tienen uno escrito. Entre dos, el otro es el resto.
+    /// </summary>
+    private void ChangePercent(int userID, string? text)
     {
         original = [];
-        percents[userID] = int.TryParse(e.Value?.ToString(), out var value) ? Math.Clamp(value, 0, 100) : 0;
+        blank = string.IsNullOrWhiteSpace(text) ? userID : null;
+        percents[userID] = int.TryParse(text, out var value) ? Math.Clamp(value, 0, 100) : 0;
+        typed.Remove(userID);
+        typed.Add(userID);
+
+        // si no queda a quién ajustar, o se pasa de 100, se recalcula el que se escribió hace más tiempo
+        while (typed.Count > 1 && (typed.Count == percents.Count || typed.Sum(x => percents[x]) > 100))
+            typed.RemoveAt(0);
+
+        var rest = percents.Keys.Except(typed).ToList();
+        var left = 100 - typed.Sum(x => percents[x]);
+        for (var i = 0; i < rest.Count; i++)
+            percents[rest[i]] = left / rest.Count + (i < left % rest.Count ? 1 : 0);
     }
 
-    private string? SplitError => groupID == 0 || original.Count > 0 ? null
-        : split == SplitMode.Equal ? (sharing.Count == 0 ? Texts.ChooseWhoShares : null)
-        : percents.Values.Sum() is var total && total != 100 ? string.Format(Texts.PercentsMustAdd, total) : null;
+    // los porcentajes siempre suman 100: se ajustan al escribir
+    private string? SplitError => groupID != 0 && split == SplitMode.Equal && sharing.Count == 0 ? Texts.ChooseWhoShares : null;
 
     /// <summary>
     /// Lo que le toca a cada uno. Null en un gasto personal.
