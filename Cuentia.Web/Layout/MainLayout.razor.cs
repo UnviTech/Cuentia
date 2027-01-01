@@ -1,3 +1,4 @@
+using Cuentia.Shared.DTOs.User;
 using Cuentia.Web.Services;
 
 using Microsoft.AspNetCore.Components;
@@ -13,6 +14,7 @@ public partial class MainLayout : IDisposable
 
     private bool loaded;
     private string? error;
+    private UserReadDto? currentUser => Session.User;
 
     protected override async Task OnInitializedAsync()
     {

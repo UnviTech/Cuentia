@@ -5,32 +5,53 @@
     <header class="barra">
         <a class="marca" href=""><img src="cuentia.svg" alt="" width="36" height="36" /> Cuentia</a>
         <nav class="menu" aria-label="@Texts.Sections">
-            <NavLink href="" Match="NavLinkMatch.All"><Icon Name="movimientos" />@Texts.Movements</NavLink>
-            <NavLink href="previstos"><Icon Name="previstos" />@Texts.Planned</NavLink>
-            <NavLink href="grupos"><Icon Name="grupos" />@Texts.Groups</NavLink>
-            <NavLink href="cuentas"><Icon Name="cuentas" />@Texts.Accounts</NavLink>
-            <button type="button" class="menu-apuntar" disabled="@(!loaded)" @onclick="() => Composer.Open()"><Icon Name="mas" /><span>@Texts.Add</span></button>
+            <NavLink href="" Match="NavLinkMatch.All">
+                <Icon Name="movimientos" />@Texts.Movements
+            </NavLink>
+            <NavLink href="previstos">
+                <Icon Name="previstos" />@Texts.Planned
+            </NavLink>
+            <NavLink href="grupos">
+                <Icon Name="grupos" />@Texts.Groups
+            </NavLink>
+            <NavLink href="cuentas">
+                <Icon Name="cuentas" />@Texts.Accounts
+            </NavLink>
+
+            @if (currentUser is UserWithRoleReadDto { IsAdmin: true })
+            {
+                <NavLink href="admin">
+                    <Icon Name="admin" />@Texts.Administration
+                </NavLink>
+            }
+            <button type="button" class="menu-apuntar" disabled="@(!loaded)" @onclick="() => Composer.Open()">
+                <Icon Name="mas" /><span>@Texts.Add</span>
+            </button>
         </nav>
         <div class="persona">
             <ThemePicker />
-            @if (Session.User is { } user)
+            @if (currentUser is { } user)
             {
-                <button type="button" class="abrir-cuenta" popovertarget="menu-cuenta"><span>@user.UserName</span><Icon Name="desplegar" /></button>
+                <button type="button" class="abrir-cuenta" popovertarget="menu-cuenta"><span>@user.UserName</span>
+                    <Icon Name="desplegar" />
+                </button>
                 @* popover ya se cierra con Escape o al pulsar fuera *@
                 <div id="menu-cuenta" class="menu-cuenta" popover>
-                    <p><Icon Name="usuario" /><span>@user.UserName</span></p>
-                    @if (user is UserWithRoleReadDto { IsAdmin: true })
-                    {
-                        <NavLink href="admin"><Icon Name="admin" />@Texts.Administration</NavLink>
-                    }
+                    <p>
+                        <Icon Name="usuario" /><span>@user.UserName</span>
+                    </p>
                     <LanguagePicker />
-                    <button type="button" @onclick="() => Session.End()"><Icon Name="salir" />@Texts.LogOut</button>
+                    <button type="button" @onclick="() => Session.End()">
+                        <Icon Name="salir" />@Texts.LogOut
+                    </button>
                 </div>
             }
             else if (error is not null)
             {
                 @* sin datos cargados no hay nombre que pulsar, pero hay que poder salir *@
-                <button type="button" class="abrir-cuenta" @onclick="() => Session.End()"><Icon Name="salir" />@Texts.LogOut</button>
+                <button type="button" class="abrir-cuenta" @onclick="() => Session.End()">
+                    <Icon Name="salir" />@Texts.LogOut
+                </button>
             }
         </div>
     </header>
