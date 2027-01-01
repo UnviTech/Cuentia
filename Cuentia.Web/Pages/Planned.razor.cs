@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using Cuentia.Shared.DTOs.PlannedExpense;
+using Cuentia.Shared.Enums;
 using Cuentia.Shared.Resources;
 using Cuentia.Web.Services;
 
@@ -53,6 +54,11 @@ public partial class Planned : IDisposable
         await Load();
         StateHasChanged();
     }
+
+    /// <summary>
+    /// Lo que se repite se confirma cuando llega su día: al hacerlo pasa a la fecha siguiente, y se podría seguir sin fin.
+    /// </summary>
+    private static bool CanPay(PlannedExpenseReadDto x) => x.Frequency == ExpenseFrequency.Once || x.MovementDate <= DateTime.Today;
 
     private string Describe(Forecast x)
     {

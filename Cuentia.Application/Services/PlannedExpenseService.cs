@@ -139,6 +139,10 @@ public class PlannedExpenseService : IPlannedExpenseService
         if (dto.DueDate!.Value.Date != planned.MovementDate)
             throw new BadRequestException("This date has already been paid or rescheduled.", Texts.PlannedAlreadyPaid);
 
+        // si no, se podría confirmar un mes tras otro. Las 14 horas son por los países que van por delante: allí ya es ese día
+        if (planned.Frequency != ExpenseFrequency.Once && planned.MovementDate > DateTime.UtcNow.AddHours(14).Date)
+            throw new BadRequestException("A recurring planned expense cannot be paid before its date.", Texts.PlannedNotDue);
+
         if (dto.AccountID is null && planned.UserID != _currentUser.ID)
             throw new BadRequestException("AccountID is required to pay another member's planned expense.", Texts.PlannedAccountRequired);
 

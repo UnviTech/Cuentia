@@ -334,11 +334,14 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
 .previsto { display: flex; align-items: center; gap: 1.25rem; }
 .previsto .movimiento { flex: 1; min-width: 0; width: auto; margin-right: 0; }
 .previsto div.movimiento:hover { background: none; }
+/* mismo ancho diga lo que diga: los importes quedan en columna */
+.previsto .pagar { min-width: 10.5rem; }
 .ficha.dia { align-content: center; font-size: .8125rem; font-weight: 600; line-height: 1.1; }
 .ficha.dia strong { font: 700 1.125rem/1 var(--titular); letter-spacing: -.05em; }
 .pagar { flex: none; min-height: 2.75rem; padding: 0 1.125rem; border: 0; border-radius: 99px; background: var(--suave); font-weight: 700; transition: scale .15s; }
 .pagar:hover { box-shadow: inset 0 0 0 2px var(--texto); }
 .pagar:active { scale: .96; }
+.pagar:disabled { box-shadow: none; scale: none; color: var(--texto-suave); cursor: default; }
 
 @media (prefers-reduced-motion: no-preference) {
     .deposito span { animation: llenar .8s cubic-bezier(.3, 1, .4, 1) backwards; }
@@ -503,6 +506,7 @@ aside h2:not(:first-child) { margin-top: 1.5rem; }
     .previsto .movimiento { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
     .previsto .ficha { grid-row: span 3; }
     .previsto .cifra { grid-row: auto; }
+    .previsto .pagar { min-width: 0; }
 
     /* las acciones bajan y se alinean con el nombre */
     .usuario { grid-template-columns: auto minmax(0, 1fr); padding-right: 1rem; }

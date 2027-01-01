@@ -52,7 +52,7 @@
                             {
                                 <div class="movimiento"><PlannedItem Planned="x" Detail="@string.Format(Texts.PlannedByMember, Store.MemberName(x.ExpensesGroupID, x.UserID))" /></div>
                             }
-                            <button type="button" class="pagar" @onclick="() => Composer.Pay(x)">@Texts.Paid<span class="oculto">: @x.Description</span></button>
+                            <button type="button" class="pagar" disabled="@(!CanPay(x))" @onclick="() => Composer.Pay(x)">@(CanPay(x) ? Texts.Confirm : string.Format(Texts.PayableFrom, Labels.Day(x.MovementDate, inline: true)))<span class="oculto">: @x.Description</span></button>
                         </li>
                     }
                 </ul>

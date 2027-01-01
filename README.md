@@ -137,7 +137,7 @@ flowchart LR
 - El movimiento y el saldo se guardan juntos: si algo falla, no se aplica ninguno.
 - Si dos peticiones cambian el mismo movimiento a la vez, una recibe un error `409` y debe repetirse.
 - El saldo puede quedar en negativo, como en una cuenta en descubierto.
-- Un gasto previsto no toca el saldo. Al confirmar su pago se crea el gasto, a nombre de quien paga, y el previsto pasa a su siguiente fecha.
+- Un gasto previsto no toca el saldo. Al confirmar su pago se crea el gasto, a nombre de quien paga, y el previsto desaparece o, si se repite, pasa a su siguiente fecha. Lo que se repite no se puede confirmar antes de su día.
 - Una compra en otra moneda se registra con el importe que cobró el banco. Cuentia no convierte divisas.
 - La moneda de una cuenta solo se puede cambiar mientras no tenga movimientos ni gastos previstos.
 

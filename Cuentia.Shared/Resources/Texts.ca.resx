@@ -128,6 +128,9 @@
   <data name="PlannedAlreadyPaid" xml:space="preserve">
     <value>Aquest pagament ja està confirmat o ha canviat de data. Torna a carregar la pàgina.</value>
   </data>
+  <data name="PlannedNotDue" xml:space="preserve">
+    <value>Aquesta despesa es repeteix: la podràs confirmar quan arribi el dia.</value>
+  </data>
   <data name="PlannedAccountRequired" xml:space="preserve">
     <value>Tria des de quin compte teu ho pagues.</value>
   </data>
@@ -751,8 +754,8 @@
   <data name="PlannedEmptyDetail" xml:space="preserve">
     <value>El lloguer, la llum, una assegurança… Cuentia et dirà quant et queda lliure. Quan ho paguis, ho confirmes i es converteix en una despesa.</value>
   </data>
-  <data name="Paid" xml:space="preserve">
-    <value>Pagat</value>
+  <data name="PayableFrom" xml:space="preserve">
+    <value>Des de {0}</value>
   </data>
   <data name="PlannedByMember" xml:space="preserve">
     <value>Ho ha previst {0}</value>

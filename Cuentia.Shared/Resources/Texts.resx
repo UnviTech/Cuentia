@@ -128,6 +128,9 @@
   <data name="PlannedAlreadyPaid" xml:space="preserve">
     <value>Ese pago ya está confirmado o ha cambiado de fecha. Vuelve a cargar la página.</value>
   </data>
+  <data name="PlannedNotDue" xml:space="preserve">
+    <value>Este gasto se repite: podrás confirmarlo cuando llegue su día.</value>
+  </data>
   <data name="PlannedAccountRequired" xml:space="preserve">
     <value>Elige desde qué cuenta tuya lo pagas.</value>
   </data>
@@ -751,8 +754,8 @@
   <data name="PlannedEmptyDetail" xml:space="preserve">
     <value>El alquiler, la luz, un seguro… Cuentia te dirá cuánto te queda libre. Cuando lo pagues, lo confirmas y se convierte en un gasto.</value>
   </data>
-  <data name="Paid" xml:space="preserve">
-    <value>Pagado</value>
+  <data name="PayableFrom" xml:space="preserve">
+    <value>Desde {0}</value>
   </data>
   <data name="PlannedByMember" xml:space="preserve">
     <value>Lo ha previsto {0}</value>
