@@ -41,7 +41,7 @@ public partial class Admin
         error = null;
         try
         {
-            await Api.Put<object>($"users/{user.ID}/admin", null);
+            await Api.Put($"users/{user.ID}/admin");
             await Load();
         }
         catch (ApiException ex)

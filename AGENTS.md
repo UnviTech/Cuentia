@@ -101,7 +101,7 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 - La lógica va en el code-behind (`.razor.cs`) y el marcado en `.razor`.
 - Llama a la API con `ApiClient` y muestra `ex.Message` de `ApiException` tal cual: ya viene traducido. Los datos comunes a varias pantallas están en `Store`.
 - Lo que se ve antes de que cargue la app está en `idioma.js`, no en `Texts`.
-- `Get`, `Post`, `Patch` y `Put` de `ApiClient` esperan JSON. Si el endpoint responde sin contenido, usa un método que no lea el cuerpo, como hace `Delete`.
+- `Get`, `Post` y `Patch` de `ApiClient` esperan JSON. Si el endpoint responde sin contenido, usa un método que no lea el cuerpo, como hacen `Put` y `Delete`.
 - Lo que elimina datos pide confirmación con `ConfirmDelete`.
 - Una página solo para administradores muestra «no encontrada» a los demás y no pide datos.
 - Formatea importes, fechas y nombres de catálogos con `Labels`.

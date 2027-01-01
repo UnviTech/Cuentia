@@ -26,7 +26,7 @@ public class ApiClient(HttpClient http, Session session)
 
     public Task<T> Patch<T>(string path, object body) => Send<T>(HttpMethod.Patch, path, body);
 
-    public Task<T> Put<T>(string path, object? body) => Send<T>(HttpMethod.Put, path, body);
+    public async Task Put(string path) => (await Send(HttpMethod.Put, path, null)).Dispose();
 
     public async Task Delete(string path) => (await Send(HttpMethod.Delete, path, null)).Dispose();
 
