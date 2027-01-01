@@ -33,7 +33,7 @@
                         </p>
                         <p class="usuario-correo">@user.Email</p>
                     </div>
-                    <div class="usuario-acciones">
+                    <div class="usuario-acciones" role="group" aria-label="@user.UserName">
                         @if (own)
                         {
                             <span class="nota">@Texts.ThisIsYou</span>
@@ -48,7 +48,7 @@
                             {
                                 <button type="button" class="pagar cambiar-rol" disabled="@busy" @onclick="() => GrantAdmin(user)">@Texts.GrantAdmin<span class="oculto"> @string.Format(Texts.GrantAdminTo, user.UserName)</span></button>
                             }
-                            <button type="button" class="enlace peligro" disabled="@busy" @onclick="() => DeleteUser(user)">@Texts.Delete<span class="oculto"> @string.Format(Texts.DeleteUserName, user.UserName)</span></button>
+                            <ConfirmDelete Question="@(string.Format(Texts.DeleteUserQuestion, user.UserName))" CancelLabel="@Texts.Cancel" Disabled="@busy" OnConfirm="() => DeleteUser(user)" />
                         }
                     </div>
                 </li>

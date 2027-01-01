@@ -413,8 +413,8 @@
   <data name="GrantAdminTo" xml:space="preserve">
     <value>({0})</value>
   </data>
-  <data name="DeleteUserName" xml:space="preserve">
-    <value>{0}</value>
+  <data name="DeleteUserQuestion" xml:space="preserve">
+    <value>Delete “{0}”? This removes them from the database and can't be undone.</value>
   </data>
   <data name="SearchUsersHint" xml:space="preserve">
     <value>Enter an email to search for users.</value>

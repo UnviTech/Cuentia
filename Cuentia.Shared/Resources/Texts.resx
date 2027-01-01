@@ -413,8 +413,8 @@
   <data name="GrantAdminTo" xml:space="preserve">
     <value>a {0}</value>
   </data>
-  <data name="DeleteUserName" xml:space="preserve">
-    <value>a {0}</value>
+  <data name="DeleteUserQuestion" xml:space="preserve">
+    <value>¿Eliminar a «{0}»? Se borrará de la base de datos y no se puede deshacer.</value>
   </data>
   <data name="SearchUsersHint" xml:space="preserve">
     <value>Escribe un correo para buscar usuarios.</value>

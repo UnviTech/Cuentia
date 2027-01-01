@@ -413,8 +413,8 @@
   <data name="GrantAdminTo" xml:space="preserve">
     <value>a {0}</value>
   </data>
-  <data name="DeleteUserName" xml:space="preserve">
-    <value>{0}</value>
+  <data name="DeleteUserQuestion" xml:space="preserve">
+    <value>Vols eliminar «{0}»? S'esborrarà de la base de dades i no es pot desfer.</value>
   </data>
   <data name="SearchUsersHint" xml:space="preserve">
     <value>Escriu un correu per cercar usuaris.</value>
