@@ -53,14 +53,17 @@
   <data name="PasswordWeak" xml:space="preserve">
     <value>La contraseña necesita seis caracteres o más, con una mayúscula, una minúscula, un número y un signo.</value>
   </data>
-  <data name="UserDeleteFailed" xml:space="preserve">
-    <value>No se ha podido eliminar el usuario. Inténtalo otra vez.</value>
+  <data name="UserDeleteBalance" xml:space="preserve">
+    <value>No se puede eliminar todavía: hay saldos pendientes en algún grupo. Primero hay que dejarlos a cero.</value>
   </data>
   <data name="UserNotYou" xml:space="preserve">
     <value>Solo puedes acceder a tu propio usuario.</value>
   </data>
   <data name="OwnRoleChange" xml:space="preserve">
     <value>No puedes cambiar tu propio rol. Pídeselo a otro administrador.</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>Usuario eliminado</value>
   </data>
   <data name="OwnUserDelete" xml:space="preserve">
     <value>No puedes eliminar tu usuario mientras seas administrador. Pide a otro que te quite el rol.</value>
@@ -414,7 +417,7 @@
     <value>a {0}</value>
   </data>
   <data name="DeleteUserQuestion" xml:space="preserve">
-    <value>¿Eliminar a «{0}»? Se borrará de la base de datos y no se puede deshacer.</value>
+    <value>¿Eliminar a «{0}»? Se borrarán de la base de datos su usuario, sus cuentas y sus movimientos. Lo que haya pagado en un grupo con más gente se quedará sin su nombre. No se puede deshacer.</value>
   </data>
   <data name="SearchUsersHint" xml:space="preserve">
     <value>Escribe un correo para buscar usuarios.</value>
@@ -851,6 +854,9 @@
   </data>
   <data name="LeaveGroupQuestion" xml:space="preserve">
     <value>¿Salir de «{0}»? Dejarás de ver sus gastos.</value>
+  </data>
+  <data name="LeaveGroupLastQuestion" xml:space="preserve">
+    <value>¿Salir de «{0}»? No queda nadie más, así que el grupo se eliminará. Tus gastos pasarán a ser personales.</value>
   </data>
   <data name="YesLeave" xml:space="preserve">
     <value>Sí, salir</value>

@@ -25,6 +25,13 @@ public interface IGroupMemberService
     /// <summary>
     /// El propio usuario rechaza la invitación o sale del grupo; el propietario retira una invitación.
     /// Para salir hay que estar en paz y sin pagos por confirmar ni previstos propios. Lo ya apuntado se conserva.
+    /// Si era la última persona, el grupo se elimina.
     /// </summary>
     Task Remove(int groupID, int userID);
+
+    /// <summary>
+    /// Saca de todos sus grupos a quien elimina su usuario. Solo exige estar en paz: después no podría confirmar pagos.
+    /// Necesita una transacción abierta y no comprueba permisos.
+    /// </summary>
+    Task LeaveAll(int userID);
 }

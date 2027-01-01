@@ -149,6 +149,14 @@ flowchart LR
 - Para salir hay que tener el saldo a cero en todas las monedas, todos los pagos confirmados y ningún gasto previsto propio en el grupo. Nadie puede sacar a otra persona.
 - Quien sale deja de ver el grupo, pero sigue en los movimientos anteriores. Desde entonces no se puede cambiar lo que le toca ni deshacer sus pagos: volvería a quedar una deuda.
 - Si sale el propietario, el grupo pasa a quien más tiempo lleva en él.
+- Si sale la última persona, el grupo se elimina con sus invitaciones, pagos y comprobantes. Cada uno conserva sus gastos y transferencias, que pasan a ser personales. El saldo de las cuentas no cambia.
+
+## Qué pasa al eliminar un usuario
+
+- Antes tiene que tener el saldo a cero en todos sus grupos.
+- Sale de todos sus grupos, con las mismas reglas: el grupo sigue mientras quede alguien y, si no, se elimina.
+- Se borran sus cuentas, gastos personales, transferencias, gastos previstos y los comprobantes de sus pagos.
+- Lo que pagó o le tocó en un grupo que sigue existiendo se queda como «Usuario eliminado», para que no cambie el saldo de los demás. No se guarda su nombre, correo, contraseña, IBAN ni saldo. Se borra del todo cuando desaparece el grupo.
 
 ## Cómo se calcula la deuda
 
@@ -220,7 +228,7 @@ Los pagos que saldan un grupo se consultan con `/api/expenses-groups/{id}/relati
 | `GET` | `/api/users/search?email=` | Buscar a alguien por su email exacto |
 | `GET` | `/api/users/{id}` | Datos de un usuario: uno mismo o `Admin` |
 | `GET` | `/api/users/{id}/relations` | Tu usuario con sus cuentas y gastos |
-| `DELETE` | `/api/users/{id}` | Eliminar un usuario sin datos asociados: uno mismo o `Admin` |
+| `DELETE` | `/api/users/{id}` | Eliminar un usuario y sus datos, si no tiene saldos pendientes en grupos: uno mismo o `Admin` |
 | `GET` `POST` | `/api/users` 🔑 | Listar y crear usuarios |
 | `PUT` | `/api/users/{id}/admin` 🔑 | Dar el rol `Admin` |
 | `DELETE` | `/api/users/{id}/admin` 🔑 | Quitar el rol `Admin` |

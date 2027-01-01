@@ -260,6 +260,10 @@ public class SettlementService : ISettlementService
     /// <summary>
     /// Un nombre de usuario puede ser más largo que el de una transferencia.
     /// </summary>
-    private static string NameOf(User user) => user.UserName!.Length > 55 ? user.UserName[..55] : user.UserName;
+    private static string NameOf(User user)
+    {
+        var name = user.UserName ?? Texts.DeletedUser;
+        return name.Length > 55 ? name[..55] : name;
+    }
     #endregion
 }

@@ -53,14 +53,17 @@
   <data name="PasswordWeak" xml:space="preserve">
     <value>The password needs six or more characters, with an uppercase letter, a lowercase letter, a number and a symbol.</value>
   </data>
-  <data name="UserDeleteFailed" xml:space="preserve">
-    <value>The user couldn't be deleted. Try again.</value>
+  <data name="UserDeleteBalance" xml:space="preserve">
+    <value>Can't be deleted yet: there are outstanding balances in a group. Settle them first.</value>
   </data>
   <data name="UserNotYou" xml:space="preserve">
     <value>You can only access your own user.</value>
   </data>
   <data name="OwnRoleChange" xml:space="preserve">
     <value>You can't change your own role. Ask another administrator.</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>Deleted user</value>
   </data>
   <data name="OwnUserDelete" xml:space="preserve">
     <value>You can't delete your user while you're an administrator. Ask another one to remove your role.</value>
@@ -414,7 +417,7 @@
     <value>({0})</value>
   </data>
   <data name="DeleteUserQuestion" xml:space="preserve">
-    <value>Delete “{0}”? This removes them from the database and can't be undone.</value>
+    <value>Delete “{0}”? Their user, accounts and transactions will be removed from the database. Anything they paid in a group with other people will stay without their name. This can't be undone.</value>
   </data>
   <data name="SearchUsersHint" xml:space="preserve">
     <value>Enter an email to search for users.</value>
@@ -851,6 +854,9 @@
   </data>
   <data name="LeaveGroupQuestion" xml:space="preserve">
     <value>Leave “{0}”? You will no longer see its expenses.</value>
+  </data>
+  <data name="LeaveGroupLastQuestion" xml:space="preserve">
+    <value>Leave “{0}”? Nobody else is left, so the group will be deleted. Your expenses will become personal.</value>
   </data>
   <data name="YesLeave" xml:space="preserve">
     <value>Yes, leave</value>

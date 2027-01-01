@@ -114,6 +114,7 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 builder.Services.AddScoped<IBalanceService, BalanceService>();
+builder.Services.AddScoped<IRemovalService, RemovalService>();
 builder.Services.AddScoped<IGroupMemberService, GroupMemberService>();
 builder.Services.AddScoped<IGroupAccessService, GroupAccessService>();
 builder.Services.AddScoped<IShareService, ShareService>();
@@ -170,7 +171,7 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
             var user = await userManager.FindByIdAsync(userID.ToString());
 
-            if (user == null)
+            if (user is null or { IsDeleted: true })
             {
                 context.Fail("The user has been deleted.");
                 return;

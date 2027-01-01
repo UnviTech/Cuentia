@@ -53,14 +53,17 @@
   <data name="PasswordWeak" xml:space="preserve">
     <value>La contrasenya necessita sis caràcters o més, amb una majúscula, una minúscula, un número i un signe.</value>
   </data>
-  <data name="UserDeleteFailed" xml:space="preserve">
-    <value>No s'ha pogut eliminar l'usuari. Torna-ho a provar.</value>
+  <data name="UserDeleteBalance" xml:space="preserve">
+    <value>Encara no es pot eliminar: hi ha saldos pendents en algun grup. Primer s'han de deixar a zero.</value>
   </data>
   <data name="UserNotYou" xml:space="preserve">
     <value>Només pots accedir al teu propi usuari.</value>
   </data>
   <data name="OwnRoleChange" xml:space="preserve">
     <value>No pots canviar el teu propi rol. Demana-ho a un altre administrador.</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>Usuari eliminat</value>
   </data>
   <data name="OwnUserDelete" xml:space="preserve">
     <value>No pots eliminar el teu usuari mentre siguis administrador. Demana a un altre que et tregui el rol.</value>
@@ -414,7 +417,7 @@
     <value>a {0}</value>
   </data>
   <data name="DeleteUserQuestion" xml:space="preserve">
-    <value>Vols eliminar «{0}»? S'esborrarà de la base de dades i no es pot desfer.</value>
+    <value>Vols eliminar «{0}»? S'esborraran de la base de dades el seu usuari, els seus comptes i els seus moviments. El que hagi pagat en un grup amb més gent quedarà sense el seu nom. No es pot desfer.</value>
   </data>
   <data name="SearchUsersHint" xml:space="preserve">
     <value>Escriu un correu per cercar usuaris.</value>
@@ -851,6 +854,9 @@
   </data>
   <data name="LeaveGroupQuestion" xml:space="preserve">
     <value>Vols sortir de «{0}»? Deixaràs de veure’n les despeses.</value>
+  </data>
+  <data name="LeaveGroupLastQuestion" xml:space="preserve">
+    <value>Vols sortir de «{0}»? No hi queda ningú més, així que el grup s'eliminarà. Les teves despeses passaran a ser personals.</value>
   </data>
   <data name="YesLeave" xml:space="preserve">
     <value>Sí, surt</value>

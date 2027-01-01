@@ -7,6 +7,12 @@ public class User : IdentityUser<int>
     #region Properties
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>
+    /// Eliminado, pero con gastos en un grupo que sigue existiendo: queda la fila, sin nombre, correo ni contraseña.
+    /// En una consulta a la base de datos hay que comparar <c>UserName</c> con null.
+    /// </summary>
+    public bool IsDeleted => UserName is null;
     #endregion
 
     #region Related Properties

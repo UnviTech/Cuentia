@@ -186,7 +186,7 @@ else
             {
                 <button type="button" class="enlace" @onclick="() => { name = group.Name; renaming = true; }">@Texts.Rename</button>
             }
-            <ConfirmDelete Label="@Texts.LeaveGroup" ConfirmLabel="@Texts.YesLeave" Question="@(string.Format(Texts.LeaveGroupQuestion, group.Name))" OnConfirm="Leave" />
+            <ConfirmDelete Label="@Texts.LeaveGroup" ConfirmLabel="@Texts.YesLeave" Question="@(string.Format(others.Count == 0 ? Texts.LeaveGroupLastQuestion : Texts.LeaveGroupQuestion, group.Name))" OnConfirm="Leave" />
             @if (group.OwnerID == Me)
             {
                 <ConfirmDelete Label="@Texts.DeleteGroup" Question="@(string.Format(Texts.DeleteGroupQuestion, group.Name))" OnConfirm="Remove" />

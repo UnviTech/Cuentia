@@ -21,16 +21,20 @@ public class UserService : IUserService
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
     private readonly ICurrentUserService _currentUser;
+    private readonly IGroupMemberService _members;
+    private readonly IRemovalService _removal;
     private readonly ILogger<UserService> _logger;
     #endregion
 
     #region Constructors
-    public UserService(CuentiaDbContext context, IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, ILogger<UserService> logger)
+    public UserService(CuentiaDbContext context, IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser, IGroupMemberService members, IRemovalService removal, ILogger<UserService> logger)
     {
         _context = context;
         _mapper = mapper;
         _userManager = userManager;
         _currentUser = currentUser;
+        _members = members;
+        _removal = removal;
         _logger = logger;
     }
     #endregion
@@ -38,7 +42,7 @@ public class UserService : IUserService
     #region Public Methods
     public async Task<IEnumerable<UserWithRoleReadDto>> GetAll()
     {
-        var users = await _userManager.Users.AsNoTracking().ToListAsync();
+        var users = await _userManager.Users.Where(x => x.UserName != null).AsNoTracking().ToListAsync();
         var roles = new Dictionary<string, bool>();
 
         foreach (var user in users)
@@ -79,7 +83,7 @@ public class UserService : IUserService
 
         var user = await _userManager.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == ID)
+            .FirstOrDefaultAsync(x => x.Id == ID && x.UserName != null)
             ?? throw new NotFoundException($"User with ID {ID} not found.", Texts.UserNotFound);
 
         return _mapper.Map<UserReadDto>(user);
@@ -144,24 +148,14 @@ public class UserService : IUserService
     {
         EnsureCurrentUserOrAdmin(ID);
 
-        var user = await _userManager.FindByIdAsync(ID.ToString())
-            ?? throw new NotFoundException($"User with ID {ID} not found.", Texts.UserNotFound);
+        var user = await Find(ID);
 
         if (user.Id == _currentUser.ID && await _userManager.IsInRoleAsync(user, AppRoles.Admin))
             throw new BadRequestException("You cannot delete your own user.", Texts.OwnUserDelete);
 
-        // una invitación que nunca aceptó no puede impedir que se elimine
         await using var transaction = await _context.Database.BeginTransactionAsync();
-        await _context.GroupMembers.Where(x => x.UserID == ID && x.JoinedAt == null).ExecuteDeleteAsync();
-
-        var result = await _userManager.DeleteAsync(user);
-
-        if (!result.Succeeded)
-        {
-            _logger.LogError("Failed to delete user with ID {Id}: {Errors}", ID, result.Errors);
-            throw new BadRequestException("Failed to delete user", Texts.UserDeleteFailed);
-        }
-
+        await _members.LeaveAll(ID);
+        await _removal.RemoveUser(ID);
         await transaction.CommitAsync();
 
         _logger.LogInformation("Deleted user with ID {Id}", ID);
@@ -169,8 +163,7 @@ public class UserService : IUserService
 
     public async Task SetAdminRole(int userID)
     {
-        var user = await _userManager.FindByIdAsync(userID.ToString())
-            ?? throw new NotFoundException($"User with ID {userID} not found.", Texts.UserNotFound);
+        var user = await Find(userID);
 
         if (await _userManager.IsInRoleAsync(user, AppRoles.Admin))
             return;
@@ -183,8 +176,7 @@ public class UserService : IUserService
     {
         EnsureNotCurrentUser(userID);
 
-        var user = await _userManager.FindByIdAsync(userID.ToString())
-            ?? throw new NotFoundException($"User with ID {userID} not found.", Texts.UserNotFound);
+        var user = await Find(userID);
 
         if (!await _userManager.IsInRoleAsync(user, AppRoles.Admin))
             return;
@@ -195,6 +187,11 @@ public class UserService : IUserService
     #endregion
 
     #region Private Methods & Helpers
+    private async Task<User> Find(int ID)
+        => await _userManager.FindByIdAsync(ID.ToString()) is { IsDeleted: false } user
+            ? user
+            : throw new NotFoundException($"User with ID {ID} not found.", Texts.UserNotFound);
+
     /// <summary>
     /// Identity explica sus errores en inglés y uno a uno: se elige la frase por el código del primero.
     /// </summary>

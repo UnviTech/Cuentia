@@ -23,18 +23,20 @@ public class GroupMemberService : IGroupMemberService
     private readonly ICurrentUserService _currentUser;
     private readonly IGroupAccessService _groups;
     private readonly ISettlementService _settlements;
+    private readonly IRemovalService _removal;
     private readonly UserManager<User> _userManager;
     private readonly ILogger<GroupMemberService> _logger;
     #endregion
 
     #region Constructors
-    public GroupMemberService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IGroupAccessService groups, ISettlementService settlements, UserManager<User> userManager, ILogger<GroupMemberService> logger)
+    public GroupMemberService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IGroupAccessService groups, ISettlementService settlements, IRemovalService removal, UserManager<User> userManager, ILogger<GroupMemberService> logger)
     {
         _context = context;
         _mapper = mapper;
         _currentUser = currentUser;
         _groups = groups;
         _settlements = settlements;
+        _removal = removal;
         _userManager = userManager;
         _logger = logger;
     }
@@ -146,9 +148,46 @@ public class GroupMemberService : IGroupMemberService
             member.Status = GroupMemberStatus.Left;
 
         await _context.SaveChangesAsync();
+        await RemoveIfEmpty(groupID);
         await transaction.CommitAsync();
 
         _logger.LogInformation("User {UserId} is no longer in group {GroupId}. Requested by user {CurrentUserId}", userID, groupID, _currentUser.ID);
+    }
+
+    public async Task LeaveAll(int userID)
+    {
+        // siempre en el mismo orden, para que dos cambios no se bloqueen entre sí
+        var groupIDs = await _context.GroupMembers
+            .Where(x => x.UserID == userID)
+            .OrderBy(x => x.ExpensesGroupID)
+            .Select(x => x.ExpensesGroupID)
+            .ToListAsync();
+
+        foreach (var groupID in groupIDs)
+        {
+            await _groups.Lock(groupID);
+
+            var member = await _context.GroupMembers
+                .Include(x => x.ExpensesGroup)
+                .FirstOrDefaultAsync(x => x.ExpensesGroupID == groupID && x.UserID == userID);
+            if (member is null)
+                continue;
+
+            if (member.Status == GroupMemberStatus.Active)
+            {
+                if (!await IsSettled(groupID, userID))
+                    throw new BadRequestException("The user has a balance to settle in a group.", Texts.UserDeleteBalance);
+                await HandOver(member.ExpensesGroup!, userID);
+            }
+
+            if (member.JoinedAt is null)
+                _context.GroupMembers.Remove(member);
+            else
+                member.Status = GroupMemberStatus.Left;
+
+            await _context.SaveChangesAsync();
+            await RemoveIfEmpty(groupID);
+        }
     }
     #endregion
 
@@ -161,21 +200,45 @@ public class GroupMemberService : IGroupMemberService
     /// </summary>
     private async Task EnsureCanLeave(int groupID, int userID)
     {
+        if (!await IsSettled(groupID, userID))
+            throw new BadRequestException("The member has a balance to settle.", Texts.GroupLeaveBalance);
+
+        // falta la transferencia de una de las dos personas. Quien eliminó su usuario ya no puede ponerla
+        if (await _context.Settlements.AnyAsync(x => x.ExpensesGroupID == groupID && (x.PayerID == userID || x.PayeeID == userID)
+            && ((x.Payer!.UserName != null && !x.Transfers.Any(t => t.UserID == x.PayerID))
+                || (x.Payee!.UserName != null && !x.Transfers.Any(t => t.UserID == x.PayeeID)))))
+            throw new BadRequestException("The member has unconfirmed settlements.", Texts.GroupLeaveUnconfirmed);
+
+        if (await _context.PlannedExpenses.AnyAsync(x => x.ExpensesGroupID == groupID && x.UserID == userID))
+            throw new BadRequestException("The member has planned expenses in the group.", Texts.GroupLeavePlanned);
+    }
+
+    /// <summary>
+    /// Ni debe ni le deben, en ninguna moneda.
+    /// </summary>
+    private async Task<bool> IsSettled(int groupID, int userID)
+    {
         var currencies = await _context.Expenses.Where(x => x.ExpensesGroupID == groupID).Select(x => x.CurrencyID)
             .Union(_context.Settlements.Where(x => x.ExpensesGroupID == groupID).Select(x => x.CurrencyID))
             .ToListAsync();
         foreach (var currencyID in currencies)
         {
             if ((await _settlements.GetNet(groupID, currencyID)).GetValueOrDefault(userID) != 0)
-                throw new BadRequestException("The member has a balance to settle.", Texts.GroupLeaveBalance);
+                return false;
         }
+        return true;
+    }
 
-        // cada pago tiene la transferencia de quien ya lo ha confirmado
-        if (await _context.Settlements.AnyAsync(x => x.ExpensesGroupID == groupID && (x.PayerID == userID || x.PayeeID == userID) && x.Transfers.Count < 2))
-            throw new BadRequestException("The member has unconfirmed settlements.", Texts.GroupLeaveUnconfirmed);
+    /// <summary>
+    /// Nadie más puede ver un grupo del que se han ido todos. Las invitaciones sin responder se van con él.
+    /// </summary>
+    private async Task RemoveIfEmpty(int groupID)
+    {
+        if ((await _groups.ActiveMembers(groupID)).Count > 0)
+            return;
 
-        if (await _context.PlannedExpenses.AnyAsync(x => x.ExpensesGroupID == groupID && x.UserID == userID))
-            throw new BadRequestException("The member has planned expenses in the group.", Texts.GroupLeavePlanned);
+        await _removal.RemoveGroup(groupID);
+        _logger.LogInformation("Deleted group {GroupId}: nobody is left in it", groupID);
     }
 
     /// <summary>

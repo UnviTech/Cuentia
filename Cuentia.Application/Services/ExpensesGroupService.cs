@@ -20,16 +20,18 @@ public class ExpensesGroupService : IExpensesGroupService
     private readonly IMapper _mapper;
     private readonly ICurrentUserService _currentUser;
     private readonly IGroupAccessService _groups;
+    private readonly IRemovalService _removal;
     private readonly ILogger<ExpensesGroupService> _logger;
     #endregion
 
     #region Constructors
-    public ExpensesGroupService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IGroupAccessService groups, ILogger<ExpensesGroupService> logger)
+    public ExpensesGroupService(CuentiaDbContext context, IMapper mapper, ICurrentUserService currentUser, IGroupAccessService groups, IRemovalService removal, ILogger<ExpensesGroupService> logger)
     {
         _context = context;
         _mapper = mapper;
         _currentUser = currentUser;
         _groups = groups;
+        _removal = removal;
         _logger = logger;
     }
     #endregion
@@ -65,6 +67,8 @@ public class ExpensesGroupService : IExpensesGroupService
             .Include(x => x.Expenses).ThenInclude(x => x.Shares)
             .Include(x => x.Transfers)
             .Include(x => x.Settlements).ThenInclude(x => x.Transfers)
+            .Include(x => x.Settlements).ThenInclude(x => x.Payer)
+            .Include(x => x.Settlements).ThenInclude(x => x.Payee)
             .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
@@ -117,15 +121,22 @@ public class ExpensesGroupService : IExpensesGroupService
     public async Task Delete(int ID)
     {
         var group = await _context.ExpensesGroups
-            .Include(x => x.Members)
+            .Include(x => x.Members).ThenInclude(x => x.User)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"Group with ID {ID} not found.", Texts.GroupNotFound);
 
         EnsureOwner(group);
 
+        var deletedUsers = group.Members.Where(x => x.User!.IsDeleted).Select(x => x.UserID).ToList();
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
         _context.GroupMembers.RemoveRange(group.Members);
         _context.ExpensesGroups.Remove(group);
         await _context.SaveChangesAsync();
+        // lo que se guardaba de ellos era solo por este grupo
+        foreach (var userID in deletedUsers)
+            await _removal.RemoveUser(userID);
+        await transaction.CommitAsync();
 
         _logger.LogInformation("Deleted ExpensesGroup with ID {Id}", ID);
     }
