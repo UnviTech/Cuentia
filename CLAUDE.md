@@ -1,4 +1,4 @@
-# AGENTS.md
+# CLAUDE.md
 
 Pautas para los agentes que trabajan en Cuentia, una web y una API en .NET 10 para llevar gastos personales y compartidos entre dos personas. El [README](README.md) explica qué hace, cómo se arranca, los permisos y los endpoints: consúltalo antes de cambiar el comportamiento.
 
