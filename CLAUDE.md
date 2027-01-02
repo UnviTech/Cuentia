@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Pautas para los agentes que trabajan en Cuentia, una web y una API en .NET 10 para llevar gastos personales y compartidos entre dos personas. El [README](README.md) explica qué hace, cómo se arranca, los permisos y los endpoints: consúltalo antes de cambiar el comportamiento.
+Pautas para los agentes que trabajan en Cuentia, una web y una API en .NET 10 para llevar gastos personales y compartidos en grupos de dos o más personas. El [README](README.md) explica qué hace, cómo se arranca, los permisos y los endpoints: consúltalo antes de cambiar el comportamiento.
 
 ## Idioma
 
@@ -31,6 +31,7 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 
 - La solución compila sin avisos: déjala igual.
 - No hay proyecto de tests. Comprueba los cambios de la API en Swagger y los de la web en el navegador, también a tamaño de móvil.
+- Si cambias el constructor de un servicio o su registro, arranca la API: las dependencias circulares no se ven al compilar.
 - No ejecutes `dotnet format` sobre toda la solución: hoy cambiaría archivos ajenos a tu tarea.
 
 ## Arquitectura
@@ -48,7 +49,19 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 - Los servicios usan `CuentiaDbContext` directamente: no hay repositorios.
 - La API recibe y devuelve DTOs, nunca modelos.
 
-**Al añadir un recurso:** modelo, configuración de EF, `DbSet`, migración, DTOs, perfil de AutoMapper, interfaz, servicio y controlador. La configuración se registra a mano en `CuentiaDbContext`; el perfil y el servicio, en `Program.cs`.
+**Al añadir un recurso:** modelo, configuración de EF, `DbSet`, migración, DTOs, perfil de AutoMapper, interfaz, servicio y controlador. El servicio se registra a mano en `Program.cs`; la configuración y el perfil se detectan solos.
+
+**Clases base:** úsalas antes de repetir código.
+
+| Base | Para qué |
+|---|---|
+| `ICuentiaService` | Operaciones comunes de los servicios, con o sin `GetOneWithRelations` |
+| `CuentiaController` | Endpoints comunes; ya lleva `[ApiController]` y `[Authorize]` |
+| `CatalogController`, `CatalogService` y `CatalogModel` | Catálogos: todos los consultan y solo `Admin` crea y elimina |
+| `CuentiaProfile` | Conversiones entre el modelo y sus DTOs |
+| `ReadDtoBase`, `Movement*Dto` y `SharedExpense*Dto` | Campos comunes de los DTOs; los últimos añaden el reparto |
+
+Los permisos, los filtros y el saldo de cada recurso van en su servicio, no en una clase base.
 
 ## Reglas que no se pueden romper
 
@@ -64,10 +77,12 @@ dotnet ef migrations add <Nombre> -p Cuentia.Infrastructure -s Cuentia.API
 
 - El usuario sale de `ICurrentUserService`, nunca del cuerpo de la petición.
 - Filtra los listados por usuario y comprueba el acceso en cada lectura, edición y borrado. En los movimientos, usa `IMovementValidator`.
-- En un grupo, cada miembro ve los movimientos del otro, pero no su cuenta: ni IBAN ni saldo. Revísalo en cada endpoint `/relations`.
+- En un grupo, cada miembro ve los movimientos de los demás, pero no sus cuentas: ni IBAN ni saldo. Revísalo en cada endpoint `/relations`.
 - `Admin` no da acceso a las cuentas ni a los movimientos de otras personas.
 - El rol y la existencia del usuario se comprueban en la base de datos, no solo en el token, que dura dos horas. En `OnTokenValidated`, lee los claims de `context.Principal`: el token ya no es un `JwtSecurityToken`, y convertirlo da `null` sin avisar.
 - Ningún administrador puede quitarse el rol ni eliminar su cuenta mientras lo tenga. Compruébalo en el servicio: ocultar el botón no basta.
+- Al eliminar un usuario, su fila solo se borra si ningún grupo depende de sus datos. Si no, se anonimiza y queda con `User.IsDeleted`: tenlo en cuenta al buscar usuarios y muestra `Texts.DeletedUser` como nombre.
+- El borrado de usuarios y grupos va en `RemovalService`, que solo depende de `CuentiaDbContext`. No le añadas otros servicios ni lo repartas entre ellos: se crearía una dependencia circular.
 - Todos los controladores llevan `[Authorize]`, salvo el de autenticación. Para restringir a administradores, usa `AppRoles.Admin`.
 
 ### Secretos
