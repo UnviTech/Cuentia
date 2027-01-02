@@ -1,3 +1,5 @@
+# Execute: dotnet format
+
 [*.cs]
 # 1. Poner los using System.* primero
 dotnet_sort_system_directives_first = true
