@@ -1,0 +1,9 @@
+[*.cs]
+# 1. Poner los using System.* primero
+dotnet_sort_system_directives_first = true
+
+# 2. Separar grupos de usings con una línea en blanco
+dotnet_separate_import_directive_groups = true
+
+# 3. Marcar usings innecesarios como advertencia para que dotnet format los borre
+dotnet_diagnostic.IDE0005.severity = warning
