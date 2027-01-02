@@ -2,11 +2,7 @@ using Cuentia.Shared.DTOs.Currency;
 
 namespace Cuentia.Application.Interfaces;
 
-public interface ICurrencyService
+public interface ICurrencyService : ICuentiaService<CurrencyReadDto, CurrencyCreateDto>
 {
-    Task<IEnumerable<CurrencyReadDto>> GetAll();
-    Task<CurrencyReadDto> GetOne(int ID);
     Task<CurrencyReadWithRelationsDto> GetOneWithRelations(int ID);
-    Task<CurrencyReadDto> Create(CurrencyCreateDto dto);
-    Task Delete(int ID);
 }
