@@ -5,8 +5,4 @@ namespace Cuentia.Application.MappingProfiles;
 
 public class CategoryProfile : CuentiaProfile<Category, CategoryReadDto, CategoryReadWithRelationsDto, CategoryCreateDto>
 {
-    public CategoryProfile()
-    {
-        CreateMap<CategoryUpdateDto, Category>().ReverseMap();
-    }
 }
