@@ -2,10 +2,8 @@ using Cuentia.Shared.DTOs.Transfer;
 
 namespace Cuentia.Application.Interfaces;
 
-public interface ITransferService : ICuentiaService<TransferReadDto, TransferCreateDto>
+public interface ITransferService : ICuentiaService<TransferReadDto, TransferReadWithRelationsDto, TransferCreateDto>
 {
-    Task<TransferReadWithRelationsDto> GetOneWithRelations(int ID);
-
     /// <summary>
     /// Modifica los campos enviados; los omitidos conservan su valor.
     /// </summary>

@@ -2,7 +2,4 @@
 
 namespace Cuentia.Application.Interfaces;
 
-public interface ICategoryService : ICuentiaService<CategoryReadDto, CategoryCreateDto>
-{
-    Task<CategoryReadWithRelationsDto> GetOneWithRelations(int ID);
-}
+public interface ICategoryService : ICuentiaService<CategoryReadDto, CategoryReadWithRelationsDto, CategoryCreateDto>;

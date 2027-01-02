@@ -2,7 +2,7 @@
 
 namespace Cuentia.Domain.Models;
 
-public class Category : BaseModel
+public class Category : CatalogModel
 {
     #region Properties
 
@@ -14,16 +14,6 @@ public class Category : BaseModel
     #endregion
 
     #region Related Properties
-
-    /// <summary>
-    /// Colección de gastos asociados a esta categoría.
-    /// </summary>
-    public List<Expense> Expenses { get; set; } = new List<Expense>();
-
-    /// <summary>
-    /// Colección de transferencias asociadas a esta categoría.
-    /// </summary>
-    public List<Transfer> Transfers { get; set; } = new List<Transfer>();
 
     /// <summary>
     /// Colección de grupos de gastos asociados a esta categoría.

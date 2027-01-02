@@ -2,10 +2,8 @@ using Cuentia.Shared.DTOs.Expense;
 
 namespace Cuentia.Application.Interfaces;
 
-public interface IExpenseService : ICuentiaService<ExpenseReadDto, ExpenseCreateDto>
+public interface IExpenseService : ICuentiaService<ExpenseReadDto, ExpenseReadWithRelationsDto, ExpenseCreateDto>
 {
-    Task<ExpenseReadWithRelationsDto> GetOneWithRelations(int ID);
-
     /// <summary>
     /// Modifica los campos enviados; los omitidos conservan su valor.
     /// </summary>

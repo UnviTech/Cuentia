@@ -2,10 +2,8 @@
 
 namespace Cuentia.Application.Interfaces;
 
-public interface IExpensesGroupService : ICuentiaService<ExpensesGroupReadDto, ExpensesGroupCreateDto>
+public interface IExpensesGroupService : ICuentiaService<ExpensesGroupReadDto, ExpensesGroupReadWithRelationsDto, ExpensesGroupCreateDto>
 {
-    Task<ExpensesGroupReadWithRelationsDto> GetOneWithRelations(int ID);
-
     /// <summary>
     /// Modifica los campos enviados; los omitidos conservan su valor.
     /// </summary>

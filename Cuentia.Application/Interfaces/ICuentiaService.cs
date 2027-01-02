@@ -12,3 +12,12 @@ public interface ICuentiaService<TRead, TCreate>
     Task<TRead> Create(TCreate dto);
     Task Delete(int ID);
 }
+
+/// <summary>
+/// Recurso que también se consulta con sus datos relacionados.
+/// </summary>
+/// <typeparam name="TRelations">DTO que añade los datos relacionados.</typeparam>
+public interface ICuentiaService<TRead, TRelations, TCreate> : ICuentiaService<TRead, TCreate>
+{
+    Task<TRelations> GetOneWithRelations(int ID);
+}
